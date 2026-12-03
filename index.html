@@ -1,0 +1,4057 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ဟောပြောမှုဆိုင်ရာဓမ္မမှတ်စုများ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts for Default Myanmar Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Noto+Serif+Myanmar:wght@400;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style id="dynamicCustomFontStyles">
+    /* Dynamically injected @font-face and font classes are placed here */
+  </style>
+
+  <style>
+    :root {
+      --primary-blue: #0288D1;
+      --primary-dark: #01579B;
+      --bg-surface: #EFF3F7;
+    }
+
+    body {
+      font-family: 'Noto Sans Myanmar', 'Padauk', sans-serif;
+      background-color: #DCE5EE;
+      color: #1E293B;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      background-color: var(--bg-surface);
+      min-height: 100vh;
+    }
+
+    /* Generous line-height so stacked Myanmar vowels & subscripts never clip */
+    .mm-text {
+      line-height: 2.05;
+      letter-spacing: 0.01em;
+    }
+
+    .mm-title {
+      line-height: 1.7;
+    }
+
+    /* Default font switcher classes */
+    .font-noto-sans {
+      font-family: 'Noto Sans Myanmar', sans-serif !important;
+    }
+    .font-padauk {
+      font-family: 'Padauk', sans-serif !important;
+    }
+    .font-noto-serif {
+      font-family: 'Noto Serif Myanmar', serif !important;
+    }
+    .font-classic {
+      font-family: 'Padauk', 'Noto Serif Myanmar', serif !important;
+      letter-spacing: 0.03em;
+    }
+
+    /* Category card elevation */
+    .category-card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+    }
+    .category-card:active {
+      transform: scale(0.96);
+    }
+    @media (hover: hover) {
+      .category-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(2, 136, 209, 0.14);
+      }
+    }
+
+    /* Subtle checkered background on icon box */
+    .icon-stage {
+      background-image:
+        linear-gradient(45deg, #f1f5f9 25%, transparent 25%),
+        linear-gradient(-45deg, #f1f5f9 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #f1f5f9 75%),
+        linear-gradient(-45deg, transparent 75%, #f1f5f9 75%);
+      background-size: 14px 14px;
+      background-position: 0 0, 0 7px, 7px -7px, -7px 0px;
+      background-color: #ffffff;
+    }
+
+    /* Scrollable post reader box */
+    .post-scroll-box {
+      scrollbar-width: thin;
+      scrollbar-color: #38BDF8 #F1F5F9;
+    }
+    .post-scroll-box::-webkit-scrollbar {
+      width: 5px;
+    }
+    .post-scroll-box::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 999px;
+    }
+    .post-scroll-box::-webkit-scrollbar-thumb {
+      background: #38BDF8;
+      border-radius: 999px;
+    }
+
+    /* Auto-fit framing for Drawer Banner and Post Images */
+    .auto-fit-banner-img {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+    }
+
+    .auto-fit-post-img {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+    }
+
+    .category-grid-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+  </style>
+</head>
+<body class="flex justify-center">
+
+  <!-- MAIN APP SHELL -->
+  <div class="app-shell w-full max-w-2xl shadow-2xl flex flex-col relative overflow-x-clip">
+
+    <!-- TOP HEADER BAR (#0288D1) -->
+    <header class="sticky top-0 z-40 bg-[#0288D1] text-white shadow-md">
+      <div class="px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <button id="navLeftBtn" type="button" onclick="handleLeftNavClick()" aria-label="Menu or Back"
+            class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-white/15 active:bg-white/25 transition shrink-0">
+            <i id="navLeftIcon" class="fas fa-bars text-xl"></i>
+          </button>
+          <h1 id="headerTitle" class="mm-title text-sm sm:text-lg font-bold truncate tracking-wide">
+            ဟောပြောမှုဆိုင်ရာဓမ္မမှတ်စုများ
+          </h1>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openGlobalSearch()" aria-label="Search Sermons"
+            class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/15 active:bg-white/25 transition">
+            <i class="fas fa-search text-sm"></i>
+          </button>
+
+          <div id="modeSwitcherPill" class="flex items-center bg-[#01579B]/75 p-1 rounded-full border border-white/20">
+            <button id="btnModeUser" type="button" onclick="switchAppMode('user')"
+              class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold transition flex items-center gap-1 bg-white text-[#0288D1] shadow-sm">
+              <i class="fas fa-book-open text-[10px]"></i>
+              <span>User</span>
+            </button>
+            <button id="btnModeAdmin" type="button" onclick="requestAdminAccess()"
+              class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold transition flex items-center gap-1 text-white/90 hover:text-white">
+              <i class="fas fa-user-shield text-[10px]"></i>
+              <span>Admin</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SIDE NAVIGATION DRAWER -->
+    <div id="sideDrawer" class="fixed inset-0 z-50 hidden">
+      <div onclick="toggleDrawer(false)" class="fixed inset-0 bg-slate-900/55 backdrop-blur-[1px]"></div>
+      <aside class="relative w-[84vw] max-w-[330px] h-full bg-[#EFEFEF] shadow-2xl flex flex-col justify-between z-10 overflow-y-auto">
+        <div class="space-y-2.5 pb-4">
+          <!-- Top Banner Image Card -->
+          <div class="bg-white rounded-b-3xl shadow-sm p-2.5 border-b border-slate-200/80">
+            <div class="w-full h-44 sm:h-48 rounded-2xl overflow-hidden bg-slate-950 flex items-center justify-center relative p-1">
+              <img id="drawerBannerImg" src="" alt="Banner" class="auto-fit-banner-img" />
+            </div>
+          </div>
+
+          <!-- 4 Pill Buttons with Purple Border (#7E1F6B) -->
+          <div class="px-2.5 space-y-2 pt-1">
+            <button type="button" onclick="handleDrawerAction('facebook')"
+              class="w-full bg-white hover:bg-purple-50/50 active:scale-[0.99] border-[2.5px] border-[#7E1F6B] rounded-full px-3 py-2 flex items-center gap-3.5 shadow-sm transition text-left">
+              <div class="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center text-xl shrink-0">
+                <i class="fab fa-facebook-f"></i>
+              </div>
+              <span id="drawerFbLabel" class="mm-title font-semibold text-sm sm:text-[15px] text-slate-800 truncate">
+                My Facebook Account
+              </span>
+            </button>
+
+            <button type="button" onclick="handleDrawerAction('phone')"
+              class="w-full bg-white hover:bg-purple-50/50 active:scale-[0.99] border-[2.5px] border-[#7E1F6B] rounded-full px-3 py-2 flex items-center gap-3.5 shadow-sm transition text-left">
+              <div class="w-9 h-9 rounded-full flex items-center justify-center text-slate-900 text-2xl shrink-0">
+                <i class="fas fa-phone-alt"></i>
+              </div>
+              <span id="drawerPhoneLabel" class="mm-title font-semibold text-sm sm:text-[15px] text-slate-800 truncate">
+                My Phone Number
+              </span>
+            </button>
+
+            <button type="button" onclick="handleDrawerAction('about')"
+              class="w-full bg-white hover:bg-purple-50/50 active:scale-[0.99] border-[2.5px] border-[#7E1F6B] rounded-full px-3 py-2 flex items-center gap-3.5 shadow-sm transition text-left">
+              <div class="w-9 h-9 rounded-full border-[2.5px] border-slate-500 text-slate-600 flex items-center justify-center text-lg font-bold shrink-0">
+                <i class="fas fa-info"></i>
+              </div>
+              <span id="drawerAboutLabel" class="mm-title font-semibold text-sm sm:text-[15px] text-slate-800 truncate">
+                Apk မိတ်ဆက်
+              </span>
+            </button>
+
+            <button type="button" onclick="handleDrawerAction('books')"
+              class="w-full bg-white hover:bg-purple-50/50 active:scale-[0.99] border-[2.5px] border-[#7E1F6B] rounded-full px-3 py-2 flex items-center gap-3.5 shadow-sm transition text-left">
+              <div class="w-9 h-9 rounded-lg border border-rose-500 bg-rose-50 text-rose-600 flex flex-col items-center justify-center shrink-0 leading-none">
+                <i class="far fa-file-pdf text-sm"></i>
+                <span class="text-[8px] font-extrabold mt-0.5">PDF</span>
+              </div>
+              <span id="drawerBooksLabel" class="mm-title font-semibold text-sm sm:text-[15px] text-slate-800 truncate">
+                တရားစာအုပ်များ
+              </span>
+            </button>
+          </div>
+
+          <!-- Quick Navigation & Admin Shortcut inside Drawer -->
+          <div class="px-3 pt-2 flex items-center justify-between gap-2 text-xs">
+            <button type="button" onclick="switchAppMode('user'); goHome(); toggleDrawer(false);"
+              class="flex-1 py-2 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-sky-50 hover:text-[#0288D1] transition flex items-center justify-center gap-1.5">
+              <i class="fas fa-th-large text-[#0288D1]"></i>
+              <span>ပင်မစာမျက်နှာ</span>
+            </button>
+            <button id="drawerAdminLink" type="button" onclick="toggleDrawer(false); requestAdminAccess();"
+              class="flex-1 py-2 px-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-semibold hover:bg-amber-100 transition flex items-center justify-center gap-1.5">
+              <i class="fas fa-user-shield text-amber-600"></i>
+              <span>Admin App</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Rounded Purple-Bordered Bio / Temple Card -->
+        <div class="px-2.5 pb-3 pt-2">
+          <div class="bg-white border-[2.5px] border-[#8E24AA] rounded-3xl p-4 sm:p-5 text-center shadow-sm min-h-[155px] flex flex-col items-center justify-center">
+            <p id="drawerFooterText" class="mm-text text-xs sm:text-[13px] font-bold text-[#F4511E] whitespace-pre-line leading-relaxed">
+              အရှင်အဂ္ဂဓမ္မ
+သာသနဓဇဓမ္မာစရိယ၊ သာသနတက္ကသီလမဟာဓမ္မာစရိယ(M.A, Buddhism)
+တောင်တန်းသာသနာပြု(ဗဟို)ကျောင်း၊ တာချီလိတ်မြို့။
+            </p>
+            <span id="syncStatusText" class="text-[10px] text-slate-400 mt-2"></span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 px-3 sm:px-5 py-4 sm:py-5">
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: USER APP - CATEGORY GRID                          -->
+      <!-- ========================================================= -->
+      <section id="userHomeView" class="space-y-4">
+        <div class="bg-white rounded-2xl p-2.5 sm:p-3 shadow-sm border border-slate-200/70 flex items-center gap-2.5">
+          <i class="fas fa-search text-slate-400 pl-1.5"></i>
+          <input id="homeSearchInput" type="text" oninput="filterHomeCategories(this.value)"
+            placeholder="ကဏ္ဍခေါင်းစဉ် ရှာဖွေရန်..."
+            class="w-full text-sm bg-transparent outline-none text-slate-700 placeholder:text-slate-400 mm-title" />
+          <button id="clearHomeSearchBtn" type="button" onclick="clearHomeSearch()" class="hidden text-slate-400 hover:text-slate-600 px-1.5">
+            <i class="fas fa-times-circle"></i>
+          </button>
+        </div>
+
+        <div id="categoryGrid" class="grid grid-cols-3 gap-2.5 sm:gap-4 pb-8"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: USER APP - GLOBAL SEARCH VIEW                     -->
+      <!-- ========================================================= -->
+      <section id="globalSearchView" class="hidden space-y-4 pb-8">
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-sky-200 flex items-center gap-2.5">
+          <button type="button" onclick="goHome()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+            <i class="fas fa-arrow-left"></i>
+          </button>
+          <input id="globalSearchInput" type="text" oninput="renderGlobalSearchResults(this.value)"
+            placeholder="တရားခေါင်းစဉ် သို့မဟုတ် စာသား ရိုက်ထည့်ရှာဖွေပါ..."
+            class="w-full text-sm bg-transparent outline-none text-slate-800 placeholder:text-slate-400 mm-title" />
+          <button id="clearGlobalSearchBtn" type="button" onclick="clearGlobalSearch()" class="hidden text-slate-400 hover:text-slate-600 px-1.5">
+            <i class="fas fa-times-circle"></i>
+          </button>
+        </div>
+
+        <div id="globalSearchResults" class="space-y-3"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: USER APP - CATEGORY DETAIL & SERMON READER        -->
+      <!-- ========================================================= -->
+      <section id="userCategoryView" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/70 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="bannerIconBox" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl icon-stage border border-slate-100 flex items-center justify-center overflow-hidden shrink-0"></div>
+            <div class="min-w-0">
+              <span class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0288D1] mb-1">
+                တရားတော်ကဏ္ဍ
+              </span>
+              <h2 id="bannerCategoryTitle" class="mm-title text-base sm:text-lg font-bold text-slate-800 truncate"></h2>
+              <p id="bannerPostCount" class="text-xs text-slate-500 mt-0.5"></p>
+            </div>
+          </div>
+          <button type="button" onclick="goHome()"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 transition">
+            <i class="fas fa-arrow-left"></i>
+            <span>နောက်သို့</span>
+          </button>
+        </div>
+
+        <!-- Sticky Reading Controls -->
+        <div class="sticky top-14 sm:top-16 z-30 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 shadow-md border border-sky-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" onclick="cycleFontFamily()" title="နှိပ်၍ ဖောင့်ပြောင်းရန်"
+              class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 active:bg-sky-200 text-[#0288D1] font-semibold text-xs sm:text-sm flex items-center gap-1.5 border border-sky-200/80 transition">
+              <span class="font-extrabold">A</span>
+              <span>ဖောင့်:</span>
+              <span id="currentFontLabel" class="underline decoration-dotted font-bold">Noto Sans</span>
+            </button>
+
+            <div class="relative">
+              <select id="userFontSelectDropdown" onchange="selectFontByIndex(this.value)" aria-label="ဖောင့်ရွေးချယ်ရန် Dropdown"
+                class="appearance-none rounded-xl border border-sky-200/90 bg-white hover:bg-sky-50/60 focus:border-[#0288D1] focus:ring-2 focus:ring-sky-200 pl-2.5 pr-7 py-2 text-xs sm:text-sm font-semibold text-slate-700 outline-none cursor-pointer transition">
+              </select>
+              <i class="fas fa-chevron-down text-[10px] text-[#0288D1] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
+            </div>
+          </div>
+
+          <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200/70">
+            <button type="button" onclick="changeFontSize(-1)" title="စာလုံးသေးရန်"
+              class="w-8 h-8 rounded-lg bg-white hover:bg-sky-50 text-slate-700 hover:text-[#0288D1] font-bold text-xs shadow-sm flex items-center justify-center transition">
+              A-
+            </button>
+            <span id="fontSizeIndicator" class="px-2.5 text-xs font-bold text-slate-600 select-none">
+              ပုံမှန် (16px)
+            </span>
+            <button type="button" onclick="changeFontSize(1)" title="စာလုံးကြီးရန်"
+              class="w-8 h-8 rounded-lg bg-white hover:bg-sky-50 text-slate-700 hover:text-[#0288D1] font-bold text-sm shadow-sm flex items-center justify-center transition">
+              A+
+            </button>
+          </div>
+        </div>
+
+        <div id="categoryPostsContainer" class="space-y-3 pb-10"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3B: USER APP - SINGLE POST FULL-SCREEN SCROLL READER -->
+      <!-- ========================================================= -->
+      <section id="userPostDetailView" class="hidden flex flex-col gap-3 pb-4">
+        <div class="bg-white rounded-2xl p-2 shadow-md border border-slate-200/80 overflow-hidden shrink-0">
+          <div class="relative w-full h-44 sm:h-56 rounded-xl overflow-hidden bg-gradient-to-br from-amber-50 via-sky-50 to-indigo-50 flex items-center justify-center p-1.5">
+            <img id="postDetailImage" src="" alt="Post Cover"
+              class="auto-fit-post-img rounded-lg" />
+            <span id="postDetailCategoryBadge"
+              class="absolute top-2.5 left-2.5 px-3 py-1 rounded-full bg-[#0288D1]/90 backdrop-blur-sm text-white text-[11px] font-bold shadow">
+              တရားတော်ကဏ္ဍ
+            </span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl px-3 py-2 shadow-sm border border-sky-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="cycleFontFamily()"
+              class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0288D1] font-bold text-xs flex items-center gap-1 border border-sky-200/80 transition">
+              <span>A</span>
+              <span id="detailFontLabel" class="underline decoration-dotted">Noto Sans</span>
+            </button>
+
+            <div class="relative">
+              <select id="detailFontSelectDropdown" onchange="selectFontByIndex(this.value)" aria-label="ဖောင့်ရွေးရန်"
+                class="appearance-none rounded-xl border border-sky-200/90 bg-white pl-2.5 pr-6 py-1.5 text-xs font-semibold text-slate-700 outline-none cursor-pointer">
+              </select>
+              <i class="fas fa-chevron-down text-[9px] text-[#0288D1] pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"></i>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <div class="flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200/70">
+              <button type="button" onclick="changeFontSize(-1)"
+                class="w-7 h-7 rounded-lg bg-white hover:bg-sky-50 text-slate-700 font-bold text-xs shadow-sm flex items-center justify-center">
+                A-
+              </button>
+              <span id="detailFontSizeBadge" class="px-2 text-[11px] font-bold text-slate-600">16px</span>
+              <button type="button" onclick="changeFontSize(1)"
+                class="w-7 h-7 rounded-lg bg-white hover:bg-sky-50 text-slate-700 font-bold text-xs shadow-sm flex items-center justify-center">
+                A+
+              </button>
+            </div>
+
+            <button type="button" onclick="copyCurrentDetailPost()" title="စာသားကူးယူရန်"
+              class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1 transition">
+              <i class="fas fa-copy"></i>
+              <span class="hidden sm:inline">ကူးယူရန်</span>
+            </button>
+
+            <button type="button" onclick="shareCurrentDetailPost()" title="မျှဝေရန်"
+              class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0288D1] border border-sky-200 text-xs font-bold flex items-center gap-1 transition">
+              <i class="fas fa-share-alt"></i>
+              <span class="hidden sm:inline">မျှဝေရန်</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border-2 border-[#FF7043] shadow-lg flex flex-col overflow-hidden">
+          <div class="px-4 py-3 bg-gradient-to-r from-orange-50/80 via-amber-50/60 to-white border-b border-orange-100 flex items-center justify-between gap-2 shrink-0">
+            <h2 id="postDetailTitle" class="mm-title font-bold text-base sm:text-lg text-slate-900"></h2>
+            <span class="text-[10px] font-semibold text-slate-400 shrink-0 flex items-center gap-1">
+              <i class="fas fa-arrows-alt-v text-[#0288D1]"></i> အထက်အောက် ရွှေ့ဖတ်ရန်
+            </span>
+          </div>
+
+          <div id="postDetailScrollBody"
+            class="post-scroll-box overflow-y-auto px-4 sm:px-5 py-4 max-h-[54vh] sm:max-h-[58vh]">
+            <div id="postDetailContent"
+              class="mm-text whitespace-pre-line font-semibold text-[#8E24AA]"></div>
+          </div>
+
+          <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
+            <button type="button" onclick="backToCategoryFromPost()"
+              class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+              <i class="fas fa-arrow-left text-[#0288D1]"></i>
+              <span>စာရင်းသို့ ပြန်သွားရန်</span>
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="copyCurrentDetailPost()"
+                class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                <i class="fas fa-copy"></i>
+                <span>ကူးယူရန်</span>
+              </button>
+              <button type="button" onclick="shareCurrentDetailPost()"
+                class="px-3.5 py-1.5 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                <i class="fas fa-share-nodes"></i>
+                <span>မျှဝေရန်</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4: ADMIN APP - POSTS, FONTS & CATEGORY GRID IMAGES  -->
+      <!-- ========================================================= -->
+      <section id="adminAppView" class="hidden space-y-5 pb-12">
+        <div class="bg-gradient-to-br from-[#0288D1] to-[#01579B] text-white rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[11px] font-bold">
+                  Admin Panel
+                </span>
+                <span id="adminCloudBadge" class="text-xs text-sky-100 flex items-center gap-1">
+                  <i class="fas fa-database"></i> Auto-Saved Storage
+                </span>
+              </div>
+              <h2 id="adminFormHeading" class="mm-title text-lg sm:text-xl font-bold mt-1">
+                တရားစာအသစ် တင်ရန်
+              </h2>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" onclick="openPinSettingsModal()"
+                class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5 transition"
+                title="Admin PIN ပြောင်းရန်">
+                <i class="fas fa-key"></i>
+                <span>PIN</span>
+              </button>
+              <button type="button" onclick="openCloudConfigModal()"
+                class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5 transition"
+                title="Firebase Cloud Config ထည့်ရန်">
+                <i class="fas fa-cloud"></i>
+                <span>Firebase</span>
+              </button>
+              <button type="button" onclick="openPublicLinkModal()"
+                class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
+                <i class="fas fa-link"></i>
+                <span>User App Link</span>
+              </button>
+              <button type="button" onclick="lockAdminAndExit()"
+                class="px-3 py-2 rounded-xl bg-slate-900/30 hover:bg-slate-900/45 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                <i class="fas fa-lock"></i>
+                <span>Lock</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="text-xs text-sky-100/95 leading-relaxed">
+            ဤနေရာမှ တင်လိုက်သော ပုံ၊ တရားစာနှင့် Font များသည် အလိုအလျောက် သိမ်းဆည်းသွားမည်ဖြစ်၍ Refresh လုပ်သော်လည်း မပျောက်တော့ဘဲ User App တွင် ချက်ချင်းပြောင်းလဲသွားပါမည်။
+          </p>
+        </div>
+
+        <!-- Create / Edit Post Form -->
+        <form id="adminPostForm" onsubmit="handleAdminFormSubmit(event)" class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+          <input type="hidden" id="editPostId" value="" />
+
+          <div>
+            <label for="postCategorySelect" class="block text-sm font-bold text-slate-700 mb-1.5">
+              ၁။ ပေးပို့လိုသည့် ကဏ္ဍ (Category) ရွေးချယ်ပါ <span class="text-rose-500">*</span>
+            </label>
+            <select id="postCategorySelect" required
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0288D1] focus:ring-2 focus:ring-sky-200 px-3.5 py-3 text-sm font-semibold text-slate-800 outline-none transition mm-title"></select>
+          </div>
+
+          <div>
+            <label for="postTitleInput" class="block text-sm font-bold text-slate-700 mb-1.5">
+              ၂။ တရားတော် ခေါင်းစဉ် <span class="text-rose-500">*</span>
+            </label>
+            <input id="postTitleInput" type="text" required
+              placeholder="ဥပမာ - ဘုရားအနေကဇာတင် မင်္ဂလာအနုမောဒနာ..."
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0288D1] focus:ring-2 focus:ring-sky-200 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition mm-title" />
+          </div>
+
+          <div class="space-y-2.5">
+            <label class="block text-sm font-bold text-slate-700">
+              ၃။ ဓမ္မပုံရိပ် ထည့်သွင်းရန် (စက်ထဲမှ ပုံရွေးတင်ရန် သို့မဟုတ် အသင့်ပါပုံ ရွေးရန်)
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="cursor-pointer flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-sky-300 bg-sky-50/60 hover:bg-sky-50 text-[#0288D1] font-semibold text-sm transition">
+                <i class="fas fa-cloud-upload-alt text-lg"></i>
+                <span>ဖုန်း/စက်ထဲမှ ပုံရွေးတင်ရန်</span>
+                <input id="postImageFileInput" type="file" accept="image/*" onchange="handleImageFileUpload(event)" class="hidden" />
+              </label>
+
+              <input id="postImageUrlInput" type="url" oninput="handleImageUrlInput(this.value)"
+                placeholder="သို့မဟုတ် Image URL လင့်ခ်ထည့်ရန်..."
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0288D1] px-3.5 py-2.5 text-sm text-slate-700 outline-none" />
+            </div>
+
+            <div>
+              <span class="text-xs font-semibold text-slate-500 block mb-1.5">အသင့်သုံး ဓမ္မသရုပ်ဖော်ပုံများ ရွေးချယ်ရန်-</span>
+              <div id="presetImagesPicker" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+            </div>
+
+            <div id="adminImagePreviewWrapper" class="hidden relative bg-slate-100 rounded-xl p-3 border border-slate-200 flex items-center gap-3">
+              <div id="adminImagePreviewStage" class="w-20 h-20 rounded-lg border border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                <img id="adminImagePreview" src="" alt="Preview" class="w-full h-full object-contain" />
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-slate-700">ရွေးချယ်ထားသော ပုံနမူနာ</p>
+                <p id="adminImageStatus" class="text-xs text-slate-500 truncate mt-0.5">အသင့်ဖြစ်ပါပြီ</p>
+              </div>
+              <button type="button" onclick="clearAdminImage()"
+                class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold transition">
+                ပုံဖယ်ရှားရန်
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="postContentInput" class="block text-sm font-bold text-slate-700 mb-1.5">
+              ၄။ တရားစာသား / ဟောပြောမှုမှတ်စု အပြည့်အစုံ <span class="text-rose-500">*</span>
+            </label>
+            <textarea id="postContentInput" rows="7" required
+              placeholder="တရားစာသားများကို ဤနေရာတွင် ရေးသားပါ သို့မဟုတ် Paste ချပါ..."
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0288D1] focus:ring-2 focus:ring-sky-200 p-3.5 text-sm text-slate-800 outline-none transition mm-text"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button type="submit" id="adminSubmitBtn" onclick="triggerAdminSubmitDirect(event)"
+              class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] active:scale-[0.99] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition disabled:opacity-60">
+              <i id="adminSubmitIcon" class="fas fa-paper-plane"></i>
+              <span id="adminSubmitBtnText">သက်ဆိုင်ရာကဏ္ဍသို့ တင်မည်</span>
+            </button>
+
+            <button type="button" id="adminCancelEditBtn" onclick="resetAdminForm()"
+              class="hidden px-5 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition">
+              ပြင်ဆင်မှု ဖျက်သိမ်းရန်
+            </button>
+          </div>
+
+          <div id="adminPostSuccessBanner"
+            class="hidden mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i class="fas fa-check-circle text-emerald-600 text-base shrink-0"></i>
+              <span id="adminPostSuccessText">တရားစာ တင်ပြီးပါပြီ။</span>
+            </div>
+            <button type="button" onclick="hideAdminSuccessBanner()" class="text-emerald-600 hover:text-emerald-800 px-1">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </form>
+
+        <!-- Existing Posts Manager -->
+        <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="mm-title text-base sm:text-lg font-bold text-slate-800">
+                တင်ပြီးသား တရားစာများ စီမံရန် (ပြင်ရန် / ဖျက်ရန်)
+              </h3>
+              <p class="text-xs text-slate-500">စုစုပေါင်း တရားစာ <span id="adminTotalPostsCount" class="font-bold text-[#0288D1]">0</span> ပုဒ် ရှိပါသည်</p>
+            </div>
+
+            <select id="adminFilterCategorySelect" onchange="renderAdminPostsList()"
+              class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 outline-none">
+              <option value="all">ကဏ္ဍအားလုံး ပြရန်</option>
+            </select>
+          </div>
+
+          <div id="adminPostsList" class="space-y-3"></div>
+        </div>
+
+        <!-- Admin Font Manager -->
+        <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h3 class="mm-title text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+              <i class="fas fa-font text-[#0288D1]"></i>
+              <span>Font စီမံခန့်ခွဲမှု (Font အသစ်ထည့်ရန် / မလိုချင်သော Font ဖျက်ရန်)</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Google Fonts အမည်၊ Font File URL (`.woff2`/`.woff`/`.ttf`) သို့မဟုတ် စက်ထဲမှ Font ဖိုင် (`.ttf`/`.woff2`/`.woff`/`.otf`) ဖြင့် Font အသစ်ထည့်နိုင်ပြီး ထပ်ထည့်ထားသော Font များထဲမှ မလိုချင်သည်များကို ပြန်ဖျက်နိုင်ပါသည်။
+            </p>
+          </div>
+
+          <form id="adminAddFontForm" onsubmit="handleAddCustomFont(event)" class="bg-slate-50/90 rounded-2xl p-4 border border-slate-200/80 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="newFontNameInput" class="block text-xs font-bold text-slate-700 mb-1">
+                  Font အမည် (Display Name) <span class="text-rose-500">*</span>
+                </label>
+                <input id="newFontNameInput" type="text" required
+                  placeholder="ဥပမာ - Pyidaungsu, Myanmar Sans..."
+                  class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#0288D1] focus:ring-2 focus:ring-sky-200 px-3 py-2 text-sm text-slate-800 outline-none" />
+              </div>
+
+              <div>
+                <label for="newFontSourceTypeSelect" class="block text-xs font-bold text-slate-700 mb-1">
+                  Font ထည့်သွင်းမည့် နည်းလမ်း
+                </label>
+                <select id="newFontSourceTypeSelect" onchange="handleFontSourceTypeChange()"
+                  class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#0288D1] px-3 py-2 text-sm font-semibold text-slate-800 outline-none">
+                  <option value="google">Google Fonts Family Name</option>
+                  <option value="url">Direct Font URL (.woff2 / .woff / .ttf)</option>
+                  <option value="file">Upload Font File (.ttf / .woff2 / .woff / .otf)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="fontSourceGoogleBox">
+              <label for="newGoogleFontFamilyInput" class="block text-xs font-bold text-slate-700 mb-1">
+                Google Fonts Family Name <span class="text-rose-500">*</span>
+              </label>
+              <input id="newGoogleFontFamilyInput" type="text"
+                placeholder="ဥပမာ - Noto Sans Myanmar, Padauk, Noto Serif Myanmar"
+                class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#0288D1] px-3 py-2 text-sm text-slate-800 outline-none" />
+            </div>
+
+            <div id="fontSourceUrlBox" class="hidden">
+              <label for="newFontUrlInput" class="block text-xs font-bold text-slate-700 mb-1">
+                Direct Font URL (.woff2 / .woff / .ttf / .otf) <span class="text-rose-500">*</span>
+              </label>
+              <input id="newFontUrlInput" type="url"
+                placeholder="https://example.com/fonts/my-font.woff2"
+                class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#0288D1] px-3 py-2 text-sm text-slate-800 outline-none" />
+            </div>
+
+            <div id="fontSourceFileBox" class="hidden">
+              <label class="block text-xs font-bold text-slate-700 mb-1">
+                Font File ရွေးချယ်ရန် (.ttf, .woff2, .woff, .otf) <span class="text-rose-500">*</span>
+              </label>
+              <label class="cursor-pointer flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 border-dashed border-sky-300 bg-white hover:bg-sky-50 text-[#0288D1] font-semibold text-xs sm:text-sm transition">
+                <i class="fas fa-file-upload"></i>
+                <span id="uploadedFontFileLabel">Font ဖိုင် ရွေးချယ်ပါ (.ttf / .woff2 / .woff / .otf)</span>
+                <input id="newFontFileInput" type="file" accept=".ttf,.woff2,.woff,.otf,font/ttf,font/woff,font/woff2,application/x-font-ttf,application/font-woff"
+                  onchange="handleFontFileSelected(event)" class="hidden" />
+              </label>
+            </div>
+
+            <div class="pt-1 flex justify-end">
+              <button type="submit"
+                class="px-5 py-2.5 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs sm:text-sm font-bold shadow flex items-center gap-2 transition">
+                <i class="fas fa-plus-circle"></i>
+                <span>Font အသစ် ထည့်မည်</span>
+              </button>
+            </div>
+          </form>
+
+          <div id="adminFontsList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Category Grid Image & Title Manager -->
+        <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h3 class="mm-title text-base sm:text-lg font-bold text-slate-800">
+              ဂရစ်ဗျူး ကဏ္ဍများ စီမံခန့်ခွဲမှု (ကဏ္ဍအသစ်ထည့်ရန် / စာသားပြင်ရန် / ပုံပြောင်းရန်)
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              ကဏ္ဍ (Category) အသစ်များ ထပ်ဖြည့်နိုင်သလို ကဏ္ဍတစ်ခုချင်းစီ၏ စာသားခေါင်းစဉ်နှင့် ရှေ့မျက်နှာစာ ပုံလေးများကိုပါ ပြန်လည်ပြင်ဆင် ပြောင်းလဲနိုင်ပါသည်။
+            </p>
+          </div>
+
+          <form id="adminAddCategoryForm" onsubmit="handleAddCustomCategory(event)"
+            class="bg-sky-50/70 rounded-2xl p-3.5 sm:p-4 border border-sky-200/80 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="newCategoryTitleInput" class="block text-xs font-bold text-slate-700 mb-1">
+                  ကဏ္ဍအသစ် အမည် (Category Name) <span class="text-rose-500">*</span>
+                </label>
+                <input id="newCategoryTitleInput" type="text" required
+                  placeholder="ဥပမာ - ဝိပဿနာတရားတော်များ..."
+                  class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#0288D1] focus:ring-2 focus:ring-sky-200 px-3 py-2 text-sm text-slate-800 outline-none mm-title" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">
+                  ကဏ္ဍပုံရိပ် (Icon / Cover Image)
+                </label>
+                <div class="flex items-center gap-2">
+                  <label class="flex-1 cursor-pointer flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-dashed border-sky-300 bg-white hover:bg-sky-50 text-[#0288D1] font-semibold text-xs transition">
+                    <i class="fas fa-image"></i>
+                    <span id="newCategoryImgLabel">ပုံရွေးချယ်ရန် (Optional)</span>
+                    <input id="newCategoryImgInput" type="file" accept="image/*" onchange="handleNewCategoryImageSelect(event)" class="hidden" />
+                  </label>
+                  <img id="newCategoryImgPreview" src="" alt="Preview"
+                    class="hidden w-10 h-10 rounded-xl object-cover border border-slate-300 bg-white shrink-0" />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit"
+                class="px-5 py-2.5 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs sm:text-sm font-bold shadow flex items-center gap-2 transition">
+                <i class="fas fa-folder-plus"></i>
+                <span>ကဏ္ဍအသစ် ထည့်မည်</span>
+              </button>
+            </div>
+          </form>
+
+          <div id="adminCategoryImagesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Preset Illustrations Manager -->
+        <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h3 class="mm-title text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+              <i class="fas fa-images text-[#0288D1]"></i>
+              <span>အသင့်သုံး ဓမ္မသရုပ်ဖော်ပုံများ ပြင်ဆင်ရန် (Preset Illustrations)</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              အထက်ပါ "အသင့်သုံး ဓမ္မသရုပ်ဖော်ပုံများ ရွေးချယ်ရန်-" စာရင်းထဲမှ ပုံတစ်ခုချင်းစီကို မိမိကြိုက်နှစ်သက်သော ပုံအသစ်များဖြင့် အစားထိုး ပြောင်းလဲထားနိုင်ပါသည်။
+            </p>
+          </div>
+
+          <div id="adminPresetIllustrationsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Drawer Menu & Profile Manager -->
+        <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+          <div class="border-b border-slate-100 pb-3 flex items-center justify-between gap-2">
+            <div>
+              <h3 class="mm-title text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                <i class="fas fa-bars text-[#7E1F6B]"></i>
+                <span>Drawer Menu နှင့် ကိုယ်ရေးအချက်အလက် ပြင်ဆင်ရန်</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                ဘယ်ဘက် Drawer ထဲမှ Banner ပုံ၊ Facebook၊ ဖုန်းနံပါတ်၊ Apk မိတ်ဆက်၊ တရားစာအုပ် PDF လင့်ခ်နှင့် အောက်ခြေစာသားတို့ကို ပြင်ဆင်နိုင်ပါသည်။
+              </p>
+            </div>
+            <button type="button" onclick="toggleDrawer(true)"
+              class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#7E1F6B] border border-purple-200 text-xs font-bold shrink-0 transition">
+              Drawer ကြည့်ရန်
+            </button>
+          </div>
+
+          <form onsubmit="handleSaveDrawerSettings(event)" class="space-y-3.5">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <img id="adminDrawerBannerPreview" src="" alt="Drawer Banner"
+                  class="w-24 h-14 rounded-lg object-cover border border-slate-300 bg-white shrink-0" />
+                <div>
+                  <p class="text-xs font-bold text-slate-700">Drawer အပေါ်ပိုင်း Banner ပုံ</p>
+                  <p class="text-[11px] text-slate-500">စက်ထဲမှ ပုံအသစ်ရွေးချယ် ပြောင်းလဲနိုင်ပါသည်</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="cursor-pointer px-3 py-2 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs font-bold flex items-center gap-1.5 transition">
+                  <i class="fas fa-image"></i>
+                  <span>Banner ပုံချိန်းရန်</span>
+                  <input type="file" accept="image/*" onchange="handleDrawerBannerUpload(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="resetDrawerBannerImage()"
+                  class="px-2.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
+                  မူလပုံ
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">My Facebook Account (Link / URL)</label>
+                <input id="adminDrawerFbUrl" type="text"
+                  placeholder="https://www.facebook.com/..."
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0288D1] px-3 py-2 text-sm text-slate-800 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">My Phone Number (ဖုန်းနံပါတ်)</label>
+                <input id="adminDrawerPhone" type="text"
+                  placeholder="09xxxxxxxxx"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0288D1] px-3 py-2 text-sm text-slate-800 outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">တရားစာအုပ်များ (PDF / Google Drive Link)</label>
+              <input id="adminDrawerBooksUrl" type="text"
+                placeholder="https://drive.google.com/..."
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0288D1] px-3 py-2 text-sm text-slate-800 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Apk မိတ်ဆက် စာသား</label>
+              <textarea id="adminDrawerAboutText" rows="3"
+                placeholder="Application အကြောင်း မိတ်ဆက်စာသား..."
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0288D1] p-3 text-sm text-slate-800 outline-none mm-text"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Drawer အောက်ခြေ ကတ်ပြားစာသား</label>
+              <textarea id="adminDrawerFooterText" rows="4"
+                placeholder="ဘွဲ့တော်နှင့် ကျောင်းတိုက်လိပ်စာ..."
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0288D1] p-3 text-sm text-slate-800 outline-none mm-text"></textarea>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit"
+                class="px-5 py-2.5 rounded-xl bg-[#7E1F6B] hover:bg-[#661857] text-white text-xs sm:text-sm font-bold shadow flex items-center gap-2 transition">
+                <i class="fas fa-save"></i>
+                <span>Drawer အချက်အလက်များ သိမ်းဆည်းမည်</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- EDIT CATEGORY TITLE MODAL -->
+    <div id="editCategoryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
+      <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
+              <i class="fas fa-edit"></i>
+            </div>
+            <div>
+              <h3 class="mm-title font-bold text-base text-slate-800">ကဏ္ဍစာသား ပြင်ဆင်ရန်</h3>
+              <p class="text-[11px] text-slate-500">ကဏ္ဍခေါင်းစဉ် အသစ်ရိုက်ထည့်ပါ</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeEditCategoryModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <form onsubmit="saveEditedCategoryTitle(event)" class="space-y-3">
+          <input type="hidden" id="editCategoryTargetId" value="" />
+          <div>
+            <label for="editCategoryTitleInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+              ကဏ္ဍအမည် (Category Title)
+            </label>
+            <input id="editCategoryTitleInput" type="text" required
+              placeholder="ကဏ္ဍအမည် ရိုက်ထည့်ပါ..."
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0288D1] focus:ring-2 focus:ring-sky-200 px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none mm-title" />
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" id="resetCategoryTitleBtn" onclick="resetEditedCategoryTitle()"
+              class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              မူလအမည်ပြန်ထားရန်
+            </button>
+            <div class="flex items-center gap-2 ml-auto">
+              <button type="button" onclick="closeEditCategoryModal()"
+                class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+                မလုပ်တော့ပါ
+              </button>
+              <button type="submit"
+                class="px-4 py-2 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs sm:text-sm font-bold shadow transition">
+                သိမ်းဆည်းမည်
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ADMIN PIN CHANGE MODAL -->
+    <div id="pinSettingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
+      <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
+              <i class="fas fa-key"></i>
+            </div>
+            <div>
+              <h3 class="mm-title font-bold text-base text-slate-800">Admin PIN ပြောင်းလဲရန်</h3>
+              <p class="text-[11px] text-slate-500">ဂဏန်း ၄ လုံးမှ ၈ လုံးအထိ သတ်မှတ်နိုင်ပါသည်</p>
+            </div>
+          </div>
+          <button type="button" onclick="closePinSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <form onsubmit="saveNewAdminPin(event)" class="space-y-3">
+          <div>
+            <label for="newAdminPinInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+              PIN အသစ် ရိုက်ထည့်ပါ
+            </label>
+            <input id="newAdminPinInput" type="text" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required
+              placeholder="ဥပမာ - 1234"
+              class="w-full text-center tracking-[0.35em] font-bold text-base rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0288D1] focus:ring-2 focus:ring-sky-200 py-2.5 px-4 outline-none" />
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="button" onclick="closePinSettingsModal()"
+              class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+              မလုပ်တော့ပါ
+            </button>
+            <button type="submit"
+              class="px-4 py-2 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs sm:text-sm font-bold shadow transition">
+              PIN သိမ်းဆည်းမည်
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- DRAWER INFO MODAL -->
+    <div id="drawerInfoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
+      <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4 border-2 border-[#7E1F6B]/30">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div id="drawerInfoModalIcon" class="w-10 h-10 rounded-2xl bg-purple-100 text-[#7E1F6B] flex items-center justify-center text-lg">
+              <i class="fas fa-info-circle"></i>
+            </div>
+            <h3 id="drawerInfoModalTitle" class="mm-title font-bold text-base text-slate-800">အချက်အလက်</h3>
+          </div>
+          <button type="button" onclick="closeDrawerInfoModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <p id="drawerInfoModalBody" class="mm-text text-sm text-slate-700 whitespace-pre-line bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80"></p>
+
+        <div id="drawerInfoModalActions" class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeDrawerInfoModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+            ပိတ်မည်
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN PIN MODAL -->
+    <div id="adminPinModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
+      <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+              <i class="fas fa-shield-alt"></i>
+            </div>
+            <div>
+              <h3 class="mm-title font-bold text-base text-slate-800">Admin App ဝင်ရောက်ရန်</h3>
+              <p class="text-xs text-slate-500">စကားဝှက် (PIN) ရိုက်ထည့်ပါ</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeAdminPinModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <form onsubmit="verifyAdminPin(event)" class="space-y-3">
+          <div>
+            <input id="adminPinInput" type="password" inputmode="numeric" maxlength="8" required
+              placeholder="PIN ထည့်ပါ..."
+              class="w-full text-center tracking-[0.4em] font-bold text-lg rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0288D1] focus:ring-2 focus:ring-sky-200 py-3 px-4 outline-none" />
+            <p id="adminPinHintText" class="text-[11px] text-slate-500 mt-1.5 text-center">
+              မူလ Admin PIN: <span class="font-bold text-[#0288D1] tracking-wider">1234</span>
+            </p>
+            <p id="adminPinError" class="hidden text-xs text-rose-600 font-semibold text-center mt-1">
+              PIN မှားယွင်းနေပါသည်။ ထပ်မံကြိုးစားပါ။
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <button type="button" onclick="closeAdminPinModal()"
+              class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">
+              မလုပ်တော့ပါ
+            </button>
+            <button type="submit"
+              class="flex-1 py-2.5 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] text-white text-sm font-bold shadow transition">
+              ဝင်ရောက်မည်
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- PUBLIC USER LINK MODAL -->
+    <div id="publicLinkModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
+      <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">
+              <i class="fas fa-users"></i>
+            </div>
+            <div>
+              <h3 class="mm-title font-bold text-base text-slate-800">အများပြည်သူသုံး User App Link</h3>
+              <p class="text-[11px] text-slate-500">Admin ခလုတ်မပါဝင်သော သီးသန့်လင့်ခ်</p>
+            </div>
+          </div>
+          <button type="button" onclick="closePublicLinkModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-600 leading-relaxed">
+          ဤလင့်ခ် (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-[#0288D1] font-bold">?mode=user</code>) ကို အခြားသူများထံ မျှဝေပေးပါက ၎င်းတို့၏ ဖုန်းတွင် <strong>Admin ခလုတ်မပေါ်ဘဲ</strong> တရားစာများကိုသာ တိုက်ရိုက်ဖတ်ရှု ကူးယူနိုင်ပါမည်။
+        </p>
+
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center gap-2">
+          <input id="publicUserUrlField" type="text" readonly
+            class="w-full bg-transparent text-xs font-mono text-slate-700 outline-none select-all" />
+          <button type="button" onclick="copyPublicUserUrl()"
+            class="px-3 py-2 rounded-lg bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs font-bold shrink-0 transition">
+            Copy Link
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="previewPublicUserModeNow()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition">
+            User App မြင်ကွင်း စမ်းကြည့်ရန်
+          </button>
+          <button type="button" onclick="closePublicLinkModal()"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            ပိတ်မည်
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FIREBASE CLOUD CONFIG MODAL -->
+    <div id="cloudConfigModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
+      <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-sky-100 text-[#0288D1] flex items-center justify-center text-lg">
+              <i class="fas fa-cloud"></i>
+            </div>
+            <div>
+              <h3 class="mm-title font-bold text-base text-slate-800">Firebase Cloud Config</h3>
+              <p class="text-[11px] text-slate-500">စက်ပစ္စည်းအားလုံးသို့ Cloud Sync ပြုလုပ်ရန်</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeCloudConfigModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-600 leading-relaxed">
+          သင့် Firebase Project (<code class="bg-slate-100 px-1 rounded">dhammanotes-d1a1b</code>) ထဲမှ <code class="bg-slate-100 px-1 rounded">firebaseConfig</code> JSON ကို ထည့်သွင်းသိမ်းဆည်းနိုင်ပါသည်။ မထည့်ထားလည်း ဤ Browser/Device ထဲတွင် အလိုအလျောက် သိမ်းဆည်းပေးပါသည်။
+        </p>
+
+        <textarea id="firebaseConfigJsonInput" rows="6"
+          placeholder='{"apiKey":"...","authDomain":"dhammanotes-d1a1b.firebaseapp.com","projectId":"dhammanotes-d1a1b"}'
+          class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0288D1] p-3 text-xs font-mono text-slate-700 outline-none"></textarea>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="clearFirebaseConfig()"
+            class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+            Config ရှင်းရန်
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeCloudConfigModal()"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              ပိတ်မည်
+            </button>
+            <button type="button" onclick="saveFirebaseConfig()"
+              class="px-4 py-2.5 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs font-bold shadow transition">
+              သိမ်းဆည်းမည်
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
+      <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+        <div class="flex items-center gap-3 text-rose-600">
+          <div class="w-11 h-11 rounded-full bg-rose-100 flex items-center justify-center text-xl shrink-0">
+            <i class="fas fa-trash-alt"></i>
+          </div>
+          <div>
+            <h4 class="mm-title font-bold text-base text-slate-800">တရားစာကို ဖျက်ပစ်မည်လား?</h4>
+            <p class="text-xs text-slate-500 mt-0.5">ဖျက်လိုက်ပါက User App မှလည်း ပျောက်သွားပါမည်။</p>
+          </div>
+        </div>
+        <p id="deleteTargetTitle" class="text-sm font-semibold text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200/80 mm-title"></p>
+        <div class="flex items-center justify-end gap-2.5 pt-1">
+          <button type="button" onclick="closeDeleteModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+            မဖျက်တော့ပါ
+          </button>
+          <button type="button" id="confirmDeleteActionBtn"
+            class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition">
+            အတည်ပြု ဖျက်မည်
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHARE CHOOSER MODAL -->
+    <div id="shareChooserModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center">
+      <div onclick="closeShareModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px]"></div>
+
+      <div class="relative z-10 w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto sm:hidden"></div>
+
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-sky-50 text-[#0288D1] flex items-center justify-center text-base">
+              <i class="fas fa-share-nodes"></i>
+            </div>
+            <div>
+              <h3 class="mm-title font-bold text-base text-slate-800">ဘယ်နေရာသို့ မျှဝေမလဲ ရွေးချယ်ပါ</h3>
+              <p class="text-[11px] text-slate-500">မိမိမျှဝေလိုသော App သို့မဟုတ် နည်းလမ်းကို နှိပ်ပါ</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeShareModal()" aria-label="Close Share Menu"
+            class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 space-y-1">
+          <span id="sharePreviewCategory" class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-[#0288D1]"></span>
+          <h4 id="sharePreviewTitle" class="mm-title font-bold text-xs sm:text-sm text-slate-800 line-clamp-1"></h4>
+          <p id="sharePreviewSnippet" class="text-[11px] text-slate-500 line-clamp-2 mm-text"></p>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2.5 sm:gap-3 pt-1">
+          <button type="button" onclick="shareToPlatform('messenger')"
+            class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-slate-50 active:scale-95 transition">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#006AFF] via-[#A033FF] to-[#FF5280] text-white flex items-center justify-center text-xl shadow-md">
+              <i class="fab fa-facebook-messenger"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-700">Messenger</span>
+          </button>
+
+          <button type="button" onclick="shareToPlatform('viber')"
+            class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-slate-50 active:scale-95 transition">
+            <div class="w-12 h-12 rounded-2xl bg-[#7360F2] text-white flex items-center justify-center text-xl shadow-md">
+              <i class="fab fa-viber"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-700">Viber</span>
+          </button>
+
+          <button type="button" onclick="shareToPlatform('telegram')"
+            class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-slate-50 active:scale-95 transition">
+            <div class="w-12 h-12 rounded-2xl bg-[#26A5E4] text-white flex items-center justify-center text-xl shadow-md">
+              <i class="fab fa-telegram-plane"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-700">Telegram</span>
+          </button>
+
+          <button type="button" onclick="shareToPlatform('whatsapp')"
+            class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-slate-50 active:scale-95 transition">
+            <div class="w-12 h-12 rounded-2xl bg-[#25D366] text-white flex items-center justify-center text-xl shadow-md">
+              <i class="fab fa-whatsapp"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-700">WhatsApp</span>
+          </button>
+
+          <button type="button" onclick="shareToPlatform('facebook')"
+            class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-slate-50 active:scale-95 transition">
+            <div class="w-12 h-12 rounded-2xl bg-[#1877F2] text-white flex items-center justify-center text-xl shadow-md">
+              <i class="fab fa-facebook-f"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-700">Facebook</span>
+          </button>
+
+          <button type="button" onclick="shareToPlatform('sms')"
+            class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-slate-50 active:scale-95 transition">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-md">
+              <i class="fas fa-comment-dots"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-700">မက်ဆေ့ချ်</span>
+          </button>
+
+          <button type="button" onclick="shareToPlatform('email')"
+            class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-slate-50 active:scale-95 transition">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-xl shadow-md">
+              <i class="fas fa-envelope"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-700">အီးမေးလ်</span>
+          </button>
+
+          <button type="button" onclick="shareToPlatform('copy')"
+            class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-slate-50 active:scale-95 transition">
+            <div class="w-12 h-12 rounded-2xl bg-slate-700 text-white flex items-center justify-center text-xl shadow-md">
+              <i class="fas fa-copy"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-700">ကူးယူရန်</span>
+          </button>
+        </div>
+
+        <div id="nativeShareRow" class="pt-1">
+          <button type="button" onclick="triggerNativeSystemShare()"
+            class="w-full py-2.5 px-4 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0288D1] border border-sky-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition">
+            <i class="fas fa-external-link-alt"></i>
+            <span>ဖုန်းထဲရှိ အခြား App များဖြင့် မျှဝေရန် (More Apps)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST BANNER -->
+    <div id="toastBanner"
+      class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
+      <div class="bg-slate-900/95 text-white px-4 py-2.5 rounded-full shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 border border-white/10 whitespace-nowrap">
+        <i class="fas fa-check-circle text-emerald-400"></i>
+        <span id="toastMessage">လုပ်ဆောင်ပြီးပါပြီ</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const CATEGORIES = [
+      {
+        id: "cat_1",
+        title: "ဘုရားအနေကဇာတင်မင်္ဂလာ",
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <circle cx="50" cy="36" r="24" fill="#FDE047" opacity="0.85"/>
+          <circle cx="50" cy="36" r="18" fill="#FEF08A"/>
+          <path d="M32 76 C32 58, 68 58, 68 76 Z" fill="#F97316"/>
+          <path d="M36 76 C36 62, 64 62, 64 76 Z" fill="#FB923C"/>
+          <circle cx="50" cy="35" r="10" fill="#FDBA74"/>
+          <path d="M43 29 Q50 21 57 29" fill="#1E293B"/>
+          <ellipse cx="50" cy="80" rx="26" ry="7" fill="#F472B6"/>
+          <ellipse cx="50" cy="77" rx="22" ry="5" fill="#FBCFE8"/>
+        </svg>`
+      },
+      {
+        id: "cat_2",
+        title: "ကထိန်တရားတော်များ",
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <line x1="50" y1="16" x2="50" y2="85" stroke="#92400E" stroke-width="4" stroke-linecap="round"/>
+          <path d="M26 24 Q50 10 74 24 Z" fill="#D97706"/>
+          <rect x="33" y="32" width="34" height="36" rx="4" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+          <circle cx="24" cy="72" r="7" fill="#3B82F6"/>
+          <rect x="18" y="79" width="12" height="12" rx="3" fill="#60A5FA"/>
+          <circle cx="76" cy="72" r="7" fill="#EC4899"/>
+          <rect x="70" y="79" width="12" height="12" rx="3" fill="#F472B6"/>
+        </svg>`
+      },
+      {
+        id: "cat_3",
+        title: "ဝါဆိုသင်္ကန်းကပ်တရားတော်များ",
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <circle cx="52" cy="46" r="28" fill="#FDBA74" opacity="0.45"/>
+          <path d="M34 74 C34 55, 62 55, 62 74 Z" fill="#EAB308"/>
+          <circle cx="48" cy="42" r="9" fill="#FDE68A"/>
+          <path d="M56 54 L70 46 L72 56 Z" fill="#F59E0B"/>
+          <ellipse cx="74" cy="72" rx="10" ry="7" fill="#1E293B"/>
+          <rect x="66" y="66" width="16" height="4" rx="2" fill="#D97706"/>
+        </svg>`
+      },
+      {
+        id: "cat_4",
+        title: "မွေးနေ့တရားတော်များ",
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <ellipse cx="26" cy="28" rx="9" ry="12" fill="#EF4444"/>
+          <ellipse cx="42" cy="22" rx="9" ry="12" fill="#3B82F6"/>
+          <ellipse cx="20" cy="42" rx="8" ry="10" fill="#F59E0B"/>
+          <ellipse cx="33" cy="46" rx="8" ry="10" fill="#22C55E"/>
+          <text x="54" y="54" text-anchor="middle" font-size="16" font-weight="bold" fill="#EC4899" font-family="serif">Happy</text>
+          <text x="52" y="73" text-anchor="middle" font-size="16" font-weight="bold" fill="#0288D1" font-family="serif">Birthday</text>
+        </svg>`
+      },
+      {
+        id: "cat_5",
+        title: "အိမ်သစ်တက်မင်္ဂလာ",
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <polygon points="50,18 16,46 84,46" fill="#DC2626"/>
+          <rect x="24" y="46" width="52" height="38" rx="2" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <rect x="43" y="60" width="14" height="24" fill="#92400E"/>
+          <rect x="29" y="53" width="10" height="10" fill="#38BDF8"/>
+          <rect x="61" y="53" width="10" height="10" fill="#38BDF8"/>
+        </svg>`
+      },
+      {
+        id: "cat_6",
+        title: "ရှင်ပြုရဟန်းခံတရားတော်များ",
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="18" y="20" width="64" height="14" rx="4" fill="#F59E0B"/>
+          <rect x="24" y="34" width="8" height="48" fill="#A855F7"/>
+          <rect x="68" y="34" width="8" height="48" fill="#A855F7"/>
+          <circle cx="50" cy="48" r="9" fill="#FDBA74"/>
+          <path d="M36 82 C36 60, 64 60, 64 82 Z" fill="#EA580C"/>
+          <polygon points="43,39 50,28 57,39" fill="#FACC15"/>
+        </svg>`
+      },
+      {
+        id: "cat_7",
+        title: "ဆွမ်းကပ်အနုမောဒနာ",
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="14" y="16" width="72" height="68" rx="10" fill="#FEF3C7"/>
+          <circle cx="32" cy="44" r="7" fill="#EA580C"/>
+          <rect x="25" y="51" width="14" height="22" rx="4" fill="#EA580C"/>
+          <circle cx="50" cy="44" r="7" fill="#D97706"/>
+          <rect x="43" y="51" width="14" height="22" rx="4" fill="#D97706"/>
+          <circle cx="70" cy="52" r="6" fill="#0288D1"/>
+          <path d="M62 74 C62 60, 78 60, 78 74 Z" fill="#38BDF8"/>
+        </svg>`
+      },
+      {
+        id: "cat_8",
+        title: "နာရေးတရားတော်များ",
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="16" y="16" width="68" height="68" rx="10" fill="#F1F5F9"/>
+          <circle cx="50" cy="34" r="10" fill="#FDE68A"/>
+          <path d="M35 80 C35 50, 65 50, 65 80 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <ellipse cx="50" cy="54" rx="5" ry="8" fill="#F59E0B"/>
+          <circle cx="50" cy="43" r="4" fill="#FEF08A"/>
+        </svg>`
+      },
+      {
+        id: "cat_9",
+        title: "ဓမ္မလင်္ကာဆောင်ပုဒ်များ",
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <circle cx="50" cy="46" r="28" fill="#FDE68A" opacity="0.6"/>
+          <path d="M34 74 C34 55, 62 55, 62 74 Z" fill="#EAB308"/>
+          <circle cx="48" cy="42" r="9" fill="#FDBA74"/>
+          <path d="M24 26 L76 26" stroke="#D97706" stroke-width="3" stroke-dasharray="4 3"/>
+          <path d="M24 80 L76 80" stroke="#D97706" stroke-width="3"/>
+        </svg>`
+      },
+      {
+        id: "cat_10",
+        title: "လိုအပ်ရာဟောကြားရန်",
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="14" y="18" width="72" height="64" rx="10" fill="#E0F2FE"/>
+          <circle cx="72" cy="42" r="8" fill="#DC2626"/>
+          <path d="M62 76 C62 54, 82 54, 82 76 Z" fill="#DC2626"/>
+          <circle cx="32" cy="52" r="6" fill="#0288D1"/>
+          <circle cx="46" cy="52" r="6" fill="#059669"/>
+          <rect x="26" y="64" width="28" height="10" rx="3" fill="#D97706"/>
+        </svg>`
+      },
+      {
+        id: "cat_11",
+        title: "အန္တရာယ်ကင်းတရားတော်များ",
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="14" y="18" width="72" height="64" rx="10" fill="#ECFDF5"/>
+          <path d="M50 24 L72 34 V52 C72 66 50 76 50 76 C50 76 28 66 28 52 V34 Z" fill="#10B981" opacity="0.25" stroke="#059669" stroke-width="2.5"/>
+          <text x="50" y="56" text-anchor="middle" font-size="22" fill="#047857">☸</text>
+        </svg>`
+      },
+      {
+        id: "cat_12",
+        title: "မင်္ဂလာဆွမ်းကပ်တရားတော်များ",
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="14" y="18" width="72" height="64" rx="10" fill="#FFFBEB"/>
+          <ellipse cx="50" cy="64" rx="24" ry="8" fill="#D97706"/>
+          <path d="M30 62 Q50 38 70 62 Z" fill="#F59E0B"/>
+          <circle cx="50" cy="34" r="5" fill="#DC2626"/>
+          <path d="M24 30 Q50 18 76 30" stroke="#F59E0B" stroke-width="2.5" fill="none"/>
+        </svg>`
+      }
+    ];
+
+    function svgToDataUrl(svgString) {
+      const cleanSvg = svgString.trim();
+      try {
+        const utf8Bytes = new TextEncoder().encode(cleanSvg);
+        let binary = "";
+        for (let i = 0; i < utf8Bytes.length; i++) {
+          binary += String.fromCharCode(utf8Bytes[i]);
+        }
+        return "data:image/svg+xml;base64," + btoa(binary);
+      } catch (e) {
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(cleanSvg);
+      }
+    }
+
+    const PRESET_ILLUSTRATIONS = CATEGORIES.map((c) => ({
+      label: c.title,
+      svg: c.svg,
+      url: svgToDataUrl(c.svg)
+    }));
+
+    const DEFAULT_FONTS = [
+      {
+        id: "default_noto_sans",
+        cssClass: "font-noto-sans",
+        label: "Noto Sans",
+        fullLabel: "Noto Sans (ခေတ်မီ)",
+        fontFamilyRule: "'Noto Sans Myanmar', sans-serif",
+        isDefault: true
+      },
+      {
+        id: "default_padauk",
+        cssClass: "font-padauk",
+        label: "Padauk",
+        fullLabel: "Padauk (ရှင်းလင်း)",
+        fontFamilyRule: "'Padauk', sans-serif",
+        isDefault: true
+      },
+      {
+        id: "default_noto_serif",
+        cssClass: "font-noto-serif",
+        label: "Noto Serif",
+        fullLabel: "Noto Serif (ကျမ်းစာ)",
+        fontFamilyRule: "'Noto Serif Myanmar', serif",
+        isDefault: true
+      },
+      {
+        id: "default_classic",
+        cssClass: "font-classic",
+        label: "Classic",
+        fullLabel: "Classic (စာလုံးဝိုင်း)",
+        fontFamilyRule: "'Padauk', 'Noto Serif Myanmar', serif",
+        isDefault: true
+      }
+    ];
+
+    const SAMPLE_POSTS = [
+      {
+        id: "sample_1",
+        categoryId: "cat_1",
+        title: "ဘုရားအနေကဇာတင် မင်္ဂလာအနုမောဒနာ တရားတော်",
+        image: svgToDataUrl(CATEGORIES[0].svg),
+        content: `နမော တဿ ဘဂဝတော အရဟတော သမ္မာသမ္ဗုဒ္ဓဿ။\n\nယနေ့ မင်္ဂလာအပေါင်းနှင့် ပြည့်စုံသော နေ့ထူးနေ့မြတ်တွင် မြတ်စွာဘုရားရှင်၏ ရုပ်ပွားဆင်းတုတော်မြတ်အား အနေကဇာတင် လှူဒါန်းပူဇော်ကြရသည့် ကုသိုလ်ထူးကြီးသည် အလွန်မွန်မြတ်လှပါပေသည်။\n\n"အနေကဇာတိ သံသာရံ၊ သန္ဓာဝိဿံ အနိဗ္ဗိသံ" အစချီသော ဥဒါန်းဂါထာတော်မြတ်သည် မြတ်စွာဘုရားရှင် သဗ္ဗညုတဉာဏ်တော်ကို ရရှိတော်မူစဉ် ကျူးရင့်တော်မူခဲ့သော ပထမဆုံး ဗုဒ္ဓဝစန ဖြစ်ပါသည်။\n\nဘုရားအနေကဇာတင် ပူဇော်ရသော ကုသိုလ်ကြောင့် နေအိမ်နှင့် ကျောင်းကန်များ ကျက်သရေမင်္ဂလာ အဖြာဖြာနှင့် ပြည့်စုံ၍ ဘေးရန်ခပ်သိမ်း ကင်းငြိမ်းကြပါစေ။`,
+        createdAt: 1700000012000
+      },
+      {
+        id: "sample_2",
+        categoryId: "cat_2",
+        title: "ကထိန်သင်္ကန်း ဆက်ကပ်လှူဒါန်းရခြင်း အကျိုးတရား",
+        image: svgToDataUrl(CATEGORIES[1].svg),
+        content: `ကထိန်အလှူတော်သည် တစ်နှစ်လျှင် တစ်လ၊ တစ်လလျှင် တစ်ရက်၊ တစ်ကျောင်းလျှင် တစ်ကြိမ်သာ ပြုလုပ်ခွင့်ရသော ကာလဒါန အလှူထူးကြီး ဖြစ်ပါသည်။\n\nကထိန်သင်္ကန်း လှူဒါန်းကြသော ဒါယကာ၊ ဒါယိကာမ အပေါင်းတို့သည် အကျိုးတရား (၅) ပါးကို ရရှိခံစားရပါသည်-\n၁။ သွားလေရာအရပ်တို့၌ အန္တရာယ်ကင်းရှင်းခြင်း၊\n၂။ မိမိပိုင်ဆိုင်သော ပစ္စည်းဥစ္စာများ မပျက်စီးနိုင်ခြင်း၊\n၃။ အစားအသောက် အဆိပ်အတောက် ကင်းရှင်းခြင်း၊\n၄။ စည်းစိမ်ဥစ္စာ ပေါများကြွယ်ဝခြင်း၊\n၅။ ရောက်လေရာဘဝတိုင်း၌ ဘုန်းတန်ခိုးကြီးမားခြင်း တို့ ဖြစ်ပါသည်။`,
+        createdAt: 1700000011000
+      },
+      {
+        id: "sample_3",
+        categoryId: "cat_3",
+        title: "ဝါဆိုသင်္ကန်း ကပ်လှူပူဇော်ခြင်း အနုမောဒနာ",
+        image: svgToDataUrl(CATEGORIES[2].svg),
+        content: `ဝါတွင်းသုံးလပတ်လုံး ပရိယတ်၊ ပဋိပတ် သာသနာ့တာဝန်များကို ထမ်းဆောင်တော်မူကြမည့် သံဃာတော်အရှင်သူမြတ်တို့အား ဝါဆိုသင်္ကန်း ဆက်ကပ်လှူဒါန်းခြင်းသည် မွန်မြတ်သော ကုသိုလ်တော် ဖြစ်ပါသည်။\n\nသင်္ကန်းလှူဒါန်းရသော အကျိုးကြောင့် ဖြစ်လေရာဘဝတိုင်း ရုပ်ရည်အဆင်း လှပတင့်တယ်ခြင်း၊ အဝတ်ပုဆိုး အမျိုးမျိုးတို့ကို ပင်ပန်းမှုမရှိ ရရှိနိုင်ခြင်း၊ သီလသိက္ခာနှင့် ပြည့်စုံခြင်း အကျိုးထူးများ ရရှိစေပါသည်။`,
+        createdAt: 1700000010000
+      },
+      {
+        id: "sample_4",
+        categoryId: "cat_4",
+        title: "မွေးနေ့မင်္ဂလာ ကုသိုလ်ပြု အနုမောဒနာ တရားတော်",
+        image: svgToDataUrl(CATEGORIES[3].svg),
+        content: `ယနေ့ ကျရောက်သော မွေးနေ့မင်္ဂလာ ရက်မြတ်တွင် အသက်တစ်နှစ် ကြီးရင့်လာသည်နှင့်အမျှ အသိဉာဏ်ပညာနှင့် ကုသိုလ်တရားများ တိုးပွားအောင် ဆောင်ရွက်နိုင်ခြင်းသည် အမွန်မြတ်ဆုံး မွေးနေ့လက်ဆောင် ဖြစ်ပါသည်။\n\nမွေးနေ့ရှင်နှင့် မိသားစုအပေါင်းတို့သည် ယနေ့ပြုလုပ်သော ကုသိုလ်ကောင်းမှုတို့ကြောင့် သက်ရှည်ကျန်းမာ စိတ်ချမ်းသာစွာဖြင့် လိုအင်ဆန္ဒမှန်သမျှ ပြည့်ဝကြပါစေ။`,
+        createdAt: 1700000009000
+      },
+      {
+        id: "sample_5",
+        categoryId: "cat_5",
+        title: "အိမ်သစ်တက် မင်္ဂလာတရားတော်နှင့် ကျက်သရေမင်္ဂလာ",
+        image: svgToDataUrl(CATEGORIES[4].svg),
+        content: `အိမ်သစ်တက် မင်္ဂလာပြုလုပ်ရာ၌ ရတနာသုံးပါးအား ဦးထိပ်ထား၍ ဆွမ်းသင်္ကန်း လှူဒါန်းပူဇော်ခြင်း၊ ပရိတ်တရားတော်များ နာယူခြင်းဖြင့် နေအိမ်ဂေဟာအတွင်း ကျက်သရေမင်္ဂလာ အပေါင်းနှင့် ပြည့်စုံစေပါသည်။`,
+        createdAt: 1700000008000
+      },
+      {
+        id: "sample_6",
+        categoryId: "cat_6",
+        title: "ရှင်ပြုရဟန်းခံ သာသနာ့အမွေခံယူခြင်း မင်္ဂလာ",
+        image: svgToDataUrl(CATEGORIES[5].svg),
+        content: `မိမိတို့၏ ရင်သွေးရတနာများကို ရှင်သာမဏေအဖြစ် သွတ်သွင်းချီးမြှောက်ခြင်း၊ ရဟန်းဘောင်သို့ တက်လှမ်းစေခြင်းသည် မြတ်စွာဘုရားရှင်၏ သာသနာတော်ကြီးနှင့် ဆွေမျိုးတော်စပ်ခွင့်ရသော မွန်မြတ်သည့် ကုသိုလ်ထူး ဖြစ်ပါသည်။`,
+        createdAt: 1700000007000
+      },
+      {
+        id: "sample_7",
+        categoryId: "cat_7",
+        title: "ဆွမ်းကပ်အနုမောဒနာ (အာယု၊ ဝဏ္ဏ၊ သုခ၊ ဗလ)",
+        image: svgToDataUrl(CATEGORIES[6].svg),
+        content: `ဆွမ်းအလှူရှင်တို့သည် သံဃာတော်အရှင်သူမြတ်တို့အား ဆွမ်းဘောဇဉ် လှူဒါန်းခြင်းဖြင့် အသက်ရှည်ခြင်း (အာယု)၊ အဆင်းလှခြင်း (ဝဏ္ဏ)၊ ချမ်းသာခြင်း (သုခ)၊ ခွန်အားကြီးခြင်း (ဗလ)၊ ပညာကြီးခြင်း (ပဋိဘာန) ဟူသော အကျိုးငါးပါးကို ရရှိစေပါသည်။`,
+        createdAt: 1700000006000
+      },
+      {
+        id: "sample_8",
+        categoryId: "cat_8",
+        title: "နာရေးကုသိုလ် ရေစက်ချ အမျှပေးဝေ တရားတော်",
+        image: svgToDataUrl(CATEGORIES[7].svg),
+        content: `"အနိစ္စာ ဝတ သင်္ခါရာ၊ ဥပ္ပါဒဝယဓမ္မိနော"\nသင်္ခါရတရားတို့သည် မမြဲကြကုန်စွတကား၊ ဖြစ်ခြင်း ပျက်ခြင်း သဘောရှိကြကုန်၏။\n\nကွယ်လွန်သူအား ရည်စူး၍ ကုသိုလ်ပြု အမျှပေးဝေခြင်းဖြင့် ကောင်းရာသုဂတိဘုံဘဝသို့ ရောက်ရှိနိုင်ကြပါစေ။`,
+        createdAt: 1700000005000
+      },
+      {
+        id: "sample_9",
+        categoryId: "cat_9",
+        title: "မှတ်သားဖွယ်ရာ ဓမ္မလင်္ကာ ဆောင်ပုဒ်များ",
+        image: svgToDataUrl(CATEGORIES[8].svg),
+        content: `• မကောင်းမှုရှောင်၊ ကောင်းမှုဆောင်၊ ဖြူအောင်စိတ်ကိုထား။\n• ဒေါသမီးလျှံ၊ အမျက်မာန်၊ သည်းခံငြိမ်းစေရာ။\n• မေတ္တာရေစင်၊ အမြဲဖျန်းလျှင်၊ အေးမြကြည်လင် ဘေးရန်စင်။\n• ယနေ့ပြုရန် ကောင်းမှုကံ၊ နောက်နေ့မရွှေ့ရာ။`,
+        createdAt: 1700000004000
+      },
+      {
+        id: "sample_10",
+        categoryId: "cat_10",
+        title: "လိုအပ်ရာဟောကြားရန် မင်္ဂလာတရားတော် အနှစ်ချုပ်",
+        image: svgToDataUrl(CATEGORIES[9].svg),
+        content: `လူမိုက်ကို မမှီဝဲခြင်း၊ ပညာရှိကို မှီဝဲဆည်းကပ်ခြင်း၊ ပူဇော်ထိုက်သူကို ပူဇော်ခြင်း ဤသုံးပါးသည် မြတ်သော မင်္ဂလာမည်ပါပေသည်။ မိဘနှစ်ပါးကို လုပ်ကျွေးပြုစုခြင်းသည်လည်း မြတ်သော မင်္ဂလာတစ်ပါး ဖြစ်ပါသည်။`,
+        createdAt: 1700000003000
+      },
+      {
+        id: "sample_11",
+        categoryId: "cat_11",
+        title: "အန္တရာယ်ကင်း ပရိတ်တရားတော် အကျိုးအာနိသင်",
+        image: svgToDataUrl(CATEGORIES[10].svg),
+        content: `ရတနသုတ်၊ မေတ္တသုတ်၊ မင်္ဂလသုတ် စသော ပရိတ်တရားတော်များကို ယုံကြည်သဒ္ဓါ ထက်သန်စွာ ရွတ်ဖတ်နာယူခြင်းဖြင့် အန္တရာယ်ဆိုးများ ကင်းဝေးပြီး ကိုယ်စိတ်နှစ်ပါး ချမ်းသာသုခ ပြည့်စုံစေပါသည်။`,
+        createdAt: 1700000002000
+      },
+      {
+        id: "sample_12",
+        categoryId: "cat_12",
+        title: "မင်္ဂလာဆွမ်းကပ် တရားတော်နှင့် အနုမောဒနာ",
+        image: svgToDataUrl(CATEGORIES[11].svg),
+        content: `မင်္ဂလာအပေါင်းနှင့် ပြည့်စုံစေရန် ရည်သန်၍ သံဃာတော်အရှင်သူမြတ်တို့အား မင်္ဂလာဆွမ်း ဆက်ကပ်လှူဒါန်းရသော ကုသိုလ်ကောင်းမှုကြောင့် အလှူရှင် မိသားစုအပေါင်းတို့ ဘေးရန်ကင်းရှင်း၍ ကျက်သရေတိုးတက်ကြပါစေ။`,
+        createdAt: 1700000001000
+      }
+    ];
+
+    const STORAGE_POSTS_KEY = "dhamma_notes_posts_v1";
+    const STORAGE_DELETED_POSTS_KEY = "dhamma_notes_deleted_post_ids_v1";
+    const STORAGE_CAT_IMAGES_KEY = "dhamma_notes_category_images_v1";
+    const STORAGE_CAT_TITLES_KEY = "dhamma_notes_category_titles_v1";
+    const STORAGE_CUSTOM_CATEGORIES_KEY = "dhamma_notes_custom_categories_v1";
+    const STORAGE_CUSTOM_FONTS_KEY = "dhamma_notes_custom_fonts_v1";
+    const STORAGE_CUSTOM_PRESETS_KEY = "dhamma_notes_custom_presets_v1";
+    const STORAGE_DRAWER_KEY = "dhamma_notes_drawer_settings_v1";
+    const STORAGE_FIREBASE_KEY = "dhamma_notes_firebase_config_v1";
+    const STORAGE_ADMIN_PIN_KEY = "dhamma_notes_admin_pin_v1";
+    const DEFAULT_ADMIN_PIN = "1234";
+
+    const DEFAULT_USER_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyC9u0h-8kn-kn20AYn0VH32syGbORhLTio",
+      authDomain: "dhammanotes-d1a1b.firebaseapp.com",
+      databaseURL: "https://dhammanotes-d1a1b-default-rtdb.firebaseio.com",
+      projectId: "dhammanotes-d1a1b",
+      storageBucket: "dhammanotes-d1a1b.firebasestorage.app",
+      messagingSenderId: "884753651315",
+      appId: "1:884753651315:web:052055f415779c3fe47c06",
+      measurementId: "G-7HL4CGMMY3"
+    };
+
+    const DEFAULT_DRAWER_BANNER_SVG = svgToDataUrl(`<svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FDE68A"/>
+          <stop offset="45%" stop-color="#1E1B4B"/>
+          <stop offset="100%" stop-color="#1D4ED8"/>
+        </linearGradient>
+      </defs>
+      <rect width="360" height="180" fill="url(#bgGrad)"/>
+      <rect x="14" y="12" width="115" height="156" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="4"/>
+      <circle cx="71" cy="66" r="24" fill="#FDBA74"/>
+      <path d="M35 152 C35 104, 107 104, 107 152 Z" fill="#7C2D12"/>
+      <circle cx="275" cy="78" r="36" fill="#93C5FD" opacity="0.35"/>
+      <circle cx="275" cy="74" r="22" fill="#E0F2FE"/>
+      <path d="M242 145 C242 110, 308 110, 308 145 Z" fill="#60A5FA"/>
+      <ellipse cx="192" cy="112" rx="28" ry="18" fill="#F472B6" opacity="0.9"/>
+      <ellipse cx="192" cy="105" rx="18" ry="26" fill="#FBCFE8"/>
+      <text x="242" y="28" text-anchor="middle" font-size="13" font-weight="bold" fill="#FDE047">ဗုဒ္ဓသာသနံ စိရံ တိဋ္ဌတု။</text>
+      <text x="242" y="164" text-anchor="middle" font-size="11" font-weight="bold" fill="#FDE047">ဓမ္မစာပေ ရွှေရောင်ဖြာ မိတ်သဟာစွယ်စုံ ဒါနကုသိုလ်။</text>
+    </svg>`);
+
+    const DEFAULT_DRAWER_SETTINGS = {
+      bannerImage: DEFAULT_DRAWER_BANNER_SVG,
+      facebookUrl: "https://www.facebook.com",
+      phoneNumber: "09-000000000",
+      aboutText: "ဟောပြောမှုဆိုင်ရာဓမ္မမှတ်စုများ Application သည် သာသနာပြု ဓမ္မကထိက အရှင်သူမြတ်များနှင့် ဓမ္မမိတ်ဆွေများ အလွယ်တကူ ဖတ်ရှုဟောပြော မျှဝေနိုင်ရန် ရည်ရွယ်ဖန်တီးထားပါသည်။",
+      booksUrl: "",
+      footerText: "အရှင်အဂ္ဂဓမ္မ\nသာသနဓဇဓမ္မာစရိယ၊ သာသနတက္ကသီလမဟာဓမ္မာစရိယ(M.A, Buddhism)\nတောင်တန်းသာသနာပြု(ဗဟို)ကျောင်း၊ တာချီလိတ်မြို့။"
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isPublicUserUrlMode = urlParams.get("mode") === "user";
+
+    let appMode = "user";
+    let currentView = "home";
+    let selectedCategoryId = null;
+    let selectedPostId = null;
+    let isAdminUnlocked = false;
+    let currentAdminPin = DEFAULT_ADMIN_PIN;
+    let currentFontIndex = 0;
+    let currentFontSize = 16;
+    let firestoreDb = null;
+    let isCloudActive = false;
+
+    let posts = [];
+    let deletedPostIds = [];
+    let customCategories = [];
+    let customCategoryImages = {};
+    let customCategoryTitles = {};
+    let customFonts = [];
+    let customPresetImages = {};
+    let drawerSettings = { ...DEFAULT_DRAWER_SETTINGS };
+    let pendingNewCategoryImageDataUrl = "";
+    let pendingUploadedFontDataUrl = "";
+    let currentUploadedImageData = "";
+    let currentUploadedImageSvg = "";
+    let pendingDeletePostId = null;
+    let currentSharePost = null;
+
+    function loadAdminPinFromLocalStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_ADMIN_PIN_KEY);
+        return saved && saved.trim().length >= 4 ? saved.trim() : DEFAULT_ADMIN_PIN;
+      } catch (err) {
+        return DEFAULT_ADMIN_PIN;
+      }
+    }
+
+    function saveAdminPinToLocalStorage(pin) {
+      try {
+        localStorage.setItem(STORAGE_ADMIN_PIN_KEY, pin);
+      } catch (err) {
+        console.error("PIN save error:", err);
+      }
+    }
+
+    function getAllCategories() {
+      return [...CATEGORIES, ...customCategories].map((c) => ({
+        ...c,
+        originalTitle: c.title,
+        title: customCategoryTitles[c.id] || c.title
+      }));
+    }
+
+    function loadCategoryTitlesFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CAT_TITLES_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (err) {
+        console.error("Category titles load error:", err);
+        return {};
+      }
+    }
+
+    function saveCategoryTitlesToLocalStorage(mapObj) {
+      try {
+        localStorage.setItem(STORAGE_CAT_TITLES_KEY, JSON.stringify(mapObj));
+      } catch (err) {
+        console.error("Category titles save error:", err);
+      }
+    }
+
+    function loadCategoryImagesFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CAT_IMAGES_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (err) {
+        console.error("Category images load error:", err);
+        return {};
+      }
+    }
+
+    function saveCategoryImagesToLocalStorage(mapObj) {
+      try {
+        localStorage.setItem(STORAGE_CAT_IMAGES_KEY, JSON.stringify(mapObj));
+      } catch (err) {
+        console.error("Category images save error:", err);
+        showToast("ကဏ္ဍပုံ သိမ်းဆည်းရန် Storage မလုံလောက်ပါ");
+      }
+    }
+
+    function getCategoryImageDataUrl(cat) {
+      if (!cat) return "";
+      if (customCategoryImages[cat.id]) {
+        return customCategoryImages[cat.id];
+      }
+      if (cat.svg) {
+        return svgToDataUrl(cat.svg);
+      }
+      return svgToDataUrl(`<svg viewBox="0 0 100 100" class="w-full h-full">
+        <rect x="14" y="16" width="72" height="68" rx="14" fill="#E0F2FE"/>
+        <circle cx="50" cy="44" r="18" fill="#0288D1" opacity="0.2"/>
+        <text x="50" y="54" text-anchor="middle" font-size="26" fill="#0288D1">☸</text>
+      </svg>`);
+    }
+
+    function getCategoryVisualHtml(cat) {
+      if (!cat) return "";
+      if (customCategoryImages[cat.id]) {
+        return `<img src="${customCategoryImages[cat.id]}" alt="${escapeHtml(cat.title)}" class="category-grid-img" />`;
+      }
+      if (cat.svg) {
+        return cat.svg;
+      }
+      return `<div class="w-full h-full bg-sky-100 text-[#0288D1] flex items-center justify-center font-bold text-xl">☸</div>`;
+    }
+
+    window.handleFontSourceTypeChange = function () {
+      const sourceType = document.getElementById("newFontSourceTypeSelect")?.value || "google";
+      document.getElementById("fontSourceGoogleBox")?.classList.toggle("hidden", sourceType !== "google");
+      document.getElementById("fontSourceUrlBox")?.classList.toggle("hidden", sourceType !== "url");
+      document.getElementById("fontSourceFileBox")?.classList.toggle("hidden", sourceType !== "file");
+    };
+
+    function getPresetIllustrationsList() {
+      return PRESET_ILLUSTRATIONS.map((item, idx) => {
+        const key = `preset_${idx}`;
+        const customSrc = customPresetImages[key];
+        return {
+          key,
+          index: idx,
+          label: item.label,
+          svg: customSrc ? "" : item.svg,
+          url: customSrc || item.url,
+          isCustom: Boolean(customSrc)
+        };
+      });
+    }
+
+    function loadCustomPresetsFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CUSTOM_PRESETS_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (err) {
+        console.error("Custom presets load error:", err);
+        return {};
+      }
+    }
+
+    function saveCustomPresetsToLocalStorage(mapObj) {
+      try {
+        localStorage.setItem(STORAGE_CUSTOM_PRESETS_KEY, JSON.stringify(mapObj));
+      } catch (err) {
+        console.error("Custom presets save error:", err);
+        showToast("အသင့်သုံးပုံ သိမ်းဆည်းရန် Storage နေရာမလုံလောက်ပါ");
+      }
+    }
+
+    function renderPresetThumbnailInner(presetItem) {
+      if (presetItem.url && !presetItem.svg) {
+        return `<img src="${presetItem.url}" alt="${escapeHtml(presetItem.label)}" class="w-full h-full object-cover rounded-lg" />`;
+      }
+      return presetItem.svg || "";
+    }
+
+    function loadCustomCategoriesFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CUSTOM_CATEGORIES_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        console.error("Custom categories load error:", err);
+        return [];
+      }
+    }
+
+    function saveCustomCategoriesToLocalStorage(list) {
+      try {
+        localStorage.setItem(STORAGE_CUSTOM_CATEGORIES_KEY, JSON.stringify(list));
+      } catch (err) {
+        console.error("Custom categories save error:", err);
+        showToast("ကဏ္ဍအသစ် သိမ်းဆည်းရန် Storage မလုံလောက်ပါ");
+      }
+    }
+
+    function getAllFonts() {
+      return [...DEFAULT_FONTS, ...customFonts];
+    }
+
+    function applyCustomFontsToDocument() {
+      const styleEl = document.getElementById("dynamicCustomFontStyles");
+      if (!styleEl) return;
+
+      const rules = [];
+      customFonts.forEach((f) => {
+        const safeFamily = f.fontFamilyName.replace(/"/g, '\\"');
+        if (f.sourceType === "google" && f.googleFamily) {
+          const gName = f.googleFamily.trim().replace(/\s+/g, "+");
+          const linkId = `gfont_${f.id}`;
+          if (!document.getElementById(linkId)) {
+            const link = document.createElement("link");
+            link.id = linkId;
+            link.rel = "stylesheet";
+            link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(gName)}:wght@400;600;700&display=swap`;
+            document.head.appendChild(link);
+          }
+          const gSafe = f.googleFamily.replace(/"/g, '\\"');
+          rules.push(`.${f.cssClass} { font-family: "${gSafe}", "${safeFamily}", 'Noto Sans Myanmar', sans-serif !important; }`);
+        } else if ((f.sourceType === "url" || f.sourceType === "file") && f.fontSrc) {
+          const safeSrc = f.fontSrc.replace(/"/g, '\\"');
+          rules.push(`
+            @font-face {
+              font-family: "${safeFamily}";
+              src: url("${safeSrc}");
+              font-display: swap;
+            }
+            .${f.cssClass} {
+              font-family: "${safeFamily}", 'Noto Sans Myanmar', sans-serif !important;
+            }
+          `);
+        } else {
+          rules.push(`.${f.cssClass} { font-family: "${safeFamily}", 'Noto Sans Myanmar', sans-serif !important; }`);
+        }
+      });
+
+      styleEl.textContent = rules.join("\n");
+    }
+
+    function loadCustomFontsFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CUSTOM_FONTS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        console.error("Custom fonts load error:", err);
+        return [];
+      }
+    }
+
+    function saveCustomFontsToLocalStorage(list) {
+      try {
+        localStorage.setItem(STORAGE_CUSTOM_FONTS_KEY, JSON.stringify(list));
+      } catch (err) {
+        console.error("Custom fonts save error:", err);
+        showToast("Font သိမ်းဆည်းရန် Storage နေရာမလုံလောက်ပါ");
+      }
+    }
+
+    function syncFontSwitcherLabel() {
+      const all = getAllFonts();
+      if (currentFontIndex >= all.length) {
+        currentFontIndex = 0;
+      }
+      const active = all[currentFontIndex] || DEFAULT_FONTS[0];
+      const labelEl = document.getElementById("currentFontLabel");
+      if (labelEl) {
+        labelEl.textContent = active.label;
+      }
+      const detailLabelEl = document.getElementById("detailFontLabel");
+      if (detailLabelEl) {
+        detailLabelEl.textContent = active.label;
+      }
+
+      const optionsHtml = all
+        .map(
+          (font, idx) =>
+            `<option value="${idx}" ${idx === currentFontIndex ? "selected" : ""}>${escapeHtml(
+              font.fullLabel || font.label
+            )}</option>`
+        )
+        .join("");
+
+      const dropdownEl = document.getElementById("userFontSelectDropdown");
+      if (dropdownEl) {
+        dropdownEl.innerHTML = optionsHtml;
+      }
+      const detailDropdownEl = document.getElementById("detailFontSelectDropdown");
+      if (detailDropdownEl) {
+        detailDropdownEl.innerHTML = optionsHtml;
+      }
+    }
+
+    function loadDeletedPostIdsFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_DELETED_POSTS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        console.error("Deleted post IDs load error:", err);
+        return [];
+      }
+    }
+
+    function saveDeletedPostIdsToLocalStorage(list) {
+      try {
+        localStorage.setItem(STORAGE_DELETED_POSTS_KEY, JSON.stringify(list));
+      } catch (err) {
+        console.error("Deleted post IDs save error:", err);
+      }
+    }
+
+    function recordDeletedPostId(postId) {
+      if (!postId) return;
+      if (!deletedPostIds.includes(postId)) {
+        deletedPostIds.push(postId);
+        saveDeletedPostIdsToLocalStorage(deletedPostIds);
+      }
+    }
+
+    function clearDeletedPostId(postId) {
+      if (!postId) return;
+      deletedPostIds = deletedPostIds.filter((id) => id !== postId);
+      saveDeletedPostIdsToLocalStorage(deletedPostIds);
+    }
+
+    function loadPostsFromLocalStorage() {
+      const deletedSet = new Set(deletedPostIds);
+      try {
+        const raw = localStorage.getItem(STORAGE_POSTS_KEY);
+        if (!raw) {
+          const initialPosts = SAMPLE_POSTS.filter((s) => !deletedSet.has(s.id));
+          savePostsToLocalStorage(initialPosts);
+          return [...initialPosts];
+        }
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed.filter((p) => p && !deletedSet.has(p.id));
+        }
+        return SAMPLE_POSTS.filter((s) => !deletedSet.has(s.id));
+      } catch (err) {
+        console.error("Posts load error:", err);
+        return SAMPLE_POSTS.filter((s) => !deletedSet.has(s.id));
+      }
+    }
+
+    function savePostsToLocalStorage(list) {
+      try {
+        const deletedSet = new Set(deletedPostIds);
+        const filtered = Array.isArray(list) ? list.filter((p) => p && !deletedSet.has(p.id)) : [];
+        localStorage.setItem(STORAGE_POSTS_KEY, JSON.stringify(filtered));
+      } catch (err) {
+        console.error("Posts save error:", err);
+        showToast("Storage နေရာမလုံလောက်ပါ");
+      }
+    }
+
+    function loadDrawerSettingsFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_DRAWER_KEY);
+        if (!raw) return { ...DEFAULT_DRAWER_SETTINGS };
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object"
+          ? { ...DEFAULT_DRAWER_SETTINGS, ...parsed }
+          : { ...DEFAULT_DRAWER_SETTINGS };
+      } catch (err) {
+        console.error("Drawer settings load error:", err);
+        return { ...DEFAULT_DRAWER_SETTINGS };
+      }
+    }
+
+    function saveDrawerSettingsToLocalStorage(obj) {
+      try {
+        localStorage.setItem(STORAGE_DRAWER_KEY, JSON.stringify(obj));
+      } catch (err) {
+        console.error("Drawer settings save error:", err);
+        showToast("Drawer အချက်အလက် သိမ်းဆည်းရန် Storage မလုံလောက်ပါ");
+      }
+    }
+
+    function applyDrawerSettingsToUI() {
+      const bannerEl = document.getElementById("drawerBannerImg");
+      const footerEl = document.getElementById("drawerFooterText");
+      if (bannerEl) {
+        bannerEl.src = drawerSettings.bannerImage || DEFAULT_DRAWER_BANNER_SVG;
+        bannerEl.onerror = () => {
+          bannerEl.src = DEFAULT_DRAWER_BANNER_SVG;
+        };
+      }
+      if (footerEl) {
+        footerEl.textContent = drawerSettings.footerText || DEFAULT_DRAWER_SETTINGS.footerText;
+      }
+
+      const adminPreview = document.getElementById("adminDrawerBannerPreview");
+      const fbInput = document.getElementById("adminDrawerFbUrl");
+      const phoneInput = document.getElementById("adminDrawerPhone");
+      const booksInput = document.getElementById("adminDrawerBooksUrl");
+      const aboutInput = document.getElementById("adminDrawerAboutText");
+      const footerInput = document.getElementById("adminDrawerFooterText");
+
+      if (adminPreview) adminPreview.src = drawerSettings.bannerImage || DEFAULT_DRAWER_BANNER_SVG;
+      if (fbInput) fbInput.value = drawerSettings.facebookUrl || "";
+      if (phoneInput) phoneInput.value = drawerSettings.phoneNumber || "";
+      if (booksInput) booksInput.value = drawerSettings.booksUrl || "";
+      if (aboutInput) aboutInput.value = drawerSettings.aboutText || "";
+      if (footerInput) footerInput.value = drawerSettings.footerText || "";
+    }
+
+    window.handleDrawerAction = function (actionType) {
+      toggleDrawer(false);
+      if (actionType === "facebook") {
+        const fbUrl = (drawerSettings.facebookUrl || "").trim();
+        if (fbUrl && fbUrl !== "https://www.facebook.com") {
+          window.open(fbUrl, "_blank", "noopener,noreferrer");
+        } else {
+          openDrawerInfoModal(
+            "My Facebook Account",
+            "fab fa-facebook-f",
+            fbUrl || "Facebook Account လင့်ခ် မထည့်သွင်းရသေးပါ။ Admin App ထဲမှ ထည့်သွင်းနိုင်ပါသည်။",
+            fbUrl
+              ? `<a href="${escapeHtml(fbUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-[#1877F2] text-white text-xs sm:text-sm font-bold">Facebook ဖွင့်ရန်</a>`
+              : ""
+          );
+        }
+      } else if (actionType === "phone") {
+        const phone = (drawerSettings.phoneNumber || "").trim() || "09-000000000";
+        const cleanTel = phone.replace(/[^0-9+]/g, "");
+        openDrawerInfoModal(
+          "My Phone Number",
+          "fas fa-phone-alt",
+          `ဆက်သွယ်ရန် ဖုန်းနံပါတ်:\n${phone}`,
+          `<button type="button" onclick="copyDrawerPhoneNumber('${escapeHtml(phone)}')" class="px-3.5 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold">Copy</button>
+           ${cleanTel ? `<a href="tel:${cleanTel}" class="px-4 py-2 rounded-xl bg-[#0288D1] text-white text-xs sm:text-sm font-bold">ဖုန်းခေါ်ဆိုရန်</a>` : ""}`
+        );
+      } else if (actionType === "about") {
+        openDrawerInfoModal(
+          "Apk မိတ်ဆက်",
+          "fas fa-info-circle",
+          drawerSettings.aboutText || DEFAULT_DRAWER_SETTINGS.aboutText,
+          ""
+        );
+      } else if (actionType === "books") {
+        const booksUrl = (drawerSettings.booksUrl || "").trim();
+        if (booksUrl) {
+          window.open(booksUrl, "_blank", "noopener,noreferrer");
+        } else {
+          openDrawerInfoModal(
+            "တရားစာအုပ်များ (PDF)",
+            "far fa-file-pdf",
+            "တရားစာအုပ် PDF လင့်ခ် မထည့်သွင်းရသေးပါ။ Admin App ထဲရှိ Drawer Menu စီမံခန့်ခွဲမှုမှ PDF / Google Drive လင့်ခ် ထည့်သွင်းနိုင်ပါသည်။",
+            ""
+          );
+        }
+      }
+    };
+
+    window.triggerAdminSubmitDirect = function (event) {
+      if (event) event.preventDefault();
+      const form = document.getElementById("adminPostForm");
+      if (!form) return;
+      if (typeof form.reportValidity === "function" && !form.reportValidity()) {
+        return;
+      }
+      window.handleAdminFormSubmit(event);
+    };
+
+    window.handleAdminFormSubmit = function (event) {
+      if (event && typeof event.preventDefault === "function") {
+        event.preventDefault();
+      }
+      const editIdEl = document.getElementById("editPostId");
+      const catEl = document.getElementById("postCategorySelect");
+      const titleEl = document.getElementById("postTitleInput");
+      const contentEl = document.getElementById("postContentInput");
+
+      const editId = editIdEl ? editIdEl.value : "";
+      const categoryId = catEl ? catEl.value : "cat_1";
+      const title = titleEl ? titleEl.value.trim() : "";
+      const content = contentEl ? contentEl.value.trim() : "";
+
+      if (!title || !content) {
+        showToast("ခေါင်းစဉ်နှင့် တရားစာသား ဖြည့်သွင်းပါ");
+        return;
+      }
+
+      const catObj = getAllCategories().find((c) => c.id === categoryId);
+      const catTitle = catObj ? catObj.title : "သက်ဆိုင်ရာကဏ္ဍ";
+      const finalImage = currentUploadedImageData || (catObj ? getCategoryImageDataUrl(catObj) : "");
+      const submitBtn = document.getElementById("adminSubmitBtn");
+      if (submitBtn) submitBtn.disabled = true;
+
+      let statusMessage = "";
+
+      try {
+        if (editId) {
+          const idx = posts.findIndex((p) => p.id === editId);
+          if (idx !== -1) {
+            posts[idx] = {
+              ...posts[idx],
+              categoryId,
+              title,
+              image: finalImage,
+              content,
+              updatedAt: Date.now()
+            };
+          }
+          savePostsToLocalStorage(posts);
+
+          if (isCloudActive && firestoreDb && !editId.startsWith("sample_")) {
+            updateDoc(doc(firestoreDb, "dhamma_posts", editId), {
+              categoryId,
+              title,
+              image: finalImage,
+              content,
+              updatedAt: Date.now()
+            }).catch((err) => console.warn("Cloud update warning:", err));
+          }
+          statusMessage = `"${title}" ကို ပြင်ဆင်ပြီးပါပြီ! (Form ကို ရှင်းလင်းပြီးပါပြီ)`;
+        } else {
+          const newId = "post_" + Date.now();
+          clearDeletedPostId(newId);
+          const newPost = {
+            id: newId,
+            categoryId,
+            title,
+            image: finalImage,
+            content,
+            createdAt: Date.now()
+          };
+          posts.unshift(newPost);
+          savePostsToLocalStorage(posts);
+
+          if (isCloudActive && firestoreDb) {
+            setDoc(doc(firestoreDb, "dhamma_posts", newId), {
+              categoryId,
+              title,
+              image: finalImage,
+              content,
+              createdAt: newPost.createdAt
+            }).catch((err) => console.warn("Cloud set warning:", err));
+          }
+          statusMessage = `"${title}" ကို "${catTitle}" ထဲသို့ တင်ပြီးပါပြီ!`;
+        }
+
+        resetAdminForm(categoryId);
+        refreshAllViews();
+        showAdminPostSuccess(statusMessage);
+        showToast(statusMessage);
+      } catch (err) {
+        console.error("Save error:", err);
+        showToast("သိမ်းဆည်းရာတွင် အမှားအယွင်းရှိပါသည်");
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    };
+
+    window.copyDrawerPhoneNumber = function (phoneStr) {
+      if (copyTextFallback(phoneStr)) {
+        showToast("ဖုန်းနံပါတ်ကို ကူးယူပြီးပါပြီ!");
+      }
+    };
+
+    function openDrawerInfoModal(title, iconClass, bodyText, extraActionHtml) {
+      document.getElementById("drawerInfoModalTitle").textContent = title;
+      document.getElementById("drawerInfoModalIcon").innerHTML = `<i class="${iconClass}"></i>`;
+      document.getElementById("drawerInfoModalBody").textContent = bodyText;
+      document.getElementById("drawerInfoModalActions").innerHTML = `
+        ${extraActionHtml || ""}
+        <button type="button" onclick="closeDrawerInfoModal()"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+          ပိတ်မည်
+        </button>`;
+      const modal = document.getElementById("drawerInfoModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    window.closeDrawerInfoModal = function () {
+      const modal = document.getElementById("drawerInfoModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.handleDrawerBannerUpload = function (event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      compressFileToDataUrl(file, (compressedUrl) => {
+        drawerSettings.bannerImage = compressedUrl;
+        document.getElementById("adminDrawerBannerPreview").src = compressedUrl;
+        showToast("Drawer Banner ပုံအသစ် ရွေးချယ်ပြီးပါပြီ (သိမ်းဆည်းမည် နှိပ်ပါ)");
+      });
+    };
+
+    window.resetDrawerBannerImage = function () {
+      drawerSettings.bannerImage = DEFAULT_DRAWER_BANNER_SVG;
+      document.getElementById("adminDrawerBannerPreview").src = DEFAULT_DRAWER_BANNER_SVG;
+      showToast("မူလ Banner ပုံသို့ ပြန်ပြောင်းထားပါသည်");
+    };
+
+    window.handleSaveDrawerSettings = async function (event) {
+      event.preventDefault();
+      drawerSettings = {
+        ...drawerSettings,
+        facebookUrl: document.getElementById("adminDrawerFbUrl").value.trim(),
+        phoneNumber: document.getElementById("adminDrawerPhone").value.trim(),
+        booksUrl: document.getElementById("adminDrawerBooksUrl").value.trim(),
+        aboutText: document.getElementById("adminDrawerAboutText").value.trim(),
+        footerText: document.getElementById("adminDrawerFooterText").value.trim()
+      };
+
+      saveDrawerSettingsToLocalStorage(drawerSettings);
+      applyDrawerSettingsToUI();
+
+      if (isCloudActive && firestoreDb) {
+        try {
+          await setDoc(doc(firestoreDb, "settings", "appConfig"), { drawerSettings }, { merge: true });
+        } catch (err) {
+          console.warn("Drawer settings cloud sync warning:", err);
+        }
+      }
+
+      showToast("Drawer Menu အချက်အလက်များ သိမ်းဆည်းပြီးပါပြီ!");
+    };
+
+    function applyPublicUserModeIfRequested() {
+      if (isPublicUserUrlMode) {
+        const pill = document.getElementById("modeSwitcherPill");
+        if (pill) pill.classList.add("hidden");
+        const drawerAdminLink = document.getElementById("drawerAdminLink");
+        if (drawerAdminLink) drawerAdminLink.classList.add("hidden");
+      }
+    }
+
+    window.requestAdminAccess = function () {
+      if (isPublicUserUrlMode) return;
+      if (isAdminUnlocked) {
+        switchAppMode("admin");
+        return;
+      }
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminPinError").classList.add("hidden");
+      const hintEl = document.getElementById("adminPinHintText");
+      if (hintEl) {
+        hintEl.classList.toggle("hidden", currentAdminPin !== DEFAULT_ADMIN_PIN);
+      }
+      const modal = document.getElementById("adminPinModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => document.getElementById("adminPinInput")?.focus(), 80);
+    };
+
+    window.closeAdminPinModal = function () {
+      const modal = document.getElementById("adminPinModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.verifyAdminPin = function (e) {
+      e.preventDefault();
+      const entered = document.getElementById("adminPinInput").value.trim();
+      if (entered === currentAdminPin) {
+        isAdminUnlocked = true;
+        closeAdminPinModal();
+        switchAppMode("admin");
+        showToast("Admin App သို့ ဝင်ရောက်ပြီးပါပြီ");
+      } else {
+        document.getElementById("adminPinError").classList.remove("hidden");
+      }
+    };
+
+    window.openPinSettingsModal = function () {
+      document.getElementById("newAdminPinInput").value = currentAdminPin;
+      const modal = document.getElementById("pinSettingsModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => document.getElementById("newAdminPinInput")?.focus(), 80);
+    };
+
+    window.closePinSettingsModal = function () {
+      const modal = document.getElementById("pinSettingsModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.saveNewAdminPin = async function (event) {
+      event.preventDefault();
+      const newPin = document.getElementById("newAdminPinInput").value.trim();
+      if (!/^[0-9]{4,8}$/.test(newPin)) {
+        showToast("PIN သည် ဂဏန်း ၄ လုံးမှ ၈ လုံးအတွင်း ဖြစ်ရပါမည်");
+        return;
+      }
+      currentAdminPin = newPin;
+      saveAdminPinToLocalStorage(newPin);
+      if (isCloudActive && firestoreDb) {
+        try {
+          await setDoc(doc(firestoreDb, "settings", "appConfig"), { adminPin: newPin }, { merge: true });
+        } catch (err) {
+          console.warn("Admin PIN cloud sync warning:", err);
+        }
+      }
+      closePinSettingsModal();
+      showToast("Admin PIN အသစ် သိမ်းဆည်းပြီးပါပြီ!");
+    };
+
+    window.lockAdminAndExit = function () {
+      isAdminUnlocked = false;
+      switchAppMode("user");
+      showToast("Admin Lock ချပြီးပါပြီ");
+    };
+
+    window.switchAppMode = function (mode) {
+      if (mode === "admin" && isPublicUserUrlMode) return;
+      appMode = mode;
+
+      const btnUser = document.getElementById("btnModeUser");
+      const btnAdmin = document.getElementById("btnModeAdmin");
+      const userHome = document.getElementById("userHomeView");
+      const userCat = document.getElementById("userCategoryView");
+      const userPostDetail = document.getElementById("userPostDetailView");
+      const searchView = document.getElementById("globalSearchView");
+      const adminView = document.getElementById("adminAppView");
+      const navIcon = document.getElementById("navLeftIcon");
+      const headerTitle = document.getElementById("headerTitle");
+
+      userHome.classList.add("hidden");
+      userCat.classList.add("hidden");
+      if (userPostDetail) userPostDetail.classList.add("hidden");
+      searchView.classList.add("hidden");
+      adminView.classList.add("hidden");
+
+      if (mode === "user") {
+        if (btnUser && btnAdmin) {
+          btnUser.className = "px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold transition flex items-center gap-1 bg-white text-[#0288D1] shadow-sm";
+          btnAdmin.className = "px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold transition flex items-center gap-1 text-white/90 hover:text-white";
+        }
+
+        if (currentView === "postDetail" && selectedPostId) {
+          if (userPostDetail) userPostDetail.classList.remove("hidden");
+          navIcon.className = "fas fa-arrow-left text-xl";
+          headerTitle.textContent = "ဟောပြောမှုဆိုင်ရာဓမ္မမှတ်စုများ";
+          renderPostDetailView();
+        } else if (currentView === "category" && selectedCategoryId) {
+          userCat.classList.remove("hidden");
+          navIcon.className = "fas fa-arrow-left text-xl";
+          const cat = getAllCategories().find((c) => c.id === selectedCategoryId);
+          headerTitle.textContent = cat ? cat.title : "ဟောပြောမှုဆိုင်ရာဓမ္မမှတ်စုများ";
+          renderCategoryPosts();
+        } else if (currentView === "search") {
+          searchView.classList.remove("hidden");
+          navIcon.className = "fas fa-arrow-left text-xl";
+          headerTitle.textContent = "တရားစာများ ရှာဖွေရန်";
+          renderGlobalSearchResults(document.getElementById("globalSearchInput").value);
+        } else {
+          userHome.classList.remove("hidden");
+          navIcon.className = "fas fa-bars text-xl";
+          headerTitle.textContent = "ဟောပြောမှုဆိုင်ရာဓမ္မမှတ်စုများ";
+          renderCategoryGrid(document.getElementById("homeSearchInput").value);
+        }
+      } else {
+        if (btnUser && btnAdmin) {
+          btnAdmin.className = "px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold transition flex items-center gap-1 bg-amber-400 text-slate-900 shadow-sm";
+          btnUser.className = "px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold transition flex items-center gap-1 text-white/90 hover:text-white";
+        }
+        adminView.classList.remove("hidden");
+        navIcon.className = "fas fa-bars text-xl";
+        headerTitle.textContent = "Admin - ဓမ္မမှတ်စုစီမံရန်";
+        applyDrawerSettingsToUI();
+        renderAdminPostsList();
+        renderAdminFontsList();
+        renderAdminCategoryImagesGrid();
+        renderAdminPresetIllustrationsGrid();
+      }
+    };
+
+    window.openCategory = function (categoryId) {
+      selectedCategoryId = categoryId;
+      selectedPostId = null;
+      currentView = "category";
+      switchAppMode("user");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.openPostDetail = function (postId) {
+      const post = posts.find((p) => p.id === postId);
+      if (!post) return;
+      selectedPostId = post.id;
+      selectedCategoryId = post.categoryId;
+      currentView = "postDetail";
+      switchAppMode("user");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.backToCategoryFromPost = function () {
+      if (selectedCategoryId) {
+        selectedPostId = null;
+        currentView = "category";
+        switchAppMode("user");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        goHome();
+      }
+    };
+
+    window.goHome = function () {
+      selectedCategoryId = null;
+      selectedPostId = null;
+      currentView = "home";
+      switchAppMode("user");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.openGlobalSearch = function () {
+      currentView = "search";
+      switchAppMode("user");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(() => document.getElementById("globalSearchInput")?.focus(), 80);
+    };
+
+    window.handleLeftNavClick = function () {
+      if (appMode === "user" && currentView === "postDetail") {
+        backToCategoryFromPost();
+      } else if (appMode === "user" && (currentView === "category" || currentView === "search")) {
+        goHome();
+      } else {
+        toggleDrawer(true);
+      }
+    };
+
+    window.toggleDrawer = function (open) {
+      const drawer = document.getElementById("sideDrawer");
+      if (open) {
+        renderDrawerCategories();
+        drawer.classList.remove("hidden");
+      } else {
+        drawer.classList.add("hidden");
+      }
+    };
+
+    window.filterHomeCategories = function (val) {
+      document.getElementById("clearHomeSearchBtn").classList.toggle("hidden", !val.trim());
+      renderCategoryGrid(val);
+    };
+
+    window.clearHomeSearch = function () {
+      document.getElementById("homeSearchInput").value = "";
+      filterHomeCategories("");
+    };
+
+    window.clearGlobalSearch = function () {
+      document.getElementById("globalSearchInput").value = "";
+      renderGlobalSearchResults("");
+    };
+
+    window.renderGlobalSearchResults = function (queryText) {
+      document.getElementById("clearGlobalSearchBtn").classList.toggle("hidden", !queryText.trim());
+      const q = queryText.trim().toLowerCase();
+      const container = document.getElementById("globalSearchResults");
+
+      const matched = q
+        ? posts.filter(
+            (p) =>
+              p.title.toLowerCase().includes(q) ||
+              p.content.toLowerCase().includes(q)
+          )
+        : posts;
+
+      if (matched.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center text-slate-500 shadow-sm">
+            <i class="fas fa-search text-3xl text-slate-300 mb-2"></i>
+            <p class="text-sm font-semibold">ရှာဖွေသော တရားစာ မတွေ့ရှိပါ</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = matched
+        .map((post) => {
+          const cat = getAllCategories().find((c) => c.id === post.categoryId);
+          return `
+          <div onclick="openPostDetail('${post.id}')"
+            class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 hover:border-[#0288D1] transition space-y-1.5">
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0288D1]">
+              ${cat ? escapeHtml(cat.title) : "တရားတော်"}
+            </span>
+            <h4 class="mm-title font-bold text-sm sm:text-base text-slate-800">
+              ${escapeHtml(post.title)}
+            </h4>
+            <p class="text-xs text-slate-500 line-clamp-2 mm-text">
+              ${escapeHtml(post.content)}
+            </p>
+          </div>`;
+        })
+        .join("");
+    };
+
+    function renderCategoryPosts() {
+      const cat = getAllCategories().find((c) => c.id === selectedCategoryId);
+      if (!cat) return;
+
+      const catPosts = posts.filter((p) => p.categoryId === cat.id);
+      document.getElementById("bannerIconBox").innerHTML = getCategoryVisualHtml(cat);
+      document.getElementById("bannerCategoryTitle").textContent = cat.title;
+      document.getElementById("bannerPostCount").textContent = `တရားတော် စုစုပေါင်း (${catPosts.length}) ပုဒ် — နှိပ်၍ အပြည့်အစုံ ဖတ်ရှုပါ`;
+
+      const container = document.getElementById("categoryPostsContainer");
+      const allFonts = getAllFonts();
+      const activeFont = allFonts[currentFontIndex] || DEFAULT_FONTS[0];
+      const activeFontClass = activeFont.cssClass;
+
+      if (catPosts.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center shadow-sm border border-slate-200/70 space-y-2.5">
+            <div class="w-16 h-16 rounded-full bg-sky-50 text-[#0288D1] flex items-center justify-center mx-auto text-2xl">
+              <i class="fas fa-book-open"></i>
+            </div>
+            <h3 class="mm-title font-bold text-slate-700">ဤကဏ္ဍတွင် တရားစာ မရှိသေးပါ</h3>
+            <p class="text-xs text-slate-500">မကြာမီ တရားတော်များ ထပ်မံထည့်သွင်းပေးပါမည်။</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = catPosts
+        .map((post, idx) => {
+          const safeImg = post.image || getCategoryImageDataUrl(cat);
+          return `
+          <article onclick="openPostDetail('${post.id}')"
+            class="cursor-pointer bg-white rounded-2xl p-3 sm:p-4 shadow-sm hover:shadow-md border border-slate-200/80 hover:border-[#0288D1] transition flex items-center gap-3.5 group">
+            <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-slate-100 border border-slate-200/70 overflow-hidden shrink-0 flex items-center justify-center p-1">
+              <img src="${safeImg}" alt="${escapeHtml(post.title)}"
+                onerror="this.src='${getCategoryImageDataUrl(cat)}'"
+                class="auto-fit-post-img rounded-lg group-hover:scale-105 transition duration-300" />
+              <span class="absolute top-1 left-1 px-2 py-0.5 rounded-full bg-[#0288D1]/90 text-white text-[10px] font-bold">
+                ${idx + 1}
+              </span>
+            </div>
+
+            <div class="flex-1 min-w-0 space-y-1">
+              <h3 class="mm-title font-bold text-slate-900 group-hover:text-[#0288D1] transition line-clamp-2 ${activeFontClass}"
+                style="font-size: ${Math.min(currentFontSize + 1, 22)}px;">
+                ${escapeHtml(post.title)}
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-500 line-clamp-2 mm-text ${activeFontClass}">
+                ${escapeHtml(post.content)}
+              </p>
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#0288D1] pt-0.5">
+                <span>အပြည့်အစုံ ဖတ်ရှုရန်</span>
+                <i class="fas fa-chevron-right text-[9px]"></i>
+              </span>
+            </div>
+          </article>`;
+        })
+        .join("");
+    }
+
+    function renderPostDetailView() {
+      const post = posts.find((p) => p.id === selectedPostId);
+      if (!post) {
+        backToCategoryFromPost();
+        return;
+      }
+      const cat = getAllCategories().find((c) => c.id === post.categoryId);
+      const safeImg = post.image || (cat ? getCategoryImageDataUrl(cat) : "");
+
+      const imgEl = document.getElementById("postDetailImage");
+      imgEl.src = safeImg;
+      imgEl.onerror = () => {
+        if (cat) imgEl.src = getCategoryImageDataUrl(cat);
+      };
+
+      document.getElementById("postDetailCategoryBadge").textContent = cat ? cat.title : "တရားတော်ကဏ္ဍ";
+      document.getElementById("postDetailTitle").textContent = post.title;
+
+      const allFonts = getAllFonts();
+      const activeFont = allFonts[currentFontIndex] || DEFAULT_FONTS[0];
+      const activeFontClass = activeFont.cssClass;
+
+      const titleEl = document.getElementById("postDetailTitle");
+      titleEl.className = `mm-title font-bold text-base sm:text-lg text-slate-900 ${activeFontClass}`;
+
+      const contentEl = document.getElementById("postDetailContent");
+      contentEl.className = `mm-text whitespace-pre-line font-semibold text-[#8E24AA] ${activeFontClass}`;
+      contentEl.style.fontSize = `${currentFontSize}px`;
+      contentEl.textContent = post.content;
+
+      const scrollBody = document.getElementById("postDetailScrollBody");
+      if (scrollBody) scrollBody.scrollTop = 0;
+
+      syncFontSwitcherLabel();
+    }
+
+    window.copyCurrentDetailPost = function () {
+      if (selectedPostId) copyPostText(selectedPostId);
+    };
+
+    window.shareCurrentDetailPost = function () {
+      if (selectedPostId) sharePostText(selectedPostId);
+    };
+
+    window.cycleFontFamily = function () {
+      const allFonts = getAllFonts();
+      currentFontIndex = (currentFontIndex + 1) % allFonts.length;
+      const chosen = allFonts[currentFontIndex];
+      syncFontSwitcherLabel();
+      if (currentView === "postDetail") {
+        renderPostDetailView();
+      } else {
+        renderCategoryPosts();
+      }
+      showToast(`ဖောင့်ပြောင်းပြီး: ${chosen.fullLabel || chosen.label}`);
+    };
+
+    window.selectFontByIndex = function (idxValue) {
+      const parsedIdx = parseInt(idxValue, 10);
+      const allFonts = getAllFonts();
+      if (Number.isNaN(parsedIdx) || parsedIdx < 0 || parsedIdx >= allFonts.length) return;
+      currentFontIndex = parsedIdx;
+      const chosen = allFonts[currentFontIndex];
+      syncFontSwitcherLabel();
+      if (currentView === "postDetail") {
+        renderPostDetailView();
+      } else {
+        renderCategoryPosts();
+      }
+      showToast(`ဖောင့်ရွေးချယ်ပြီး: ${chosen.fullLabel || chosen.label}`);
+    };
+
+    window.changeFontSize = function (delta) {
+      currentFontSize = Math.min(26, Math.max(13, currentFontSize + delta * 2));
+      let sizeName = "ပုံမှန်";
+      if (currentFontSize <= 14) sizeName = "သေး";
+      else if (currentFontSize >= 22) sizeName = "အထူးကြီး";
+      else if (currentFontSize >= 18) sizeName = "ကြီး";
+
+      const indicator = document.getElementById("fontSizeIndicator");
+      if (indicator) indicator.textContent = `${sizeName} (${currentFontSize}px)`;
+      const detailBadge = document.getElementById("detailFontSizeBadge");
+      if (detailBadge) detailBadge.textContent = `${currentFontSize}px`;
+
+      if (currentView === "postDetail") {
+        renderPostDetailView();
+      } else {
+        renderCategoryPosts();
+      }
+    };
+
+    window.sharePostText = function (postId) {
+      const post = posts.find((p) => p.id === postId);
+      if (!post) return;
+      currentSharePost = post;
+      const cat = getAllCategories().find((c) => c.id === post.categoryId);
+
+      document.getElementById("sharePreviewCategory").textContent = cat ? cat.title : "ဓမ္မမှတ်စု";
+      document.getElementById("sharePreviewTitle").textContent = post.title;
+      document.getElementById("sharePreviewSnippet").textContent = post.content;
+
+      const nativeRow = document.getElementById("nativeShareRow");
+      if (nativeRow) {
+        nativeRow.classList.toggle("hidden", typeof navigator.share !== "function");
+      }
+
+      const modal = document.getElementById("shareChooserModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeShareModal = function () {
+      const modal = document.getElementById("shareChooserModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.shareToPlatform = function (platform) {
+      if (!currentSharePost) return;
+      const fullText = formatPostShareText(currentSharePost);
+      const encodedText = encodeURIComponent(fullText);
+      const encodedTitle = encodeURIComponent(currentSharePost.title);
+      const encodedUrl = encodeURIComponent(window.location.href);
+
+      if (platform === "copy") {
+        copyTextFallback(fullText);
+        closeShareModal();
+        showToast("စာသားကို ကူးယူပြီးပါပြီ (Copied!)");
+        return;
+      }
+
+      let targetUrl = "";
+      switch (platform) {
+        case "viber":
+          targetUrl = `viber://forward?text=${encodedText}`;
+          break;
+        case "telegram":
+          targetUrl = `https://t.me/share/url?url=&text=${encodedText}`;
+          break;
+        case "whatsapp":
+          targetUrl = `https://api.whatsapp.com/send?text=${encodedText}`;
+          break;
+        case "messenger":
+          copyTextFallback(fullText);
+          targetUrl = `fb-messenger://share/?link=${encodedUrl}`;
+          showToast("Messenger တွင် Paste ချရန် စာသားပါ ကူးယူပြီးပါပြီ");
+          break;
+        case "facebook":
+          copyTextFallback(fullText);
+          targetUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedText}`;
+          showToast("Facebook တွင် Paste ချရန် စာသားပါ ကူးယူပြီးပါပြီ");
+          break;
+        case "sms":
+          targetUrl = `sms:?body=${encodedText}`;
+          break;
+        case "email":
+          targetUrl = `mailto:?subject=${encodedTitle}&body=${encodedText}`;
+          break;
+      }
+
+      closeShareModal();
+      if (targetUrl) {
+        window.open(targetUrl, "_blank", "noopener,noreferrer");
+      }
+    };
+
+    window.triggerNativeSystemShare = async function () {
+      if (!currentSharePost || typeof navigator.share !== "function") return;
+      const fullText = formatPostShareText(currentSharePost);
+      try {
+        await navigator.share({
+          title: currentSharePost.title,
+          text: fullText
+        });
+        closeShareModal();
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          copyTextFallback(fullText);
+          showToast("စာသားကို ကူးယူပြီးပါပြီ");
+        }
+      }
+    };
+
+    function formatPostShareText(post) {
+      const cat = getAllCategories().find((c) => c.id === post.categoryId);
+      return `【${cat ? cat.title : "ဓမ္မမှတ်စု"}】\n${post.title}\n\n${post.content}`;
+    }
+
+    function copyTextFallback(text) {
+      const tempTextarea = document.createElement("textarea");
+      tempTextarea.value = text;
+      tempTextarea.style.position = "fixed";
+      tempTextarea.style.left = "-9999px";
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(tempTextarea);
+      return ok;
+    }
+
+    window.copyPostText = function (postId) {
+      const post = posts.find((p) => p.id === postId);
+      if (!post) return;
+      if (copyTextFallback(formatPostShareText(post))) {
+        showToast("စာသားကို ကူးယူပြီးပါပြီ (Copied!)");
+      } else {
+        showToast("ကူးယူ၍ မရပါ");
+      }
+    };
+
+    function renderCategoryGrid(filterText = "") {
+      const grid = document.getElementById("categoryGrid");
+      if (!grid) return;
+      const query = filterText.trim().toLowerCase();
+
+      const filtered = getAllCategories().filter((cat) =>
+        cat.title.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-3 bg-white rounded-2xl p-8 text-center text-slate-500 shadow-sm">
+            <i class="fas fa-search text-3xl text-slate-300 mb-2"></i>
+            <p class="text-sm font-semibold">ရှာဖွေသော ကဏ္ဍမတွေ့ရှိပါ</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((cat) => {
+          const count = posts.filter((p) => p.categoryId === cat.id).length;
+          return `
+          <button type="button" onclick="openCategory('${cat.id}')"
+            class="category-card p-2 sm:p-3 flex flex-col items-center text-center group relative overflow-hidden">
+            <span class="absolute top-1.5 right-1.5 z-10 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/90 text-[#0288D1] shadow-sm border border-sky-100">
+              ${count}
+            </span>
+
+            <div class="w-full aspect-square rounded-xl icon-stage border border-slate-100 mb-2 flex items-center justify-center overflow-hidden">
+              ${getCategoryVisualHtml(cat)}
+            </div>
+
+            <span class="mm-title text-[12px] sm:text-[14px] font-bold text-slate-800 group-hover:text-[#0288D1] transition line-clamp-3">
+              ${escapeHtml(cat.title)}
+            </span>
+          </button>`;
+        })
+        .join("");
+    }
+
+    function renderDrawerCategories() {
+      applyDrawerSettingsToUI();
+    }
+
+    function handleFirestorePermissionFallback(err) {
+      isCloudActive = false;
+      const syncText = document.getElementById("syncStatusText");
+      if (syncText) syncText.textContent = "Local Storage Mode";
+      const badge = document.getElementById("adminCloudBadge");
+      if (badge) badge.innerHTML = `<i class="fas fa-database"></i> Auto-Saved Storage`;
+      if (err && err.code !== "permission-denied") {
+        console.warn("Firestore sync notice:", err);
+      }
+    }
+
+    async function initOptionalFirebase() {
+      try {
+        const storedRaw = localStorage.getItem(STORAGE_FIREBASE_KEY);
+        const config = storedRaw ? JSON.parse(storedRaw) : DEFAULT_USER_FIREBASE_CONFIG;
+        if (!config || !config.apiKey || !config.projectId) return;
+
+        const app = initializeApp(config, "dhamma_sync_" + Date.now());
+        const auth = getAuth(app);
+        try {
+          await signInAnonymously(auth);
+        } catch (authErr) {
+          // Continue even if anonymous auth is disabled in Firebase Console
+        }
+
+        firestoreDb = getFirestore(app);
+        isCloudActive = true;
+
+        const syncText = document.getElementById("syncStatusText");
+        if (syncText) syncText.textContent = `Cloud Sync (${config.projectId})`;
+        const badge = document.getElementById("adminCloudBadge");
+        if (badge) badge.innerHTML = `<i class="fas fa-cloud"></i> Cloud Sync (${config.projectId})`;
+
+        onSnapshot(
+          collection(firestoreDb, "dhamma_posts"),
+          (snapshot) => {
+            const deletedSet = new Set(deletedPostIds);
+            const cloudPosts = [];
+            snapshot.forEach((d) => {
+              if (!deletedSet.has(d.id)) {
+                cloudPosts.push({ id: d.id, ...d.data() });
+              }
+            });
+            cloudPosts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const isSamePostContent = (a, b) =>
+              a.categoryId === b.categoryId &&
+              (a.title || "").trim() === (b.title || "").trim() &&
+              Math.abs((a.createdAt || 0) - (b.createdAt || 0)) < 5000;
+
+            const localNonSamples = posts.filter(
+              (p) =>
+                !p.id.startsWith("sample_") &&
+                !deletedSet.has(p.id) &&
+                !cloudPosts.some((cp) => cp.id === p.id || isSamePostContent(cp, p))
+            );
+            const localSamples = SAMPLE_POSTS.filter(
+              (s) => !deletedSet.has(s.id) && !cloudPosts.some((cp) => cp.id === s.id)
+            );
+            posts = [...cloudPosts, ...localNonSamples, ...localSamples];
+            savePostsToLocalStorage(posts);
+            refreshAllViews();
+          },
+          (err) => {
+            handleFirestorePermissionFallback(err);
+          }
+        );
+
+        // Real-time Sync for Category Cover Images across all devices
+        onSnapshot(
+          collection(firestoreDb, "dhamma_category_images"),
+          (snapshot) => {
+            const cloudImgMap = { ...customCategoryImages };
+            snapshot.forEach((d) => {
+              const data = d.data();
+              if (data && data.image) {
+                cloudImgMap[d.id] = data.image;
+              }
+            });
+            customCategoryImages = cloudImgMap;
+            saveCategoryImagesToLocalStorage(customCategoryImages);
+            refreshAllViews();
+          },
+          (err) => {
+            if (err && err.code !== "permission-denied") {
+              console.warn("Category images sync notice:", err);
+            }
+          }
+        );
+
+        const fontsDocRef = doc(firestoreDb, "settings", "appConfig");
+        onSnapshot(
+          fontsDocRef,
+          (docSnap) => {
+            if (docSnap.exists()) {
+              const data = docSnap.data();
+              if (typeof data.adminPin === "string" && /^[0-9]{4,8}$/.test(data.adminPin)) {
+                currentAdminPin = data.adminPin;
+                saveAdminPinToLocalStorage(currentAdminPin);
+              }
+              if (Array.isArray(data.customCategories)) {
+                customCategories = data.customCategories;
+                saveCustomCategoriesToLocalStorage(customCategories);
+                initAdminSelectors();
+                refreshAllViews();
+              }
+              if (data.customCategoryTitles && typeof data.customCategoryTitles === "object") {
+                customCategoryTitles = data.customCategoryTitles;
+                saveCategoryTitlesToLocalStorage(customCategoryTitles);
+                initAdminSelectors();
+                refreshAllViews();
+              }
+              if (Array.isArray(data.customFonts)) {
+                customFonts = data.customFonts;
+                saveCustomFontsToLocalStorage(customFonts);
+                applyCustomFontsToDocument();
+                syncFontSwitcherLabel();
+                refreshAllViews();
+              }
+              if (data.customPresetImages && typeof data.customPresetImages === "object") {
+                customPresetImages = data.customPresetImages;
+                saveCustomPresetsToLocalStorage(customPresetImages);
+                initAdminSelectors();
+                refreshAllViews();
+              }
+              if (data.drawerSettings && typeof data.drawerSettings === "object") {
+                drawerSettings = { ...DEFAULT_DRAWER_SETTINGS, ...data.drawerSettings };
+                saveDrawerSettingsToLocalStorage(drawerSettings);
+                applyDrawerSettingsToUI();
+              }
+            }
+          },
+          (err) => {
+            handleFirestorePermissionFallback(err);
+          }
+        );
+      } catch (err) {
+        handleFirestorePermissionFallback(err);
+      }
+    }
+
+    function initAdminSelectors() {
+      const select = document.getElementById("postCategorySelect");
+      const filterSelect = document.getElementById("adminFilterCategorySelect");
+      const prevPostCat = select ? select.value : "";
+      const prevFilterCat = filterSelect ? filterSelect.value : "all";
+
+      const optionsHtml = getAllCategories()
+        .map((c) => `<option value="${c.id}">${escapeHtml(c.title)}</option>`)
+        .join("");
+
+      if (select) {
+        select.innerHTML = optionsHtml;
+        if (prevPostCat && getAllCategories().some((c) => c.id === prevPostCat)) {
+          select.value = prevPostCat;
+        }
+      }
+      if (filterSelect) {
+        filterSelect.innerHTML = `<option value="all">ကဏ္ဍအားလုံး ပြရန်</option>` + optionsHtml;
+        if (prevFilterCat === "all" || getAllCategories().some((c) => c.id === prevFilterCat)) {
+          filterSelect.value = prevFilterCat;
+        }
+      }
+
+      const picker = document.getElementById("presetImagesPicker");
+      const presetList = getPresetIllustrationsList();
+      picker.innerHTML = presetList
+        .map(
+          (item, idx) => `
+          <button type="button" onclick="selectPresetImage(${idx})" title="${escapeHtml(item.label)}"
+            class="w-12 h-12 rounded-xl border border-slate-200 bg-white hover:border-[#0288D1] shrink-0 transition flex items-center justify-center overflow-hidden">
+            ${renderPresetThumbnailInner(item)}
+          </button>`
+        )
+        .join("");
+
+      renderAdminPresetIllustrationsGrid();
+    }
+
+    window.renderAdminPresetIllustrationsGrid = function () {
+      const container = document.getElementById("adminPresetIllustrationsGrid");
+      if (!container) return;
+      const presetList = getPresetIllustrationsList();
+      container.innerHTML = presetList
+        .map(
+          (item) => `
+          <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/70 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-14 h-14 rounded-xl icon-stage border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
+                ${renderPresetThumbnailInner(item)}
+              </div>
+              <div class="min-w-0">
+                <p class="mm-title text-xs font-bold text-slate-800 truncate">${escapeHtml(item.label)}</p>
+                <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mt-0.5 ${
+                  item.isCustom ? "bg-emerald-100 text-emerald-700" : "bg-slate-200/80 text-slate-600"
+                }">
+                  ${item.isCustom ? "ပုံအသစ်အစားထိုးထားသည်" : "မူလသရုပ်ဖော်ပုံ"}
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs font-bold flex items-center gap-1 transition">
+                <i class="fas fa-exchange-alt"></i>
+                <span>အစားထိုးရန်</span>
+                <input type="file" accept="image/*" onchange="handlePresetIllustrationUpload(event, '${item.key}', ${item.index})" class="hidden" />
+              </label>
+              ${
+                item.isCustom
+                  ? `<button type="button" onclick="resetPresetIllustration('${item.key}', ${item.index})" title="မူလပုံသို့ ပြန်ပြောင်းရန်"
+                      class="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
+                      <i class="fas fa-undo"></i>
+                    </button>`
+                  : ""
+              }
+            </div>
+          </div>`
+        )
+        .join("");
+    };
+
+    window.handlePresetIllustrationUpload = function (event, presetKey, index) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const preset = PRESET_ILLUSTRATIONS[index];
+      compressFileToDataUrl(file, async (compressedDataUrl) => {
+        customPresetImages[presetKey] = compressedDataUrl;
+        saveCustomPresetsToLocalStorage(customPresetImages);
+
+        if (isCloudActive && firestoreDb) {
+          try {
+            await setDoc(doc(firestoreDb, "settings", "appConfig"), { customPresetImages }, { merge: true });
+          } catch (err) {
+            console.warn("Preset image cloud sync warning:", err);
+          }
+        }
+
+        initAdminSelectors();
+        showToast(`"${preset ? preset.label : "အသင့်သုံးပုံ"}" ကို ပုံအသစ်ဖြင့် အစားထိုးပြီးပါပြီ!`);
+      });
+    };
+
+    window.resetPresetIllustration = async function (presetKey, index) {
+      const preset = PRESET_ILLUSTRATIONS[index];
+      delete customPresetImages[presetKey];
+      saveCustomPresetsToLocalStorage(customPresetImages);
+
+      if (isCloudActive && firestoreDb) {
+        try {
+          await setDoc(doc(firestoreDb, "settings", "appConfig"), { customPresetImages }, { merge: true });
+        } catch (err) {
+          console.warn("Preset reset cloud warning:", err);
+        }
+      }
+
+      initAdminSelectors();
+      showToast(`"${preset ? preset.label : "အသင့်သုံးပုံ"}" ကို မူလပုံသို့ ပြန်ပြောင်းပြီးပါပြီ`);
+    };
+
+    window.handleFontFileSelected = function (event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 1600000) {
+        showToast("Font ဖိုင်အရွယ်အစား 1.6MB ထက် မကျော်စေရန် ရွေးချယ်ပါ");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        pendingUploadedFontDataUrl = e.target.result || "";
+        document.getElementById("uploadedFontFileLabel").textContent = `ရွေးချယ်ပြီး: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.handleAddCustomFont = async function (event) {
+      event.preventDefault();
+      const displayName = document.getElementById("newFontNameInput").value.trim();
+      const sourceType = document.getElementById("newFontSourceTypeSelect").value;
+      const googleFamily = document.getElementById("newGoogleFontFamilyInput").value.trim();
+      const fontUrl = document.getElementById("newFontUrlInput").value.trim();
+
+      if (!displayName) {
+        showToast("Font အမည် ထည့်သွင်းပါ");
+        return;
+      }
+
+      let fontSrc = "";
+      if (sourceType === "google") {
+        if (!googleFamily) {
+          showToast("Google Fonts Family Name ထည့်သွင်းပါ");
+          return;
+        }
+      } else if (sourceType === "url") {
+        if (!fontUrl) {
+          showToast("Font URL လင့်ခ် ထည့်သွင်းပါ");
+          return;
+        }
+        fontSrc = fontUrl;
+      } else if (sourceType === "file") {
+        if (!pendingUploadedFontDataUrl) {
+          showToast("Font ဖိုင် (.ttf / .woff2 / .woff / .otf) ရွေးချယ်ပါ");
+          return;
+        }
+        fontSrc = pendingUploadedFontDataUrl;
+      }
+
+      const uid = "custom_font_" + Date.now();
+      const newFontObj = {
+        id: uid,
+        cssClass: `font-${uid}`,
+        fontFamilyName: sourceType === "google" ? googleFamily : displayName,
+        label: displayName,
+        fullLabel: `${displayName} (Custom)`,
+        sourceType,
+        googleFamily: sourceType === "google" ? googleFamily : "",
+        fontSrc,
+        isDefault: false
+      };
+
+      customFonts.push(newFontObj);
+      saveCustomFontsToLocalStorage(customFonts);
+      applyCustomFontsToDocument();
+
+      if (isCloudActive && firestoreDb) {
+        try {
+          await setDoc(doc(firestoreDb, "settings", "appConfig"), { customFonts }, { merge: true });
+        } catch (err) {
+          console.warn("Font cloud sync warning:", err);
+        }
+      }
+
+      document.getElementById("adminAddFontForm").reset();
+      pendingUploadedFontDataUrl = "";
+      document.getElementById("uploadedFontFileLabel").textContent = "Font ဖိုင် ရွေးချယ်ပါ (.ttf / .woff2 / .woff / .otf)";
+      handleFontSourceTypeChange();
+
+      refreshAllViews();
+      showToast(`"${displayName}" Font ကို ထည့်သွင်းပြီးပါပြီ!`);
+    };
+
+    window.deleteCustomFont = async function (fontId) {
+      const target = customFonts.find((f) => f.id === fontId);
+      if (!target) return;
+
+      const allBefore = getAllFonts();
+      const activeBefore = allBefore[currentFontIndex];
+
+      customFonts = customFonts.filter((f) => f.id !== fontId);
+      saveCustomFontsToLocalStorage(customFonts);
+      applyCustomFontsToDocument();
+
+      if (activeBefore && activeBefore.id === fontId) {
+        currentFontIndex = 0;
+      } else if (activeBefore) {
+        const updatedAll = getAllFonts();
+        const newIdx = updatedAll.findIndex((item) => item.id === activeBefore.id);
+        currentFontIndex = newIdx >= 0 ? newIdx : 0;
+      }
+
+      if (isCloudActive && firestoreDb) {
+        try {
+          await setDoc(doc(firestoreDb, "settings", "appConfig"), { customFonts }, { merge: true });
+        } catch (err) {
+          console.warn("Font delete cloud warning:", err);
+        }
+      }
+
+      syncFontSwitcherLabel();
+      refreshAllViews();
+      showToast(`"${target.label}" Font ကို ဖျက်ပြီးပါပြီ`);
+    };
+
+    window.renderAdminFontsList = function () {
+      const container = document.getElementById("adminFontsList");
+      if (!container) return;
+
+      const all = getAllFonts();
+      container.innerHTML = all
+        .map((font) => {
+          return `
+          <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/70 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-sm text-slate-800">${escapeHtml(font.label)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  font.isDefault
+                    ? "bg-sky-100 text-[#0288D1]"
+                    : "bg-emerald-100 text-emerald-700"
+                }">
+                  ${font.isDefault ? "မူလ Font (Protected)" : "ထပ်ထည့်ထားသော Font"}
+                </span>
+              </div>
+              <p class="mm-title text-xs text-slate-600 mt-1 ${font.cssClass}">
+                နမူနာစာသား - ဟောပြောမှုဆိုင်ရာဓမ္မမှတ်စုများ (ကုသိုလ်တရား ပွားများနိုင်ကြပါစေ)
+              </p>
+            </div>
+
+            ${
+              font.isDefault
+                ? `<span class="text-[11px] text-slate-400 font-semibold shrink-0"><i class="fas fa-lock"></i> မူလ</span>`
+                : `<button type="button" onclick="deleteCustomFont('${font.id}')"
+                    class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold flex items-center gap-1 shrink-0 transition">
+                    <i class="fas fa-trash-alt"></i>
+                    <span>ဖျက်ရန်</span>
+                  </button>`
+            }
+          </div>`;
+        })
+        .join("");
+    };
+
+    window.selectPresetImage = function (index) {
+      const list = getPresetIllustrationsList();
+      const preset = list[index];
+      if (!preset) return;
+      currentUploadedImageData = preset.url;
+      currentUploadedImageSvg = preset.svg || "";
+      document.getElementById("postImageUrlInput").value = "";
+      showAdminImagePreview(preset.url, `အသင့်သုံးပုံ: ${preset.label}`, preset.svg || "");
+    };
+
+    window.handleImageFileUpload = function (event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      compressFileToDataUrl(file, (compressed) => {
+        const kb = Math.round((compressed.length * 3) / 4 / 1024);
+        currentUploadedImageData = compressed;
+        currentUploadedImageSvg = "";
+        document.getElementById("postImageUrlInput").value = "";
+        showAdminImagePreview(compressed, `${file.name} (${kb} KB - Compressed)`, "");
+      });
+    };
+
+    window.handleImageUrlInput = function (url) {
+      const trimmed = url.trim();
+      if (trimmed) {
+        currentUploadedImageData = trimmed;
+        currentUploadedImageSvg = "";
+        showAdminImagePreview(trimmed, "Image URL လင့်ခ်မှ ပုံ", "");
+      } else {
+        clearAdminImage();
+      }
+    };
+
+    function showAdminImagePreview(src, statusText, inlineSvg = "") {
+      const wrapper = document.getElementById("adminImagePreviewWrapper");
+      const stage = document.getElementById("adminImagePreviewStage");
+      const status = document.getElementById("adminImageStatus");
+      if (inlineSvg) {
+        stage.innerHTML = inlineSvg;
+      } else {
+        stage.innerHTML = `<img id="adminImagePreview" src="${src}" alt="Preview" class="w-full h-full object-contain" />`;
+      }
+      status.textContent = statusText;
+      wrapper.classList.remove("hidden");
+    }
+
+    window.clearAdminImage = function () {
+      currentUploadedImageData = "";
+      currentUploadedImageSvg = "";
+      document.getElementById("postImageFileInput").value = "";
+      document.getElementById("postImageUrlInput").value = "";
+      document.getElementById("adminImagePreviewWrapper").classList.add("hidden");
+    };
+
+    window.handleAdminFormSubmit = async function (event) {
+      event.preventDefault();
+      const editId = document.getElementById("editPostId").value;
+      const categoryId = document.getElementById("postCategorySelect").value;
+      const title = document.getElementById("postTitleInput").value.trim();
+      const content = document.getElementById("postContentInput").value.trim();
+
+      if (!title || !content) return;
+
+      const catObj = getAllCategories().find((c) => c.id === categoryId);
+      const catTitle = catObj ? catObj.title : "သက်ဆိုင်ရာကဏ္ဍ";
+      const finalImage = currentUploadedImageData || (catObj ? getCategoryImageDataUrl(catObj) : "");
+      const submitBtn = document.getElementById("adminSubmitBtn");
+      submitBtn.disabled = true;
+
+      let statusMessage = "";
+
+      try {
+        if (editId) {
+          const idx = posts.findIndex((p) => p.id === editId);
+          if (idx !== -1) {
+            posts[idx] = {
+              ...posts[idx],
+              categoryId,
+              title,
+              image: finalImage,
+              content,
+              updatedAt: Date.now()
+            };
+          }
+          savePostsToLocalStorage(posts);
+
+          if (isCloudActive && firestoreDb && !editId.startsWith("sample_")) {
+            await updateDoc(doc(firestoreDb, "dhamma_posts", editId), {
+              categoryId,
+              title,
+              image: finalImage,
+              content,
+              updatedAt: Date.now()
+            });
+          }
+          statusMessage = `"${title}" ကို ပြင်ဆင်ပြီးပါပြီ! (Form ကို ရှင်းလင်းပြီးပါပြီ)`;
+        } else {
+          const newId = "post_" + Date.now();
+          clearDeletedPostId(newId);
+          const newPost = {
+            id: newId,
+            categoryId,
+            title,
+            image: finalImage,
+            content,
+            createdAt: Date.now()
+          };
+          posts.unshift(newPost);
+          savePostsToLocalStorage(posts);
+
+          if (isCloudActive && firestoreDb) {
+            await setDoc(doc(firestoreDb, "dhamma_posts", newId), {
+              categoryId,
+              title,
+              image: finalImage,
+              content,
+              createdAt: newPost.createdAt
+            });
+          }
+          statusMessage = `"${title}" ကို "${catTitle}" ထဲသို့ တင်ပြီးပါပြီ!`;
+        }
+
+        resetAdminForm(categoryId);
+        refreshAllViews();
+        showAdminPostSuccess(statusMessage);
+        showToast(statusMessage);
+      } catch (err) {
+        console.error("Save error:", err);
+        showToast("သိမ်းဆည်းရာတွင် အမှားအယွင်းရှိပါသည်");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    };
+
+    window.showAdminPostSuccess = function (message) {
+      const banner = document.getElementById("adminPostSuccessBanner");
+      const textEl = document.getElementById("adminPostSuccessText");
+      if (!banner || !textEl) return;
+      textEl.textContent = message;
+      banner.classList.remove("hidden");
+    };
+
+    window.hideAdminSuccessBanner = function () {
+      const banner = document.getElementById("adminPostSuccessBanner");
+      if (banner) banner.classList.add("hidden");
+    };
+
+    window.startEditPost = function (postId) {
+      const post = posts.find((p) => p.id === postId);
+      if (!post) return;
+
+      document.getElementById("editPostId").value = post.id;
+      document.getElementById("postCategorySelect").value = post.categoryId;
+      document.getElementById("postTitleInput").value = post.title;
+      document.getElementById("postContentInput").value = post.content;
+
+      currentUploadedImageData = post.image || "";
+      if (currentUploadedImageData) {
+        showAdminImagePreview(currentUploadedImageData, "လက်ရှိထည့်သွင်းထားသော ပုံ");
+      } else {
+        clearAdminImage();
+      }
+
+      document.getElementById("adminFormHeading").textContent = "တရားစာ ပြန်လည်ပြင်ဆင်ရန် (Edit Mode)";
+      document.getElementById("adminSubmitBtnText").textContent = "ပြင်ဆင်မှုများ သိမ်းဆည်းမည်";
+      document.getElementById("adminCancelEditBtn").classList.remove("hidden");
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.resetAdminForm = function (preserveCategoryId = "") {
+      const editIdEl = document.getElementById("editPostId");
+      const titleEl = document.getElementById("postTitleInput");
+      const contentEl = document.getElementById("postContentInput");
+      const catSelect = document.getElementById("postCategorySelect");
+
+      if (editIdEl) editIdEl.value = "";
+      if (titleEl) titleEl.value = "";
+      if (contentEl) contentEl.value = "";
+      if (preserveCategoryId && catSelect) {
+        catSelect.value = preserveCategoryId;
+      }
+      clearAdminImage();
+
+      const headingEl = document.getElementById("adminFormHeading");
+      const btnTextEl = document.getElementById("adminSubmitBtnText");
+      const cancelBtn = document.getElementById("adminCancelEditBtn");
+      if (headingEl) headingEl.textContent = "တရားစာအသစ် တင်ရန်";
+      if (btnTextEl) btnTextEl.textContent = "သက်ဆိုင်ရာကဏ္ဍသို့ တင်မည်";
+      if (cancelBtn) cancelBtn.classList.add("hidden");
+    };
+
+    window.openDeleteModal = function (postId) {
+      const post = posts.find((p) => p.id === postId);
+      if (!post) return;
+      pendingDeletePostId = postId;
+      document.getElementById("deleteTargetTitle").textContent = post.title;
+      const modal = document.getElementById("deleteConfirmModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeDeleteModal = function () {
+      pendingDeletePostId = null;
+      const modal = document.getElementById("deleteConfirmModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    document.getElementById("confirmDeleteActionBtn").addEventListener("click", async () => {
+      if (!pendingDeletePostId) return;
+      const idToDelete = pendingDeletePostId;
+      closeDeleteModal();
+
+      try {
+        recordDeletedPostId(idToDelete);
+        posts = posts.filter((p) => p.id !== idToDelete);
+        savePostsToLocalStorage(posts);
+
+        if (isCloudActive && firestoreDb && !idToDelete.startsWith("sample_")) {
+          await deleteDoc(doc(firestoreDb, "dhamma_posts", idToDelete));
+        }
+
+        if (document.getElementById("editPostId").value === idToDelete) {
+          resetAdminForm();
+        }
+        refreshAllViews();
+        showToast("တရားစာကို ဖျက်ပစ်ပြီးပါပြီ");
+      } catch (err) {
+        console.error("Delete error:", err);
+        showToast("ဖျက်ရာတွင် အမှားအယွင်းရှိပါသည်");
+      }
+    });
+
+    window.renderAdminPostsList = function () {
+      const filterCatId = document.getElementById("adminFilterCategorySelect").value;
+      const listContainer = document.getElementById("adminPostsList");
+
+      const visiblePosts =
+        filterCatId === "all"
+          ? posts
+          : posts.filter((p) => p.categoryId === filterCatId);
+
+      document.getElementById("adminTotalPostsCount").textContent = visiblePosts.length;
+
+      if (visiblePosts.length === 0) {
+        listContainer.innerHTML = `
+          <div class="text-center py-8 text-slate-400 text-sm">
+            ဤကဏ္ဍတွင် တင်ထားသော တရားစာ မရှိသေးပါ။
+          </div>`;
+        return;
+      }
+
+      listContainer.innerHTML = visiblePosts
+        .map((post) => {
+          const cat = getAllCategories().find((c) => c.id === post.categoryId);
+          const thumb = post.image || (cat ? getCategoryImageDataUrl(cat) : "");
+          return `
+          <div class="p-3 sm:p-4 rounded-xl border border-slate-200/90 bg-slate-50/70 hover:bg-white transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-14 h-14 rounded-lg border border-slate-200 bg-white overflow-hidden flex items-center justify-center p-0.5 shrink-0">
+                <img src="${thumb}" alt="Thumbnail"
+                  class="auto-fit-post-img rounded" />
+              </div>
+              <div class="min-w-0">
+                <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-100 text-[#0288D1] mb-1">
+                  ${cat ? escapeHtml(cat.title) : "ကဏ္ဍ"}
+                </span>
+                <h4 class="mm-title font-bold text-sm text-slate-800 truncate">
+                  ${escapeHtml(post.title)}
+                </h4>
+                <p class="text-xs text-slate-500 line-clamp-1 mt-0.5">
+                  ${escapeHtml(post.content)}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+              <button type="button" onclick="startEditPost('${post.id}')"
+                class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold flex items-center gap-1.5 transition">
+                <i class="fas fa-edit"></i>
+                <span>ပြင်ရန်</span>
+              </button>
+              <button type="button" onclick="openDeleteModal('${post.id}')"
+                class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold flex items-center gap-1.5 transition">
+                <i class="fas fa-trash-alt"></i>
+                <span>ဖျက်ရန်</span>
+              </button>
+            </div>
+          </div>`;
+        })
+        .join("");
+    };
+
+    window.handleNewCategoryImageSelect = function (event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      compressFileToDataUrl(file, (compressedUrl) => {
+        pendingNewCategoryImageDataUrl = compressedUrl;
+        const previewEl = document.getElementById("newCategoryImgPreview");
+        if (previewEl) {
+          previewEl.src = compressedUrl;
+          previewEl.classList.remove("hidden");
+        }
+        const labelEl = document.getElementById("newCategoryImgLabel");
+        if (labelEl) labelEl.textContent = file.name;
+      });
+    };
+
+    window.handleAddCustomCategory = async function (event) {
+      event.preventDefault();
+      const titleInput = document.getElementById("newCategoryTitleInput");
+      const title = titleInput.value.trim();
+      if (!title) {
+        showToast("ကဏ္ဍအမည် ထည့်သွင်းပါ");
+        return;
+      }
+
+      const newCatId = "cat_custom_" + Date.now();
+      const newCatObj = {
+        id: newCatId,
+        title,
+        isCustom: true,
+        createdAt: Date.now()
+      };
+
+      customCategories.push(newCatObj);
+      saveCustomCategoriesToLocalStorage(customCategories);
+
+      if (pendingNewCategoryImageDataUrl) {
+        customCategoryImages[newCatId] = pendingNewCategoryImageDataUrl;
+        saveCategoryImagesToLocalStorage(customCategoryImages);
+      }
+
+      if (isCloudActive && firestoreDb) {
+        try {
+          await setDoc(doc(firestoreDb, "settings", "appConfig"), { customCategories }, { merge: true });
+          if (pendingNewCategoryImageDataUrl) {
+            await setDoc(doc(firestoreDb, "dhamma_category_images", newCatId), {
+              categoryId: newCatId,
+              image: pendingNewCategoryImageDataUrl,
+              updatedAt: Date.now()
+            });
+          }
+        } catch (err) {
+          console.warn("Custom category cloud sync warning:", err);
+        }
+      }
+
+      document.getElementById("adminAddCategoryForm").reset();
+      pendingNewCategoryImageDataUrl = "";
+      const previewEl = document.getElementById("newCategoryImgPreview");
+      if (previewEl) {
+        previewEl.src = "";
+        previewEl.classList.add("hidden");
+      }
+      const labelEl = document.getElementById("newCategoryImgLabel");
+      if (labelEl) labelEl.textContent = "ပုံရွေးချယ်ရန် (Optional)";
+
+      initAdminSelectors();
+      refreshAllViews();
+      showToast(`"${title}" ကဏ္ဍအသစ် ထည့်သွင်းပြီးပါပြီ!`);
+    };
+
+    window.deleteCustomCategory = async function (categoryId) {
+      const target = customCategories.find((c) => c.id === categoryId);
+      if (!target) return;
+
+      customCategories = customCategories.filter((c) => c.id !== categoryId);
+      saveCustomCategoriesToLocalStorage(customCategories);
+
+      if (customCategoryImages[categoryId]) {
+        delete customCategoryImages[categoryId];
+        saveCategoryImagesToLocalStorage(customCategoryImages);
+      }
+
+      if (customCategoryTitles[categoryId]) {
+        delete customCategoryTitles[categoryId];
+        saveCategoryTitlesToLocalStorage(customCategoryTitles);
+      }
+
+      if (selectedCategoryId === categoryId) {
+        selectedCategoryId = null;
+        currentView = "home";
+      }
+
+      if (isCloudActive && firestoreDb) {
+        try {
+          await setDoc(
+            doc(firestoreDb, "settings", "appConfig"),
+            { customCategories, customCategoryTitles },
+            { merge: true }
+          );
+          await deleteDoc(doc(firestoreDb, "dhamma_category_images", categoryId));
+        } catch (err) {
+          console.warn("Delete custom category cloud warning:", err);
+        }
+      }
+
+      initAdminSelectors();
+      refreshAllViews();
+      showToast(`"${target.title}" ကဏ္ဍကို ဖျက်ပြီးပါပြီ`);
+    };
+
+    window.openEditCategoryModal = function (categoryId) {
+      const cat = getAllCategories().find((c) => c.id === categoryId);
+      if (!cat) return;
+
+      document.getElementById("editCategoryTargetId").value = cat.id;
+      document.getElementById("editCategoryTitleInput").value = cat.title;
+
+      const resetBtn = document.getElementById("resetCategoryTitleBtn");
+      const hasEditedTitle = Boolean(customCategoryTitles[cat.id]) && !cat.isCustom;
+      if (resetBtn) {
+        resetBtn.classList.toggle("hidden", !hasEditedTitle);
+      }
+
+      const modal = document.getElementById("editCategoryModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => document.getElementById("editCategoryTitleInput")?.focus(), 80);
+    };
+
+    window.closeEditCategoryModal = function () {
+      const modal = document.getElementById("editCategoryModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.saveEditedCategoryTitle = async function (event) {
+      event.preventDefault();
+      const catId = document.getElementById("editCategoryTargetId").value;
+      const newTitle = document.getElementById("editCategoryTitleInput").value.trim();
+      if (!catId || !newTitle) return;
+
+      const customIdx = customCategories.findIndex((c) => c.id === catId);
+      if (customIdx !== -1) {
+        customCategories[customIdx].title = newTitle;
+        saveCustomCategoriesToLocalStorage(customCategories);
+        if (customCategoryTitles[catId]) {
+          delete customCategoryTitles[catId];
+          saveCategoryTitlesToLocalStorage(customCategoryTitles);
+        }
+      } else {
+        customCategoryTitles[catId] = newTitle;
+        saveCategoryTitlesToLocalStorage(customCategoryTitles);
+      }
+
+      if (isCloudActive && firestoreDb) {
+        try {
+          await setDoc(
+            doc(firestoreDb, "settings", "appConfig"),
+            { customCategories, customCategoryTitles },
+            { merge: true }
+          );
+        } catch (err) {
+          console.warn("Category title cloud sync warning:", err);
+        }
+      }
+
+      closeEditCategoryModal();
+      initAdminSelectors();
+      refreshAllViews();
+      showToast(`ကဏ္ဍအမည်ကို "${newTitle}" သို့ ပြင်ဆင်ပြီးပါပြီ!`);
+    };
+
+    window.resetEditedCategoryTitle = async function () {
+      const catId = document.getElementById("editCategoryTargetId").value;
+      if (!catId) return;
+
+      delete customCategoryTitles[catId];
+      saveCategoryTitlesToLocalStorage(customCategoryTitles);
+
+      if (isCloudActive && firestoreDb) {
+        try {
+          await setDoc(
+            doc(firestoreDb, "settings", "appConfig"),
+            { customCategoryTitles },
+            { merge: true }
+          );
+        } catch (err) {
+          console.warn("Category title reset cloud warning:", err);
+        }
+      }
+
+      closeEditCategoryModal();
+      initAdminSelectors();
+      refreshAllViews();
+      showToast("မူလကဏ္ဍအမည်သို့ ပြန်ပြောင်းပြီးပါပြီ");
+    };
+
+    window.renderAdminCategoryImagesGrid = function () {
+      const container = document.getElementById("adminCategoryImagesGrid");
+      if (!container) return;
+
+      container.innerHTML = getAllCategories()
+        .map((cat) => {
+          const hasCustomImg = Boolean(customCategoryImages[cat.id]);
+          const hasCustomTitle = Boolean(customCategoryTitles[cat.id]);
+          const isCustomCat = Boolean(cat.isCustom);
+          return `
+          <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/70 flex flex-col justify-between gap-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-16 h-16 rounded-xl icon-stage border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
+                ${getCategoryVisualHtml(cat)}
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="mm-title text-xs sm:text-sm font-bold text-slate-800 line-clamp-2 leading-snug">${escapeHtml(cat.title)}</p>
+                <div class="flex items-center gap-1 flex-wrap mt-1">
+                  ${
+                    isCustomCat
+                      ? `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">ကဏ္ဍအသစ်</span>`
+                      : ""
+                  }
+                  ${
+                    hasCustomTitle
+                      ? `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">စာသားပြင်ထားသည်</span>`
+                      : ""
+                  }
+                  <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    hasCustomImg ? "bg-emerald-100 text-emerald-700" : "bg-slate-200/80 text-slate-600"
+                  }">
+                    ${hasCustomImg ? "ပုံအသစ်ပြောင်းထားသည်" : "မူလပုံ"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-1.5 flex-wrap border-t border-slate-200/70 pt-2">
+              <button type="button" onclick="openEditCategoryModal('${cat.id}')" title="ကဏ္ဍစာသားပြင်ရန်"
+                class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold flex items-center gap-1 transition">
+                <i class="fas fa-edit"></i>
+                <span>စာသားပြင်ရန်</span>
+              </button>
+              <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs font-bold flex items-center gap-1 transition">
+                <i class="fas fa-image"></i>
+                <span>ပုံချိန်းရန်</span>
+                <input type="file" accept="image/*" onchange="handleCategoryCoverUpload(event, '${cat.id}')" class="hidden" />
+              </label>
+              ${
+                hasCustomImg
+                  ? `<button type="button" onclick="resetCategoryCoverImage('${cat.id}')" title="မူလပုံသို့ ပြန်ပြောင်းရန်"
+                      class="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
+                      <i class="fas fa-undo"></i>
+                    </button>`
+                  : ""
+              }
+              ${
+                isCustomCat
+                  ? `<button type="button" onclick="deleteCustomCategory('${cat.id}')" title="ကဏ္ဍဖျက်ရန်"
+                      class="px-2 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold transition">
+                      <i class="fas fa-trash-alt"></i>
+                    </button>`
+                  : ""
+              }
+            </div>
+          </div>`;
+        })
+        .join("");
+    };
+
+    window.handleCategoryCoverUpload = function (event, categoryId) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const cat = getAllCategories().find((c) => c.id === categoryId);
+
+      compressFileToDataUrl(file, async (compressedDataUrl) => {
+        customCategoryImages[categoryId] = compressedDataUrl;
+        saveCategoryImagesToLocalStorage(customCategoryImages);
+
+        if (isCloudActive && firestoreDb) {
+          try {
+            await setDoc(doc(firestoreDb, "dhamma_category_images", categoryId), {
+              categoryId,
+              image: compressedDataUrl,
+              updatedAt: Date.now()
+            });
+          } catch (err) {
+            console.warn("Category image cloud sync warning:", err);
+          }
+        }
+
+        refreshAllViews();
+        showToast(`"${cat ? cat.title : "ကဏ္ဍ"}" ၏ ဂရစ်ပုံကို ပြောင်းပြီးပါပြီ!`);
+      });
+    };
+
+    window.resetCategoryCoverImage = async function (categoryId) {
+      const cat = getAllCategories().find((c) => c.id === categoryId);
+      delete customCategoryImages[categoryId];
+      saveCategoryImagesToLocalStorage(customCategoryImages);
+
+      if (isCloudActive && firestoreDb) {
+        try {
+          await deleteDoc(doc(firestoreDb, "dhamma_category_images", categoryId));
+        } catch (err) {
+          console.warn("Category reset cloud warning:", err);
+        }
+      }
+
+      refreshAllViews();
+      showToast(`"${cat ? cat.title : "ကဏ္ဍ"}" ကို မူလပုံသို့ ပြန်ပြောင်းပြီးပါပြီ`);
+    };
+
+    function buildPublicUserUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("mode", "user");
+      return url.toString();
+    }
+
+    window.openPublicLinkModal = function () {
+      document.getElementById("publicUserUrlField").value = buildPublicUserUrl();
+      const modal = document.getElementById("publicLinkModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closePublicLinkModal = function () {
+      const modal = document.getElementById("publicLinkModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.copyPublicUserUrl = function () {
+      if (copyTextFallback(buildPublicUserUrl())) {
+        showToast("Public User App Link ကို ကူးယူပြီးပါပြီ!");
+      }
+    };
+
+    window.previewPublicUserModeNow = function () {
+      window.open(buildPublicUserUrl(), "_blank", "noopener,noreferrer");
+    };
+
+    window.openCloudConfigModal = function () {
+      const existing = localStorage.getItem(STORAGE_FIREBASE_KEY);
+      document.getElementById("firebaseConfigJsonInput").value =
+        existing || JSON.stringify(DEFAULT_USER_FIREBASE_CONFIG, null, 2);
+      const modal = document.getElementById("cloudConfigModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeCloudConfigModal = function () {
+      const modal = document.getElementById("cloudConfigModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.saveFirebaseConfig = function () {
+      const raw = document.getElementById("firebaseConfigJsonInput").value.trim();
+      if (!raw) {
+        showToast("Firebase Config JSON ထည့်သွင်းပါ");
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) {
+          showToast("apiKey နှင့် projectId ပါဝင်ရပါမည်");
+          return;
+        }
+        localStorage.setItem(STORAGE_FIREBASE_KEY, JSON.stringify(parsed));
+        closeCloudConfigModal();
+        initOptionalFirebase();
+        showToast("Firebase Config သိမ်းဆည်းပြီးပါပြီ!");
+      } catch (e) {
+        showToast("JSON ပုံစံ မမှန်ကန်ပါ");
+      }
+    };
+
+    window.clearFirebaseConfig = function () {
+      localStorage.removeItem(STORAGE_FIREBASE_KEY);
+      document.getElementById("firebaseConfigJsonInput").value = "";
+      initOptionalFirebase();
+      closeCloudConfigModal();
+      showToast("Firebase Config ကို မူလအတိုင်း ပြန်ထားပြီးပါပြီ");
+    };
+
+    function refreshAllViews() {
+      renderCategoryGrid(document.getElementById("homeSearchInput")?.value || "");
+      renderDrawerCategories();
+      syncFontSwitcherLabel();
+      if (appMode === "user") {
+        if (currentView === "postDetail" && selectedPostId) {
+          renderPostDetailView();
+        } else if (currentView === "category" && selectedCategoryId) {
+          renderCategoryPosts();
+        } else if (currentView === "search") {
+          renderGlobalSearchResults(document.getElementById("globalSearchInput")?.value || "");
+        }
+      } else if (appMode === "admin") {
+        renderAdminPostsList();
+        renderAdminFontsList();
+        renderAdminCategoryImagesGrid();
+        renderAdminPresetIllustrationsGrid();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastMessage").textContent = msg;
+      banner.classList.remove("opacity-0", "translate-y-3");
+      banner.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add("opacity-0", "translate-y-3");
+        banner.classList.remove("opacity-100", "translate-y-0");
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function compressFileToDataUrl(file, callback) {
+      if (!file) return;
+      const fileType = (file.type || "").toLowerCase();
+      const fileName = (file.name || "").toLowerCase();
+      const isGif = fileType === "image/gif" || fileName.endsWith(".gif");
+      const isPngOrWebp =
+        fileType === "image/png" ||
+        fileType === "image/webp" ||
+        fileName.endsWith(".png") ||
+        fileName.endsWith(".webp");
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const rawDataUrl = e.target.result;
+
+        if (isGif) {
+          if (typeof callback === "function") {
+            callback(rawDataUrl);
+          }
+          return;
+        }
+
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const maxDim = 560;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          if (isPngOrWebp) {
+            let pngUrl = canvas.toDataURL("image/png");
+            if (pngUrl.length > 350000) {
+              const scale = 0.72;
+              canvas.width = Math.max(120, Math.round(w * scale));
+              canvas.height = Math.max(120, Math.round(h * scale));
+              const ctx2 = canvas.getContext("2d");
+              ctx2.clearRect(0, 0, canvas.width, canvas.height);
+              ctx2.drawImage(img, 0, 0, canvas.width, canvas.height);
+              pngUrl = canvas.toDataURL("image/png");
+            }
+            if (typeof callback === "function") {
+              callback(pngUrl);
+            }
+            return;
+          }
+
+          let quality = 0.75;
+          let compressed = canvas.toDataURL("image/jpeg", quality);
+          while (compressed.length > 260000 && quality > 0.25) {
+            quality -= 0.12;
+            compressed = canvas.toDataURL("image/jpeg", quality);
+          }
+
+          if (typeof callback === "function") {
+            callback(compressed);
+          }
+        };
+        img.onerror = function () {
+          if (typeof callback === "function") {
+            callback(rawDataUrl);
+          }
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      currentAdminPin = loadAdminPinFromLocalStorage();
+      deletedPostIds = loadDeletedPostIdsFromLocalStorage();
+      customCategories = loadCustomCategoriesFromLocalStorage();
+      customCategoryImages = loadCategoryImagesFromLocalStorage();
+      customCategoryTitles = loadCategoryTitlesFromLocalStorage();
+      customFonts = loadCustomFontsFromLocalStorage();
+      customPresetImages = loadCustomPresetsFromLocalStorage();
+      drawerSettings = loadDrawerSettingsFromLocalStorage();
+      posts = loadPostsFromLocalStorage();
+      applyCustomFontsToDocument();
+      applyDrawerSettingsToUI();
+      applyPublicUserModeIfRequested();
+      initAdminSelectors();
+      syncFontSwitcherLabel();
+      renderCategoryGrid();
+      renderDrawerCategories();
+      initOptionalFirebase();
+    });
+  </script>
+</body>
+</html>
