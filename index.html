@@ -3020,6 +3020,15 @@
           (docSnap) => {
             if (docSnap.exists()) {
               const data = docSnap.data();
+              if (Array.isArray(data.deletedPostIds)) {
+                const mergedDeleted = Array.from(new Set([...deletedPostIds, ...data.deletedPostIds]));
+                deletedPostIds = mergedDeleted;
+                saveDeletedPostIdsToLocalStorage(deletedPostIds);
+                const deletedSet = new Set(deletedPostIds);
+                posts = posts.filter((p) => p && !deletedSet.has(p.id));
+                savePostsToLocalStorage(posts);
+                refreshAllViews();
+              }
               if (typeof data.adminPin === "string" && /^[0-9]{4,8}$/.test(data.adminPin)) {
                 currentAdminPin = data.adminPin;
                 saveAdminPinToLocalStorage(currentAdminPin);
@@ -3027,37 +3036,29 @@
               if (Array.isArray(data.customCategories)) {
                 customCategories = data.customCategories;
                 saveCustomCategoriesToLocalStorage(customCategories);
-                initAdminSelectors();
-                refreshAllViews();
               }
               if (data.customCategoryTitles && typeof data.customCategoryTitles === "object") {
-                customCategoryTitles = data.customCategoryTitles;
+                customCategoryTitles = { ...customCategoryTitles, ...data.customCategoryTitles };
                 saveCategoryTitlesToLocalStorage(customCategoryTitles);
-                initAdminSelectors();
-                refreshAllViews();
               }
               if (Array.isArray(data.customFonts)) {
                 customFonts = data.customFonts;
                 saveCustomFontsToLocalStorage(customFonts);
                 applyCustomFontsToDocument();
-                syncFontSwitcherLabel();
-                refreshAllViews();
-              }
-              if (data.customPresetImages && typeof data.customPresetImages === "object") {
-                customPresetImages = data.customPresetImages;
-                saveCustomPresetsToLocalStorage(customPresetImages);
-                initAdminSelectors();
-                refreshAllViews();
               }
               if (data.drawerSettings && typeof data.drawerSettings === "object") {
                 drawerSettings = { ...DEFAULT_DRAWER_SETTINGS, ...data.drawerSettings };
                 saveDrawerSettingsToLocalStorage(drawerSettings);
                 applyDrawerSettingsToUI();
               }
+              initAdminSelectors();
+              refreshAllViews();
             }
           },
           (err) => {
-            handleFirestorePermissionFallback(err);
+            if (err && err.code !== "permission-denied") {
+              console.warn("AppConfig sync notice:", err);
+            }
           }
         );
       } catch (err) {
@@ -3066,341 +3067,119 @@
     }
 
     function initAdminSelectors() {
-      const select = document.getElementById("postCategorySelect");
+      const catSelect = document.getElementById("postCategorySelect");
       const filterSelect = document.getElementById("adminFilterCategorySelect");
-      const prevPostCat = select ? select.value : "";
-      const prevFilterCat = filterSelect ? filterSelect.value : "all";
+      const allCats = getAllCategories();
 
-      const optionsHtml = getAllCategories()
-        .map((c) => `<option value="${c.id}">${escapeHtml(c.title)}</option>`)
-        .join("");
-
-      if (select) {
-        select.innerHTML = optionsHtml;
-        if (prevPostCat && getAllCategories().some((c) => c.id === prevPostCat)) {
-          select.value = prevPostCat;
+      if (catSelect) {
+        const prevVal = catSelect.value;
+        catSelect.innerHTML = allCats
+          .map((c) => `<option value="${c.id}">${escapeHtml(c.title)}</option>`)
+          .join("");
+        if (prevVal && allCats.some((c) => c.id === prevVal)) {
+          catSelect.value = prevVal;
         }
       }
+
       if (filterSelect) {
-        filterSelect.innerHTML = `<option value="all">ကဏ္ဍအားလုံး ပြရန်</option>` + optionsHtml;
-        if (prevFilterCat === "all" || getAllCategories().some((c) => c.id === prevFilterCat)) {
-          filterSelect.value = prevFilterCat;
-        }
+        const prevFilter = filterSelect.value || "all";
+        filterSelect.innerHTML =
+          `<option value="all">ကဏ္ဍအားလုံး ပြရန်</option>` +
+          allCats.map((c) => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join("");
+        filterSelect.value = prevFilter === "all" || allCats.some((c) => c.id === prevFilter) ? prevFilter : "all";
       }
 
-      const picker = document.getElementById("presetImagesPicker");
-      const presetList = getPresetIllustrationsList();
-      picker.innerHTML = presetList
-        .map(
-          (item, idx) => `
-          <button type="button" onclick="selectPresetImage(${idx})" title="${escapeHtml(item.label)}"
-            class="w-12 h-12 rounded-xl border border-slate-200 bg-white hover:border-[#0288D1] shrink-0 transition flex items-center justify-center overflow-hidden">
-            ${renderPresetThumbnailInner(item)}
-          </button>`
-        )
-        .join("");
-
-      renderAdminPresetIllustrationsGrid();
+      const presetPicker = document.getElementById("presetImagesPicker");
+      if (presetPicker) {
+        presetPicker.innerHTML = getPresetIllustrationsList()
+          .map(
+            (p) => `
+            <button type="button" onclick="selectPresetImage(${p.index})" title="${escapeHtml(p.label)}"
+              class="w-12 h-12 rounded-xl border border-slate-200 bg-white hover:border-[#0288D1] p-1 shrink-0 overflow-hidden transition">
+              ${renderPresetThumbnailInner(p)}
+            </button>`
+          )
+          .join("");
+      }
     }
 
-    window.renderAdminPresetIllustrationsGrid = function () {
-      const container = document.getElementById("adminPresetIllustrationsGrid");
-      if (!container) return;
-      const presetList = getPresetIllustrationsList();
-      container.innerHTML = presetList
-        .map(
-          (item) => `
-          <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/70 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-14 h-14 rounded-xl icon-stage border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
-                ${renderPresetThumbnailInner(item)}
-              </div>
-              <div class="min-w-0">
-                <p class="mm-title text-xs font-bold text-slate-800 truncate">${escapeHtml(item.label)}</p>
-                <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mt-0.5 ${
-                  item.isCustom ? "bg-emerald-100 text-emerald-700" : "bg-slate-200/80 text-slate-600"
-                }">
-                  ${item.isCustom ? "ပုံအသစ်အစားထိုးထားသည်" : "မူလသရုပ်ဖော်ပုံ"}
-                </span>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-1.5 shrink-0">
-              <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs font-bold flex items-center gap-1 transition">
-                <i class="fas fa-exchange-alt"></i>
-                <span>အစားထိုးရန်</span>
-                <input type="file" accept="image/*" onchange="handlePresetIllustrationUpload(event, '${item.key}', ${item.index})" class="hidden" />
-              </label>
-              ${
-                item.isCustom
-                  ? `<button type="button" onclick="resetPresetIllustration('${item.key}', ${item.index})" title="မူလပုံသို့ ပြန်ပြောင်းရန်"
-                      class="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
-                      <i class="fas fa-undo"></i>
-                    </button>`
-                  : ""
-              }
-            </div>
-          </div>`
-        )
-        .join("");
-    };
-
-    window.handlePresetIllustrationUpload = function (event, presetKey, index) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const preset = PRESET_ILLUSTRATIONS[index];
-      compressFileToDataUrl(file, async (compressedDataUrl) => {
-        customPresetImages[presetKey] = compressedDataUrl;
-        saveCustomPresetsToLocalStorage(customPresetImages);
-
-        if (isCloudActive && firestoreDb) {
-          try {
-            await setDoc(doc(firestoreDb, "settings", "appConfig"), { customPresetImages }, { merge: true });
-          } catch (err) {
-            console.warn("Preset image cloud sync warning:", err);
-          }
-        }
-
-        initAdminSelectors();
-        showToast(`"${preset ? preset.label : "အသင့်သုံးပုံ"}" ကို ပုံအသစ်ဖြင့် အစားထိုးပြီးပါပြီ!`);
-      });
-    };
-
-    window.resetPresetIllustration = async function (presetKey, index) {
-      const preset = PRESET_ILLUSTRATIONS[index];
-      delete customPresetImages[presetKey];
-      saveCustomPresetsToLocalStorage(customPresetImages);
-
-      if (isCloudActive && firestoreDb) {
-        try {
-          await setDoc(doc(firestoreDb, "settings", "appConfig"), { customPresetImages }, { merge: true });
-        } catch (err) {
-          console.warn("Preset reset cloud warning:", err);
-        }
-      }
-
-      initAdminSelectors();
-      showToast(`"${preset ? preset.label : "အသင့်သုံးပုံ"}" ကို မူလပုံသို့ ပြန်ပြောင်းပြီးပါပြီ`);
-    };
-
-    window.handleFontFileSelected = function (event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      if (file.size > 1600000) {
-        showToast("Font ဖိုင်အရွယ်အစား 1.6MB ထက် မကျော်စေရန် ရွေးချယ်ပါ");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        pendingUploadedFontDataUrl = e.target.result || "";
-        document.getElementById("uploadedFontFileLabel").textContent = `ရွေးချယ်ပြီး: ${file.name}`;
-      };
-      reader.readAsDataURL(file);
-    };
-
-    window.handleAddCustomFont = async function (event) {
-      event.preventDefault();
-      const displayName = document.getElementById("newFontNameInput").value.trim();
-      const sourceType = document.getElementById("newFontSourceTypeSelect").value;
-      const googleFamily = document.getElementById("newGoogleFontFamilyInput").value.trim();
-      const fontUrl = document.getElementById("newFontUrlInput").value.trim();
-
-      if (!displayName) {
-        showToast("Font အမည် ထည့်သွင်းပါ");
-        return;
-      }
-
-      let fontSrc = "";
-      if (sourceType === "google") {
-        if (!googleFamily) {
-          showToast("Google Fonts Family Name ထည့်သွင်းပါ");
-          return;
-        }
-      } else if (sourceType === "url") {
-        if (!fontUrl) {
-          showToast("Font URL လင့်ခ် ထည့်သွင်းပါ");
-          return;
-        }
-        fontSrc = fontUrl;
-      } else if (sourceType === "file") {
-        if (!pendingUploadedFontDataUrl) {
-          showToast("Font ဖိုင် (.ttf / .woff2 / .woff / .otf) ရွေးချယ်ပါ");
-          return;
-        }
-        fontSrc = pendingUploadedFontDataUrl;
-      }
-
-      const uid = "custom_font_" + Date.now();
-      const newFontObj = {
-        id: uid,
-        cssClass: `font-${uid}`,
-        fontFamilyName: sourceType === "google" ? googleFamily : displayName,
-        label: displayName,
-        fullLabel: `${displayName} (Custom)`,
-        sourceType,
-        googleFamily: sourceType === "google" ? googleFamily : "",
-        fontSrc,
-        isDefault: false
-      };
-
-      customFonts.push(newFontObj);
-      saveCustomFontsToLocalStorage(customFonts);
-      applyCustomFontsToDocument();
-
-      if (isCloudActive && firestoreDb) {
-        try {
-          await setDoc(doc(firestoreDb, "settings", "appConfig"), { customFonts }, { merge: true });
-        } catch (err) {
-          console.warn("Font cloud sync warning:", err);
-        }
-      }
-
-      document.getElementById("adminAddFontForm").reset();
-      pendingUploadedFontDataUrl = "";
-      document.getElementById("uploadedFontFileLabel").textContent = "Font ဖိုင် ရွေးချယ်ပါ (.ttf / .woff2 / .woff / .otf)";
-      handleFontSourceTypeChange();
-
-      refreshAllViews();
-      showToast(`"${displayName}" Font ကို ထည့်သွင်းပြီးပါပြီ!`);
-    };
-
-    window.deleteCustomFont = async function (fontId) {
-      const target = customFonts.find((f) => f.id === fontId);
-      if (!target) return;
-
-      const allBefore = getAllFonts();
-      const activeBefore = allBefore[currentFontIndex];
-
-      customFonts = customFonts.filter((f) => f.id !== fontId);
-      saveCustomFontsToLocalStorage(customFonts);
-      applyCustomFontsToDocument();
-
-      if (activeBefore && activeBefore.id === fontId) {
-        currentFontIndex = 0;
-      } else if (activeBefore) {
-        const updatedAll = getAllFonts();
-        const newIdx = updatedAll.findIndex((item) => item.id === activeBefore.id);
-        currentFontIndex = newIdx >= 0 ? newIdx : 0;
-      }
-
-      if (isCloudActive && firestoreDb) {
-        try {
-          await setDoc(doc(firestoreDb, "settings", "appConfig"), { customFonts }, { merge: true });
-        } catch (err) {
-          console.warn("Font delete cloud warning:", err);
-        }
-      }
-
-      syncFontSwitcherLabel();
-      refreshAllViews();
-      showToast(`"${target.label}" Font ကို ဖျက်ပြီးပါပြီ`);
-    };
-
-    window.renderAdminFontsList = function () {
-      const container = document.getElementById("adminFontsList");
-      if (!container) return;
-
-      const all = getAllFonts();
-      container.innerHTML = all
-        .map((font) => {
-          return `
-          <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/70 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-sm text-slate-800">${escapeHtml(font.label)}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                  font.isDefault
-                    ? "bg-sky-100 text-[#0288D1]"
-                    : "bg-emerald-100 text-emerald-700"
-                }">
-                  ${font.isDefault ? "မူလ Font (Protected)" : "ထပ်ထည့်ထားသော Font"}
-                </span>
-              </div>
-              <p class="mm-title text-xs text-slate-600 mt-1 ${font.cssClass}">
-                နမူနာစာသား - ဟောပြောမှုဆိုင်ရာဓမ္မမှတ်စုများ (ကုသိုလ်တရား ပွားများနိုင်ကြပါစေ)
-              </p>
-            </div>
-
-            ${
-              font.isDefault
-                ? `<span class="text-[11px] text-slate-400 font-semibold shrink-0"><i class="fas fa-lock"></i> မူလ</span>`
-                : `<button type="button" onclick="deleteCustomFont('${font.id}')"
-                    class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold flex items-center gap-1 shrink-0 transition">
-                    <i class="fas fa-trash-alt"></i>
-                    <span>ဖျက်ရန်</span>
-                  </button>`
-            }
-          </div>`;
-        })
-        .join("");
-    };
-
-    window.selectPresetImage = function (index) {
-      const list = getPresetIllustrationsList();
-      const preset = list[index];
+    window.selectPresetImage = function (idx) {
+      const preset = getPresetIllustrationsList()[idx];
       if (!preset) return;
       currentUploadedImageData = preset.url;
       currentUploadedImageSvg = preset.svg || "";
-      document.getElementById("postImageUrlInput").value = "";
-      showAdminImagePreview(preset.url, `အသင့်သုံးပုံ: ${preset.label}`, preset.svg || "");
+      updateAdminImagePreview(preset.url, preset.label);
     };
 
     window.handleImageFileUpload = function (event) {
       const file = event.target.files?.[0];
       if (!file) return;
-
-      compressFileToDataUrl(file, (compressed) => {
-        const kb = Math.round((compressed.length * 3) / 4 / 1024);
-        currentUploadedImageData = compressed;
+      compressFileToDataUrl(file, (dataUrl) => {
+        currentUploadedImageData = dataUrl;
         currentUploadedImageSvg = "";
-        document.getElementById("postImageUrlInput").value = "";
-        showAdminImagePreview(compressed, `${file.name} (${kb} KB - Compressed)`, "");
+        updateAdminImagePreview(dataUrl, file.name);
       });
     };
 
-    window.handleImageUrlInput = function (url) {
-      const trimmed = url.trim();
-      if (trimmed) {
-        currentUploadedImageData = trimmed;
-        currentUploadedImageSvg = "";
-        showAdminImagePreview(trimmed, "Image URL လင့်ခ်မှ ပုံ", "");
-      } else {
+    window.handleImageUrlInput = function (urlVal) {
+      const trimmed = urlVal.trim();
+      if (!trimmed) {
         clearAdminImage();
+        return;
       }
+      currentUploadedImageData = trimmed;
+      currentUploadedImageSvg = "";
+      updateAdminImagePreview(trimmed, "Image URL");
     };
 
-    function showAdminImagePreview(src, statusText, inlineSvg = "") {
+    function updateAdminImagePreview(src, labelText) {
       const wrapper = document.getElementById("adminImagePreviewWrapper");
-      const stage = document.getElementById("adminImagePreviewStage");
+      const img = document.getElementById("adminImagePreview");
       const status = document.getElementById("adminImageStatus");
-      if (inlineSvg) {
-        stage.innerHTML = inlineSvg;
-      } else {
-        stage.innerHTML = `<img id="adminImagePreview" src="${src}" alt="Preview" class="w-full h-full object-contain" />`;
-      }
-      status.textContent = statusText;
-      wrapper.classList.remove("hidden");
+      if (img) img.src = src;
+      if (status) status.textContent = labelText || "အသင့်ဖြစ်ပါပြီ";
+      if (wrapper) wrapper.classList.remove("hidden");
     }
 
     window.clearAdminImage = function () {
       currentUploadedImageData = "";
       currentUploadedImageSvg = "";
-      document.getElementById("postImageFileInput").value = "";
-      document.getElementById("postImageUrlInput").value = "";
-      document.getElementById("adminImagePreviewWrapper").classList.add("hidden");
+      const fileInput = document.getElementById("postImageFileInput");
+      const urlInput = document.getElementById("postImageUrlInput");
+      const wrapper = document.getElementById("adminImagePreviewWrapper");
+      if (fileInput) fileInput.value = "";
+      if (urlInput) urlInput.value = "";
+      if (wrapper) wrapper.classList.add("hidden");
     };
 
-    window.showAdminPostSuccess = function (message) {
+    function showAdminPostSuccess(msg) {
       const banner = document.getElementById("adminPostSuccessBanner");
-      const textEl = document.getElementById("adminPostSuccessText");
-      if (!banner || !textEl) return;
-      textEl.textContent = message;
-      banner.classList.remove("hidden");
-    };
+      const text = document.getElementById("adminPostSuccessText");
+      if (text) text.textContent = msg;
+      if (banner) banner.classList.remove("hidden");
+    }
 
     window.hideAdminSuccessBanner = function () {
-      const banner = document.getElementById("adminPostSuccessBanner");
-      if (banner) banner.classList.add("hidden");
+      document.getElementById("adminPostSuccessBanner")?.classList.add("hidden");
+    };
+
+    window.resetAdminForm = function (keepCategoryId = "") {
+      const editIdEl = document.getElementById("editPostId");
+      const titleEl = document.getElementById("postTitleInput");
+      const contentEl = document.getElementById("postContentInput");
+      const headingEl = document.getElementById("adminFormHeading");
+      const submitTextEl = document.getElementById("adminSubmitBtnText");
+      const cancelBtn = document.getElementById("adminCancelEditBtn");
+      const catEl = document.getElementById("postCategorySelect");
+
+      if (editIdEl) editIdEl.value = "";
+      if (titleEl) titleEl.value = "";
+      if (contentEl) contentEl.value = "";
+      if (headingEl) headingEl.textContent = "တရားစာအသစ် တင်ရန်";
+      if (submitTextEl) submitTextEl.textContent = "သက်ဆိုင်ရာကဏ္ဍသို့ တင်မည်";
+      if (cancelBtn) cancelBtn.classList.add("hidden");
+      if (catEl && keepCategoryId) catEl.value = keepCategoryId;
+      clearAdminImage();
     };
 
     window.startEditPost = function (postId) {
@@ -3411,41 +3190,19 @@
       document.getElementById("postCategorySelect").value = post.categoryId;
       document.getElementById("postTitleInput").value = post.title;
       document.getElementById("postContentInput").value = post.content;
+      document.getElementById("adminFormHeading").textContent = "တရားစာ ပြင်ဆင်ရန်";
+      document.getElementById("adminSubmitBtnText").textContent = "ပြင်ဆင်မှု သိမ်းဆည်းမည်";
+      document.getElementById("adminCancelEditBtn").classList.remove("hidden");
+      hideAdminSuccessBanner();
 
-      currentUploadedImageData = post.image || "";
-      if (currentUploadedImageData) {
-        showAdminImagePreview(currentUploadedImageData, "လက်ရှိထည့်သွင်းထားသော ပုံ");
+      if (post.image) {
+        currentUploadedImageData = post.image;
+        updateAdminImagePreview(post.image, "လက်ရှိပုံ");
       } else {
         clearAdminImage();
       }
 
-      document.getElementById("adminFormHeading").textContent = "တရားစာ ပြန်လည်ပြင်ဆင်ရန် (Edit Mode)";
-      document.getElementById("adminSubmitBtnText").textContent = "ပြင်ဆင်မှုများ သိမ်းဆည်းမည်";
-      document.getElementById("adminCancelEditBtn").classList.remove("hidden");
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
-    window.resetAdminForm = function (preserveCategoryId = "") {
-      const editIdEl = document.getElementById("editPostId");
-      const titleEl = document.getElementById("postTitleInput");
-      const contentEl = document.getElementById("postContentInput");
-      const catSelect = document.getElementById("postCategorySelect");
-
-      if (editIdEl) editIdEl.value = "";
-      if (titleEl) titleEl.value = "";
-      if (contentEl) contentEl.value = "";
-      if (preserveCategoryId && catSelect) {
-        catSelect.value = preserveCategoryId;
-      }
-      clearAdminImage();
-
-      const headingEl = document.getElementById("adminFormHeading");
-      const btnTextEl = document.getElementById("adminSubmitBtnText");
-      const cancelBtn = document.getElementById("adminCancelEditBtn");
-      if (headingEl) headingEl.textContent = "တရားစာအသစ် တင်ရန်";
-      if (btnTextEl) btnTextEl.textContent = "သက်ဆိုင်ရာကဏ္ဍသို့ တင်မည်";
-      if (cancelBtn) cancelBtn.classList.add("hidden");
+      document.getElementById("adminPostForm")?.scrollIntoView({ behavior: "smooth" });
     };
 
     window.openDeleteModal = function (postId) {
@@ -3453,6 +3210,10 @@
       if (!post) return;
       pendingDeletePostId = postId;
       document.getElementById("deleteTargetTitle").textContent = post.title;
+      const confirmBtn = document.getElementById("confirmDeleteActionBtn");
+      if (confirmBtn) {
+        confirmBtn.onclick = () => confirmDeletePost();
+      }
       const modal = document.getElementById("deleteConfirmModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -3465,84 +3226,69 @@
       modal.classList.remove("flex");
     };
 
-    document.getElementById("confirmDeleteActionBtn").addEventListener("click", async () => {
-      if (!pendingDeletePostId) return;
-      const idToDelete = pendingDeletePostId;
+    async function confirmDeletePost() {
+      const targetId = pendingDeletePostId;
       closeDeleteModal();
+      if (!targetId) return;
 
-      try {
-        recordDeletedPostId(idToDelete);
-        posts = posts.filter((p) => p.id !== idToDelete);
-        savePostsToLocalStorage(posts);
+      recordDeletedPostId(targetId);
+      posts = posts.filter((p) => p.id !== targetId);
+      savePostsToLocalStorage(posts);
+      refreshAllViews();
+      showToast("တရားစာကို ဖျက်ပြီးပါပြီ!");
 
-        if (isCloudActive && firestoreDb && !idToDelete.startsWith("sample_")) {
-          await deleteDoc(doc(firestoreDb, "dhamma_posts", idToDelete));
+      if (isCloudActive && firestoreDb) {
+        try {
+          if (!targetId.startsWith("sample_")) {
+            await deleteDoc(doc(firestoreDb, "dhamma_posts", targetId));
+          }
+          await setDoc(
+            doc(firestoreDb, "settings", "appConfig"),
+            { deletedPostIds },
+            { merge: true }
+          );
+        } catch (err) {
+          console.warn("Cloud delete sync warning:", err);
         }
-
-        if (document.getElementById("editPostId").value === idToDelete) {
-          resetAdminForm();
-        }
-        refreshAllViews();
-        showToast("တရားစာကို ဖျက်ပစ်ပြီးပါပြီ");
-      } catch (err) {
-        console.error("Delete error:", err);
-        showToast("ဖျက်ရာတွင် အမှားအယွင်းရှိပါသည်");
       }
-    });
+    }
 
     window.renderAdminPostsList = function () {
-      const filterCatId = document.getElementById("adminFilterCategorySelect").value;
-      const listContainer = document.getElementById("adminPostsList");
+      const listEl = document.getElementById("adminPostsList");
+      const countEl = document.getElementById("adminTotalPostsCount");
+      const filterCat = document.getElementById("adminFilterCategorySelect")?.value || "all";
+      if (!listEl) return;
 
-      const visiblePosts =
-        filterCatId === "all"
-          ? posts
-          : posts.filter((p) => p.categoryId === filterCatId);
+      const filtered = filterCat === "all" ? posts : posts.filter((p) => p.categoryId === filterCat);
+      if (countEl) countEl.textContent = String(filtered.length);
 
-      document.getElementById("adminTotalPostsCount").textContent = visiblePosts.length;
-
-      if (visiblePosts.length === 0) {
-        listContainer.innerHTML = `
-          <div class="text-center py-8 text-slate-400 text-sm">
-            ဤကဏ္ဍတွင် တင်ထားသော တရားစာ မရှိသေးပါ။
-          </div>`;
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">တရားစာ မရှိသေးပါ။</p>`;
         return;
       }
 
-      listContainer.innerHTML = visiblePosts
+      const allCats = getAllCategories();
+      listEl.innerHTML = filtered
         .map((post) => {
-          const cat = getAllCategories().find((c) => c.id === post.categoryId);
-          const thumb = post.image || (cat ? getCategoryImageDataUrl(cat) : "");
+          const cat = allCats.find((c) => c.id === post.categoryId);
           return `
-          <div class="p-3 sm:p-4 rounded-xl border border-slate-200/90 bg-slate-50/70 hover:bg-white transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-start gap-3 min-w-0">
-              <div class="w-14 h-14 rounded-lg border border-slate-200 bg-white overflow-hidden flex items-center justify-center p-0.5 shrink-0">
-                <img src="${thumb}" alt="Thumbnail"
-                  class="auto-fit-post-img rounded" />
-              </div>
-              <div class="min-w-0">
-                <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-100 text-[#0288D1] mb-1">
-                  ${cat ? escapeHtml(cat.title) : "ကဏ္ဍ"}
-                </span>
-                <h4 class="mm-title font-bold text-sm text-slate-800 truncate">
-                  ${escapeHtml(post.title)}
-                </h4>
-                <p class="text-xs text-slate-500 line-clamp-1 mt-0.5">
-                  ${escapeHtml(post.content)}
-                </p>
-              </div>
+          <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/70 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-[#0288D1]">
+                ${cat ? escapeHtml(cat.title) : "တရားတော်"}
+              </span>
+              <h4 class="mm-title text-xs sm:text-sm font-bold text-slate-800 truncate mt-1">
+                ${escapeHtml(post.title)}
+              </h4>
             </div>
-
-            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="startEditPost('${post.id}')"
-                class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold flex items-center gap-1.5 transition">
-                <i class="fas fa-edit"></i>
-                <span>ပြင်ရန်</span>
+                class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition">
+                <i class="fas fa-edit"></i> ပြင်ရန်
               </button>
               <button type="button" onclick="openDeleteModal('${post.id}')"
-                class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold flex items-center gap-1.5 transition">
-                <i class="fas fa-trash-alt"></i>
-                <span>ဖျက်ရန်</span>
+                class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold transition">
+                <i class="fas fa-trash-alt"></i> ဖျက်ရန်
               </button>
             </div>
           </div>`;
@@ -3550,133 +3296,192 @@
         .join("");
     };
 
+    window.handleFontFileSelected = function (event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const label = document.getElementById("uploadedFontFileLabel");
+      if (label) label.textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingUploadedFontDataUrl = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.handleAddCustomFont = async function (event) {
+      event.preventDefault();
+      const nameInput = document.getElementById("newFontNameInput");
+      const sourceType = document.getElementById("newFontSourceTypeSelect").value;
+      const displayName = nameInput.value.trim();
+      if (!displayName) return;
+
+      const fontId = "custom_font_" + Date.now();
+      const cssClass = "font-custom-" + Date.now();
+      const newFontObj = {
+        id: fontId,
+        cssClass,
+        label: displayName,
+        fullLabel: displayName,
+        fontFamilyName: displayName,
+        sourceType,
+        isDefault: false
+      };
+
+      if (sourceType === "google") {
+        const gFamily = document.getElementById("newGoogleFontFamilyInput").value.trim();
+        if (!gFamily) {
+          showToast("Google Fonts Family Name ထည့်သွင်းပါ");
+          return;
+        }
+        newFontObj.googleFamily = gFamily;
+      } else if (sourceType === "url") {
+        const fontUrl = document.getElementById("newFontUrlInput").value.trim();
+        if (!fontUrl) {
+          showToast("Font URL ထည့်သွင်းပါ");
+          return;
+        }
+        newFontObj.fontSrc = fontUrl;
+      } else if (sourceType === "file") {
+        if (!pendingUploadedFontDataUrl) {
+          showToast("Font ဖိုင် ရွေးချယ်ပါ");
+          return;
+        }
+        newFontObj.fontSrc = pendingUploadedFontDataUrl;
+      }
+
+      customFonts.push(newFontObj);
+      saveCustomFontsToLocalStorage(customFonts);
+      applyCustomFontsToDocument();
+      syncFontSwitcherLabel();
+      renderAdminFontsList();
+
+      event.target.reset();
+      pendingUploadedFontDataUrl = "";
+      const fileLabel = document.getElementById("uploadedFontFileLabel");
+      if (fileLabel) fileLabel.textContent = "Font ဖိုင် ရွေးချယ်ပါ (.ttf / .woff2 / .woff / .otf)";
+      handleFontSourceTypeChange();
+
+      if (isCloudActive && firestoreDb && sourceType !== "file") {
+        setDoc(doc(firestoreDb, "settings", "appConfig"), { customFonts }, { merge: true }).catch(() => {});
+      }
+      showToast(`"${displayName}" Font ကို ထည့်သွင်းပြီးပါပြီ!`);
+    };
+
+    window.deleteCustomFont = function (fontId) {
+      customFonts = customFonts.filter((f) => f.id !== fontId);
+      currentFontIndex = 0;
+      saveCustomFontsToLocalStorage(customFonts);
+      applyCustomFontsToDocument();
+      syncFontSwitcherLabel();
+      renderAdminFontsList();
+      if (isCloudActive && firestoreDb) {
+        setDoc(doc(firestoreDb, "settings", "appConfig"), { customFonts }, { merge: true }).catch(() => {});
+      }
+      showToast("Font ကို ဖျက်ပြီးပါပြီ");
+    };
+
+    window.renderAdminFontsList = function () {
+      const container = document.getElementById("adminFontsList");
+      if (!container) return;
+      const all = getAllFonts();
+      container.innerHTML = all
+        .map(
+          (f) => `
+          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs sm:text-sm font-bold text-slate-800 ${f.cssClass}">${escapeHtml(f.fullLabel || f.label)}</p>
+              <span class="text-[10px] text-slate-500">${f.isDefault ? "မူလပါ Font" : "ထပ်ထည့်ထားသော Font"}</span>
+            </div>
+            ${
+              f.isDefault
+                ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-semibold">Default</span>`
+                : `<button type="button" onclick="deleteCustomFont('${f.id}')"
+                    class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold transition">
+                    <i class="fas fa-trash-alt"></i> ဖျက်ရန်
+                  </button>`
+            }
+          </div>`
+        )
+        .join("");
+    };
+
     window.handleNewCategoryImageSelect = function (event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      compressFileToDataUrl(file, (compressedUrl) => {
-        pendingNewCategoryImageDataUrl = compressedUrl;
-        const previewEl = document.getElementById("newCategoryImgPreview");
-        if (previewEl) {
-          previewEl.src = compressedUrl;
-          previewEl.classList.remove("hidden");
+      const label = document.getElementById("newCategoryImgLabel");
+      const preview = document.getElementById("newCategoryImgPreview");
+      if (label) label.textContent = file.name;
+      compressFileToDataUrl(file, (dataUrl) => {
+        pendingNewCategoryImageDataUrl = dataUrl;
+        if (preview) {
+          preview.src = dataUrl;
+          preview.classList.remove("hidden");
         }
-        const labelEl = document.getElementById("newCategoryImgLabel");
-        if (labelEl) labelEl.textContent = file.name;
       });
     };
 
-    window.handleAddCustomCategory = async function (event) {
+    window.handleAddCustomCategory = function (event) {
       event.preventDefault();
       const titleInput = document.getElementById("newCategoryTitleInput");
       const title = titleInput.value.trim();
-      if (!title) {
-        showToast("ကဏ္ဍအမည် ထည့်သွင်းပါ");
-        return;
-      }
+      if (!title) return;
 
-      const newCatId = "cat_custom_" + Date.now();
-      const newCatObj = {
-        id: newCatId,
+      const newId = "custom_cat_" + Date.now();
+      customCategories.push({
+        id: newId,
         title,
-        isCustom: true,
-        createdAt: Date.now()
-      };
-
-      customCategories.push(newCatObj);
+        isCustom: true
+      });
       saveCustomCategoriesToLocalStorage(customCategories);
 
       if (pendingNewCategoryImageDataUrl) {
-        customCategoryImages[newCatId] = pendingNewCategoryImageDataUrl;
+        customCategoryImages[newId] = pendingNewCategoryImageDataUrl;
         saveCategoryImagesToLocalStorage(customCategoryImages);
       }
 
-      if (isCloudActive && firestoreDb) {
-        try {
-          await setDoc(doc(firestoreDb, "settings", "appConfig"), { customCategories }, { merge: true });
-          if (pendingNewCategoryImageDataUrl) {
-            await setDoc(doc(firestoreDb, "dhamma_category_images", newCatId), {
-              categoryId: newCatId,
-              image: pendingNewCategoryImageDataUrl,
-              updatedAt: Date.now()
-            });
-          }
-        } catch (err) {
-          console.warn("Custom category cloud sync warning:", err);
-        }
-      }
-
-      document.getElementById("adminAddCategoryForm").reset();
+      titleInput.value = "";
       pendingNewCategoryImageDataUrl = "";
-      const previewEl = document.getElementById("newCategoryImgPreview");
-      if (previewEl) {
-        previewEl.src = "";
-        previewEl.classList.add("hidden");
-      }
-      const labelEl = document.getElementById("newCategoryImgLabel");
-      if (labelEl) labelEl.textContent = "ပုံရွေးချယ်ရန် (Optional)";
+      const label = document.getElementById("newCategoryImgLabel");
+      const preview = document.getElementById("newCategoryImgPreview");
+      if (label) label.textContent = "ပုံရွေးချယ်ရန် (Optional)";
+      if (preview) preview.classList.add("hidden");
 
       initAdminSelectors();
       refreshAllViews();
+
+      if (isCloudActive && firestoreDb) {
+        setDoc(doc(firestoreDb, "settings", "appConfig"), { customCategories }, { merge: true }).catch(() => {});
+      }
       showToast(`"${title}" ကဏ္ဍအသစ် ထည့်သွင်းပြီးပါပြီ!`);
     };
 
-    window.deleteCustomCategory = async function (categoryId) {
-      const target = customCategories.find((c) => c.id === categoryId);
-      if (!target) return;
-
-      customCategories = customCategories.filter((c) => c.id !== categoryId);
+    window.deleteCustomCategory = function (catId) {
+      customCategories = customCategories.filter((c) => c.id !== catId);
+      delete customCategoryImages[catId];
+      delete customCategoryTitles[catId];
       saveCustomCategoriesToLocalStorage(customCategories);
-
-      if (customCategoryImages[categoryId]) {
-        delete customCategoryImages[categoryId];
-        saveCategoryImagesToLocalStorage(customCategoryImages);
-      }
-
-      if (customCategoryTitles[categoryId]) {
-        delete customCategoryTitles[categoryId];
-        saveCategoryTitlesToLocalStorage(customCategoryTitles);
-      }
-
-      if (selectedCategoryId === categoryId) {
-        selectedCategoryId = null;
-        currentView = "home";
-      }
-
-      if (isCloudActive && firestoreDb) {
-        try {
-          await setDoc(
-            doc(firestoreDb, "settings", "appConfig"),
-            { customCategories, customCategoryTitles },
-            { merge: true }
-          );
-          await deleteDoc(doc(firestoreDb, "dhamma_category_images", categoryId));
-        } catch (err) {
-          console.warn("Delete custom category cloud warning:", err);
-        }
-      }
-
+      saveCategoryImagesToLocalStorage(customCategoryImages);
+      saveCategoryTitlesToLocalStorage(customCategoryTitles);
       initAdminSelectors();
       refreshAllViews();
-      showToast(`"${target.title}" ကဏ္ဍကို ဖျက်ပြီးပါပြီ`);
+      if (isCloudActive && firestoreDb) {
+        setDoc(doc(firestoreDb, "settings", "appConfig"), { customCategories, customCategoryTitles }, { merge: true }).catch(() => {});
+      }
+      showToast("ကဏ္ဍကို ဖျက်ပြီးပါပြီ");
     };
 
-    window.openEditCategoryModal = function (categoryId) {
-      const cat = getAllCategories().find((c) => c.id === categoryId);
+    window.openEditCategoryModal = function (catId) {
+      const cat = getAllCategories().find((c) => c.id === catId);
       if (!cat) return;
-
-      document.getElementById("editCategoryTargetId").value = cat.id;
+      document.getElementById("editCategoryTargetId").value = catId;
       document.getElementById("editCategoryTitleInput").value = cat.title;
-
       const resetBtn = document.getElementById("resetCategoryTitleBtn");
-      const hasEditedTitle = Boolean(customCategoryTitles[cat.id]) && !cat.isCustom;
       if (resetBtn) {
-        resetBtn.classList.toggle("hidden", !hasEditedTitle);
+        resetBtn.classList.toggle("hidden", !customCategoryTitles[catId]);
       }
-
       const modal = document.getElementById("editCategoryModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
-      setTimeout(() => document.getElementById("editCategoryTitleInput")?.focus(), 80);
     };
 
     window.closeEditCategoryModal = function () {
@@ -3685,65 +3490,35 @@
       modal.classList.remove("flex");
     };
 
-    window.saveEditedCategoryTitle = async function (event) {
+    window.saveEditedCategoryTitle = function (event) {
       event.preventDefault();
       const catId = document.getElementById("editCategoryTargetId").value;
       const newTitle = document.getElementById("editCategoryTitleInput").value.trim();
       if (!catId || !newTitle) return;
 
-      const customIdx = customCategories.findIndex((c) => c.id === catId);
-      if (customIdx !== -1) {
-        customCategories[customIdx].title = newTitle;
-        saveCustomCategoriesToLocalStorage(customCategories);
-        if (customCategoryTitles[catId]) {
-          delete customCategoryTitles[catId];
-          saveCategoryTitlesToLocalStorage(customCategoryTitles);
-        }
-      } else {
-        customCategoryTitles[catId] = newTitle;
-        saveCategoryTitlesToLocalStorage(customCategoryTitles);
-      }
-
-      if (isCloudActive && firestoreDb) {
-        try {
-          await setDoc(
-            doc(firestoreDb, "settings", "appConfig"),
-            { customCategories, customCategoryTitles },
-            { merge: true }
-          );
-        } catch (err) {
-          console.warn("Category title cloud sync warning:", err);
-        }
-      }
-
+      customCategoryTitles[catId] = newTitle;
+      saveCategoryTitlesToLocalStorage(customCategoryTitles);
       closeEditCategoryModal();
       initAdminSelectors();
       refreshAllViews();
-      showToast(`ကဏ္ဍအမည်ကို "${newTitle}" သို့ ပြင်ဆင်ပြီးပါပြီ!`);
+
+      if (isCloudActive && firestoreDb) {
+        setDoc(doc(firestoreDb, "settings", "appConfig"), { customCategoryTitles }, { merge: true }).catch(() => {});
+      }
+      showToast("ကဏ္ဍစာသား ပြင်ဆင်ပြီးပါပြီ!");
     };
 
-    window.resetEditedCategoryTitle = async function () {
+    window.resetEditedCategoryTitle = function () {
       const catId = document.getElementById("editCategoryTargetId").value;
       if (!catId) return;
-
       delete customCategoryTitles[catId];
       saveCategoryTitlesToLocalStorage(customCategoryTitles);
-
-      if (isCloudActive && firestoreDb) {
-        try {
-          await setDoc(
-            doc(firestoreDb, "settings", "appConfig"),
-            { customCategoryTitles },
-            { merge: true }
-          );
-        } catch (err) {
-          console.warn("Category title reset cloud warning:", err);
-        }
-      }
-
       closeEditCategoryModal();
       initAdminSelectors();
       refreshAllViews();
+      if (isCloudActive && firestoreDb) {
+        setDoc(doc(firestoreDb, "settings", "appConfig"), { customCategoryTitles }, { merge: true }).catch(() => {});
+      }
       showToast("မူလကဏ္ဍအမည်သို့ ပြန်ပြောင်းပြီးပါပြီ");
     };
 
@@ -3759,11 +3534,11 @@
           return `
           <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/70 flex flex-col justify-between gap-2.5">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-16 h-16 rounded-xl icon-stage border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
+              <div class="w-14 h-14 rounded-xl icon-stage border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
                 ${getCategoryVisualHtml(cat)}
               </div>
               <div class="min-w-0 flex-1">
-                <p class="mm-title text-xs sm:text-sm font-bold text-slate-800 line-clamp-2 leading-snug">${escapeHtml(cat.title)}</p>
+                <p class="mm-title text-xs font-bold text-slate-800 line-clamp-2">${escapeHtml(cat.title)}</p>
                 <div class="flex items-center gap-1 flex-wrap mt-1">
                   ${
                     isCustomCat
@@ -3815,6 +3590,82 @@
           </div>`;
         })
         .join("");
+    };
+
+    window.renderAdminPresetIllustrationsGrid = function () {
+      const container = document.getElementById("adminPresetIllustrationsGrid");
+      if (!container) return;
+      container.innerHTML = getPresetIllustrationsList()
+        .map(
+          (p) => `
+          <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/70 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-12 h-12 rounded-xl border border-slate-200 bg-white p-1 shrink-0 overflow-hidden">
+                ${renderPresetThumbnailInner(p)}
+              </div>
+              <p class="mm-title text-xs font-bold text-slate-700 truncate">${escapeHtml(p.label)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs font-bold transition">
+                <span>ပုံချိန်းရန်</span>
+                <input type="file" accept="image/*" onchange="handlePresetImageUpload(event, '${p.key}')" class="hidden" />
+              </label>
+              ${
+                p.isCustom
+                  ? `<button type="button" onclick="resetPresetImage('${p.key}')"
+                      class="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
+                      <i class="fas fa-undo"></i>
+                    </button>`
+                  : ""
+              }
+            </div>
+          </div>`
+        )
+        .join("");
+    };
+
+    window.handlePresetImageUpload = function (event, presetKey) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      compressFileToDataUrl(file, (dataUrl) => {
+        customPresetImages[presetKey] = dataUrl;
+        saveCustomPresetsToLocalStorage(customPresetImages);
+        initAdminSelectors();
+        renderAdminPresetIllustrationsGrid();
+        showToast("Preset ပုံကို ပြောင်းလဲပြီးပါပြီ!");
+      });
+    };
+
+    window.resetPresetImage = function (presetKey) {
+      delete customPresetImages[presetKey];
+      saveCustomPresetsToLocalStorage(customPresetImages);
+      initAdminSelectors();
+      renderAdminPresetIllustrationsGrid();
+      showToast("မူလ Preset ပုံသို့ ပြန်ပြောင်းပြီးပါပြီ");
+    };
+
+    window.handleDrawerBannerUpload = function (event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      compressFileToDataUrl(file, (dataUrl) => {
+        drawerSettings.bannerImage = dataUrl;
+        saveDrawerSettingsToLocalStorage(drawerSettings);
+        applyDrawerSettingsToUI();
+        if (isCloudActive && firestoreDb) {
+          setDoc(doc(firestoreDb, "settings", "appConfig"), { drawerSettings }, { merge: true }).catch(() => {});
+        }
+        showToast("Drawer Banner ပုံ ပြောင်းလဲပြီးပါပြီ!");
+      });
+    };
+
+    window.resetDrawerBannerImage = function () {
+      drawerSettings.bannerImage = DEFAULT_DRAWER_BANNER_SVG;
+      saveDrawerSettingsToLocalStorage(drawerSettings);
+      applyDrawerSettingsToUI();
+      if (isCloudActive && firestoreDb) {
+        setDoc(doc(firestoreDb, "settings", "appConfig"), { drawerSettings }, { merge: true }).catch(() => {});
+      }
+      showToast("မူလ Banner ပုံသို့ ပြန်ပြောင်းပြီးပါပြီ");
     };
 
     window.handleCategoryCoverUpload = function (event, categoryId) {
