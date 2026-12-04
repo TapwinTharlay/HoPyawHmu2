@@ -1593,6 +1593,45 @@
     const STORAGE_ADMIN_PIN_KEY = "dhamma_notes_admin_pin_v1";
     const DEFAULT_ADMIN_PIN = "1234";
 
+    // In-memory fallback map when browser localStorage quota (~5MB) is full
+    const memoryStorageFallback = new Map();
+
+    function safeSetLocalStorage(key, valueStr) {
+      try {
+        localStorage.setItem(key, valueStr);
+        memoryStorageFallback.delete(key);
+        return true;
+      } catch (err) {
+        const isQuota =
+          err &&
+          (err.name === "QuotaExceededError" ||
+            err.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
+            err.code === 22 ||
+            err.code === 1014);
+        memoryStorageFallback.set(key, valueStr);
+        return !isQuota;
+      }
+    }
+
+    function safeGetLocalStorage(key) {
+      try {
+        const val = localStorage.getItem(key);
+        if (val !== null) return val;
+      } catch (err) {
+        // Ignore storage read errors and check memory fallback
+      }
+      return memoryStorageFallback.has(key) ? memoryStorageFallback.get(key) : null;
+    }
+
+    function safeRemoveLocalStorage(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (err) {
+        // Ignore storage remove errors
+      }
+      memoryStorageFallback.delete(key);
+    }
+
     const DEFAULT_USER_FIREBASE_CONFIG = {
       apiKey: "AIzaSyC9u0h-8kn-kn20AYn0VH32syGbORhLTio",
       authDomain: "dhammanotes-d1a1b.firebaseapp.com",
@@ -1674,7 +1713,7 @@
 
     function saveAdminPinToLocalStorage(pin) {
       try {
-        localStorage.setItem(STORAGE_ADMIN_PIN_KEY, pin);
+        safeSetLocalStorage(STORAGE_ADMIN_PIN_KEY, pin);
       } catch (err) {
         console.error("PIN save error:", err);
       }
@@ -1690,7 +1729,7 @@
 
     function loadCategoryTitlesFromLocalStorage() {
       try {
-        const raw = localStorage.getItem(STORAGE_CAT_TITLES_KEY);
+        const raw = safeGetLocalStorage(STORAGE_CAT_TITLES_KEY);
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         return parsed && typeof parsed === "object" ? parsed : {};
@@ -1702,7 +1741,7 @@
 
     function saveCategoryTitlesToLocalStorage(mapObj) {
       try {
-        localStorage.setItem(STORAGE_CAT_TITLES_KEY, JSON.stringify(mapObj));
+        safeSetLocalStorage(STORAGE_CAT_TITLES_KEY, JSON.stringify(mapObj));
       } catch (err) {
         console.error("Category titles save error:", err);
       }
@@ -1710,7 +1749,7 @@
 
     function loadCategoryImagesFromLocalStorage() {
       try {
-        const raw = localStorage.getItem(STORAGE_CAT_IMAGES_KEY);
+        const raw = safeGetLocalStorage(STORAGE_CAT_IMAGES_KEY);
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         return parsed && typeof parsed === "object" ? parsed : {};
@@ -1722,10 +1761,12 @@
 
     function saveCategoryImagesToLocalStorage(mapObj) {
       try {
-        localStorage.setItem(STORAGE_CAT_IMAGES_KEY, JSON.stringify(mapObj));
+        const ok = safeSetLocalStorage(STORAGE_CAT_IMAGES_KEY, JSON.stringify(mapObj));
+        if (!ok) {
+          showToast("ပုံကြီးလွန်းသဖြင့် လက်ရှိ Session တွင် သိမ်းထားသည် (Firebase ဖြင့် Sync လုပ်နိုင်ပါသည်)");
+        }
       } catch (err) {
         console.error("Category images save error:", err);
-        showToast("ကဏ္ဍပုံ သိမ်းဆည်းရန် Storage မလုံလောက်ပါ");
       }
     }
 
@@ -1779,7 +1820,7 @@
 
     function loadCustomPresetsFromLocalStorage() {
       try {
-        const raw = localStorage.getItem(STORAGE_CUSTOM_PRESETS_KEY);
+        const raw = safeGetLocalStorage(STORAGE_CUSTOM_PRESETS_KEY);
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         return parsed && typeof parsed === "object" ? parsed : {};
@@ -1791,10 +1832,12 @@
 
     function saveCustomPresetsToLocalStorage(mapObj) {
       try {
-        localStorage.setItem(STORAGE_CUSTOM_PRESETS_KEY, JSON.stringify(mapObj));
+        const ok = safeSetLocalStorage(STORAGE_CUSTOM_PRESETS_KEY, JSON.stringify(mapObj));
+        if (!ok) {
+          showToast("Preset ပုံကြီးလွန်းသဖြင့် လက်ရှိ Session တွင် သိမ်းထားသည်");
+        }
       } catch (err) {
         console.error("Custom presets save error:", err);
-        showToast("အသင့်သုံးပုံ သိမ်းဆည်းရန် Storage နေရာမလုံလောက်ပါ");
       }
     }
 
@@ -1807,7 +1850,7 @@
 
     function loadCustomCategoriesFromLocalStorage() {
       try {
-        const raw = localStorage.getItem(STORAGE_CUSTOM_CATEGORIES_KEY);
+        const raw = safeGetLocalStorage(STORAGE_CUSTOM_CATEGORIES_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed : [];
@@ -1819,10 +1862,12 @@
 
     function saveCustomCategoriesToLocalStorage(list) {
       try {
-        localStorage.setItem(STORAGE_CUSTOM_CATEGORIES_KEY, JSON.stringify(list));
+        const ok = safeSetLocalStorage(STORAGE_CUSTOM_CATEGORIES_KEY, JSON.stringify(list));
+        if (!ok) {
+          showToast("ကဏ္ဍစာရင်းကို လက်ရှိ Session တွင် သိမ်းထားသည်");
+        }
       } catch (err) {
         console.error("Custom categories save error:", err);
-        showToast("ကဏ္ဍအသစ် သိမ်းဆည်းရန် Storage မလုံလောက်ပါ");
       }
     }
 
@@ -1871,7 +1916,7 @@
 
     function loadCustomFontsFromLocalStorage() {
       try {
-        const raw = localStorage.getItem(STORAGE_CUSTOM_FONTS_KEY);
+        const raw = safeGetLocalStorage(STORAGE_CUSTOM_FONTS_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed : [];
@@ -1883,10 +1928,12 @@
 
     function saveCustomFontsToLocalStorage(list) {
       try {
-        localStorage.setItem(STORAGE_CUSTOM_FONTS_KEY, JSON.stringify(list));
+        const ok = safeSetLocalStorage(STORAGE_CUSTOM_FONTS_KEY, JSON.stringify(list));
+        if (!ok) {
+          showToast("Font ဖိုင်ကြီးလွန်းသဖြင့် လက်ရှိ Session တွင် သိမ်းထားသည်");
+        }
       } catch (err) {
         console.error("Custom fonts save error:", err);
-        showToast("Font သိမ်းဆည်းရန် Storage နေရာမလုံလောက်ပါ");
       }
     }
 
@@ -1926,7 +1973,7 @@
 
     function loadDeletedPostIdsFromLocalStorage() {
       try {
-        const raw = localStorage.getItem(STORAGE_DELETED_POSTS_KEY);
+        const raw = safeGetLocalStorage(STORAGE_DELETED_POSTS_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed : [];
@@ -1938,7 +1985,7 @@
 
     function saveDeletedPostIdsToLocalStorage(list) {
       try {
-        localStorage.setItem(STORAGE_DELETED_POSTS_KEY, JSON.stringify(list));
+        safeSetLocalStorage(STORAGE_DELETED_POSTS_KEY, JSON.stringify(list));
       } catch (err) {
         console.error("Deleted post IDs save error:", err);
       }
@@ -1961,7 +2008,7 @@
     function loadPostsFromLocalStorage() {
       const deletedSet = new Set(deletedPostIds);
       try {
-        const raw = localStorage.getItem(STORAGE_POSTS_KEY);
+        const raw = safeGetLocalStorage(STORAGE_POSTS_KEY);
         if (!raw) {
           const initialPosts = SAMPLE_POSTS.filter((s) => !deletedSet.has(s.id));
           savePostsToLocalStorage(initialPosts);
@@ -1982,16 +2029,25 @@
       try {
         const deletedSet = new Set(deletedPostIds);
         const filtered = Array.isArray(list) ? list.filter((p) => p && !deletedSet.has(p.id)) : [];
-        localStorage.setItem(STORAGE_POSTS_KEY, JSON.stringify(filtered));
+        const serialized = JSON.stringify(filtered);
+        const ok = safeSetLocalStorage(STORAGE_POSTS_KEY, serialized);
+        if (!ok) {
+          // Strip inline base64 images from older/non-sample posts to free browser storage quota
+          const stripped = filtered.map((p) => {
+            if (!p || typeof p.image !== "string" || !p.image.startsWith("data:")) return p;
+            return { ...p, image: "" };
+          });
+          safeSetLocalStorage(STORAGE_POSTS_KEY, JSON.stringify(stripped));
+          showToast("Browser Storage ပြည့်သွားသဖြင့် ပုံအချို့ကို ချန်ပြီး စာသားများကို သိမ်းဆည်းထားသည်");
+        }
       } catch (err) {
         console.error("Posts save error:", err);
-        showToast("Storage နေရာမလုံလောက်ပါ");
       }
     }
 
     function loadDrawerSettingsFromLocalStorage() {
       try {
-        const raw = localStorage.getItem(STORAGE_DRAWER_KEY);
+        const raw = safeGetLocalStorage(STORAGE_DRAWER_KEY);
         if (!raw) return { ...DEFAULT_DRAWER_SETTINGS };
         const parsed = JSON.parse(raw);
         return parsed && typeof parsed === "object"
@@ -2005,10 +2061,14 @@
 
     function saveDrawerSettingsToLocalStorage(obj) {
       try {
-        localStorage.setItem(STORAGE_DRAWER_KEY, JSON.stringify(obj));
+        const ok = safeSetLocalStorage(STORAGE_DRAWER_KEY, JSON.stringify(obj));
+        if (!ok) {
+          const withoutBanner = { ...obj, bannerImage: DEFAULT_DRAWER_BANNER_SVG };
+          safeSetLocalStorage(STORAGE_DRAWER_KEY, JSON.stringify(withoutBanner));
+          showToast("Banner ပုံကြီးလွန်းသဖြင့် အခြား Drawer အချက်အလက်များကို သိမ်းဆည်းပြီးပါပြီ");
+        }
       } catch (err) {
         console.error("Drawer settings save error:", err);
-        showToast("Drawer အချက်အလက် သိမ်းဆည်းရန် Storage မလုံလောက်ပါ");
       }
     }
 
@@ -2854,6 +2914,7 @@
 
     function handleFirestorePermissionFallback(err) {
       isCloudActive = false;
+      firestoreDb = null;
       const syncText = document.getElementById("syncStatusText");
       if (syncText) syncText.textContent = "Local Storage Mode";
       const badge = document.getElementById("adminCloudBadge");
@@ -2863,11 +2924,24 @@
       }
     }
 
+    function setLocalStorageModeStatus() {
+      isCloudActive = false;
+      firestoreDb = null;
+      const syncText = document.getElementById("syncStatusText");
+      if (syncText) syncText.textContent = "Local Storage Mode (No Cloud)";
+      const badge = document.getElementById("adminCloudBadge");
+      if (badge) badge.innerHTML = `<i class="fas fa-database"></i> Auto-Saved Storage`;
+    }
+
     async function initOptionalFirebase() {
       try {
-        const storedRaw = localStorage.getItem(STORAGE_FIREBASE_KEY);
-        const config = storedRaw ? JSON.parse(storedRaw) : DEFAULT_USER_FIREBASE_CONFIG;
-        if (!config || !config.apiKey || !config.projectId) return;
+        const storedRaw = safeGetLocalStorage(STORAGE_FIREBASE_KEY);
+        const isCleared = safeGetLocalStorage(`${STORAGE_FIREBASE_KEY}_cleared`) === "1";
+        const config = storedRaw ? JSON.parse(storedRaw) : (isCleared ? null : DEFAULT_USER_FIREBASE_CONFIG);
+        if (!config || !config.apiKey || !config.projectId) {
+          setLocalStorageModeStatus();
+          return;
+        }
 
         const app = initializeApp(config, "dhamma_sync_" + Date.now());
         const auth = getAuth(app);
@@ -3817,7 +3891,7 @@
     };
 
     window.openCloudConfigModal = function () {
-      const existing = localStorage.getItem(STORAGE_FIREBASE_KEY);
+      const existing = safeGetLocalStorage(STORAGE_FIREBASE_KEY);
       document.getElementById("firebaseConfigJsonInput").value =
         existing || JSON.stringify(DEFAULT_USER_FIREBASE_CONFIG, null, 2);
       const modal = document.getElementById("cloudConfigModal");
@@ -3851,7 +3925,7 @@
           showToast("apiKey နှင့် projectId ပါဝင်ရပါမည်");
           return;
         }
-        localStorage.setItem(STORAGE_FIREBASE_KEY, JSON.stringify(parsed));
+        safeSetLocalStorage(STORAGE_FIREBASE_KEY, JSON.stringify(parsed));
         closeCloudConfigModal();
         initOptionalFirebase();
         showToast("Firebase Config အသစ် သိမ်းဆည်းပြီးပါပြီ!");
@@ -3861,7 +3935,7 @@
     };
 
     window.clearFirebaseConfig = function () {
-      localStorage.removeItem(STORAGE_FIREBASE_KEY);
+      safeRemoveLocalStorage(STORAGE_FIREBASE_KEY);
       const textarea = document.getElementById("firebaseConfigJsonInput");
       if (textarea) {
         textarea.value = "";
@@ -3939,7 +4013,7 @@
         const img = new Image();
         img.onload = function () {
           const canvas = document.createElement("canvas");
-          const maxDim = 560;
+          const maxDim = 420;
           let w = img.width;
           let h = img.height;
           if (w > maxDim || h > maxDim) {
@@ -3959,8 +4033,8 @@
 
           if (isPngOrWebp) {
             let pngUrl = canvas.toDataURL("image/png");
-            if (pngUrl.length > 350000) {
-              const scale = 0.72;
+            if (pngUrl.length > 160000) {
+              const scale = 0.65;
               canvas.width = Math.max(120, Math.round(w * scale));
               canvas.height = Math.max(120, Math.round(h * scale));
               const ctx2 = canvas.getContext("2d");
@@ -3974,9 +4048,9 @@
             return;
           }
 
-          let quality = 0.75;
+          let quality = 0.68;
           let compressed = canvas.toDataURL("image/jpeg", quality);
-          while (compressed.length > 260000 && quality > 0.25) {
+          while (compressed.length > 120000 && quality > 0.25) {
             quality -= 0.12;
             compressed = canvas.toDataURL("image/jpeg", quality);
           }
