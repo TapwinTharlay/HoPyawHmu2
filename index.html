@@ -491,6 +491,12 @@
                 <i class="fas fa-cloud"></i>
                 <span>Firebase</span>
               </button>
+              <button type="button" onclick="openBackupRestoreModal()"
+                class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold shadow flex items-center gap-1.5 transition"
+                title="ဒေတာ Backup သိမ်းရန်နှင့် Cloud အသစ်သို့ ပြောင်းရွှေ့ရန်">
+                <i class="fas fa-database"></i>
+                <span>Backup / Restore</span>
+              </button>
               <button type="button" onclick="openPublicLinkModal()"
                 class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
                 <i class="fas fa-link"></i>
@@ -1065,6 +1071,78 @@
           </button>
           <button type="button" onclick="closePublicLinkModal()"
             class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            ပိတ်မည်
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DATA BACKUP & CLOUD MIGRATION MODAL -->
+    <div id="backupRestoreModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
+      <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">
+              <i class="fas fa-database"></i>
+            </div>
+            <div>
+              <h3 class="mm-title font-bold text-base text-slate-800">ဒေတာ Backup နှင့် ပြန်တင်ရန်</h3>
+              <p class="text-[11px] text-slate-500">Firebase အသစ်ပြောင်းလဲရာတွင် ဒေတာအားလုံး မပျောက်စေရန်</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeBackupRestoreModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="bg-sky-50/90 border border-sky-200 rounded-2xl p-3.5 space-y-2">
+          <h4 class="text-xs font-bold text-[#01579B] flex items-center gap-1.5">
+            <i class="fas fa-download"></i>
+            <span>အဆင့် (၁) - လက်ရှိ ဒေတာအားလုံးကို ဖိုင်ဖြင့် သိမ်းဆည်းထားရန် (Backup)</span>
+          </h4>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            တရားစာအားလုံး၊ ကဏ္ဍအသစ်များ၊ ပုံများ၊ Font များနှင့် Drawer အချက်အလက်အားလုံးကို <code class="bg-white px-1 rounded">.json</code> ဖိုင်တစ်ခုတည်းအဖြစ် ဖုန်း/စက်ထဲသို့ သိမ်းဆည်းပေးပါမည်။
+          </p>
+          <button type="button" onclick="exportAllDataBackup()"
+            class="w-full py-2.5 px-4 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs font-bold shadow flex items-center justify-center gap-2 transition">
+            <i class="fas fa-file-download"></i>
+            <span>Backup ဖိုင် Download သိမ်းမည် (.json)</span>
+          </button>
+        </div>
+
+        <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
+          <h4 class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+            <i class="fas fa-upload"></i>
+            <span>အဆင့် (၂) - Backup ဖိုင် ပြန်တင်ရန် (Restore)</span>
+          </h4>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            Firebase Config JSON အသစ်ချိတ်ဆက်ပြီးနောက် သိမ်းထားသော <code class="bg-white px-1 rounded">.json</code> ဖိုင်ကို ပြန်ရွေးပေးလိုက်ပါက ဒေတာအဟောင်းအားလုံး ပြန်ပေါ်လာပြီး Firebase အသစ်ထဲသို့ပါ အလိုအလျောက် တင်ပေးပါမည်။
+          </p>
+          <label class="cursor-pointer w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow flex items-center justify-center gap-2 transition">
+            <i class="fas fa-file-upload"></i>
+            <span>Backup ဖိုင် ရွေးချယ်၍ ပြန်တင်မည်</span>
+            <input type="file" accept=".json,application/json" onchange="importAllDataBackup(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div class="bg-purple-50/90 border border-purple-200 rounded-2xl p-3.5 space-y-2">
+          <h4 class="text-xs font-bold text-purple-900 flex items-center gap-1.5">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <span>အဆင့် (၃) - စက်ထဲမှ ဒေတာအားလုံးကို Firebase အသစ်သို့ ပို့ရန်</span>
+          </h4>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            သင့်ဖုန်း/Browser ထဲတွင် ရှိနေပြီးသား ဒေတာအဟောင်းအားလုံးကို ယခုချိတ်ဆက်ထားသော Firebase Cloud အသစ်ပေါ်သို့ တိုက်ရိုက် ပို့ဆောင်သိမ်းဆည်းပေးပါမည်။
+          </p>
+          <button type="button" id="pushLocalToCloudBtn" onclick="pushAllLocalDataToCloud()"
+            class="w-full py-2.5 px-4 rounded-xl bg-[#7E1F6B] hover:bg-[#661857] text-white text-xs font-bold shadow flex items-center justify-center gap-2 transition">
+            <i class="fas fa-sync-alt"></i>
+            <span>လက်ရှိ ဒေတာအားလုံး Firebase Cloud သို့ ပို့မည်</span>
+          </button>
+        </div>
+
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="closeBackupRestoreModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
             ပိတ်မည်
           </button>
         </div>
@@ -2031,7 +2109,6 @@
         const serialized = JSON.stringify(filtered);
         const ok = safeSetLocalStorage(STORAGE_POSTS_KEY, serialized);
         if (!ok) {
-          // Strip inline base64 images from older/non-sample posts to free browser storage quota
           const stripped = filtered.map((p) => {
             if (!p || typeof p.image !== "string" || !p.image.startsWith("data:")) return p;
             return { ...p, image: "" };
@@ -2303,7 +2380,6 @@
       saveDrawerSettingsToLocalStorage(drawerSettings);
       applyDrawerSettingsToUI();
 
-      // Clear form inputs immediately after saving
       if (fbInput) fbInput.value = "";
       if (phoneInput) phoneInput.value = "";
       if (booksInput) booksInput.value = "";
@@ -3460,6 +3536,13 @@
 
       if (isCloudActive && firestoreDb) {
         setDoc(doc(firestoreDb, "settings", "appConfig"), { customCategories }, { merge: true }).catch(() => {});
+        if (customCategoryImages[newId]) {
+          setDoc(doc(firestoreDb, "dhamma_category_images", newId), {
+            categoryId: newId,
+            image: customCategoryImages[newId],
+            updatedAt: Date.now()
+          }).catch(() => {});
+        }
       }
       showToast(`"${title}" ကဏ္ဍအသစ် ထည့်သွင်းပြီးပါပြီ!`);
     };
@@ -3475,6 +3558,7 @@
       refreshAllViews();
       if (isCloudActive && firestoreDb) {
         setDoc(doc(firestoreDb, "settings", "appConfig"), { customCategories, customCategoryTitles }, { merge: true }).catch(() => {});
+        deleteDoc(doc(firestoreDb, "dhamma_category_images", catId)).catch(() => {});
       }
       showToast("ကဏ္ဍကို ဖျက်ပြီးပါပြီ");
     };
@@ -3749,10 +3833,195 @@
       window.open(buildPublicUserUrl(), "_blank", "noopener,noreferrer");
     };
 
+    // =========================================================================
+    // FULL DATA BACKUP (EXPORT), RESTORE (IMPORT) & CLOUD MIGRATION PUSH
+    // =========================================================================
+    window.openBackupRestoreModal = function () {
+      const modal = document.getElementById("backupRestoreModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeBackupRestoreModal = function () {
+      const modal = document.getElementById("backupRestoreModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.exportAllDataBackup = function () {
+      try {
+        const backupPayload = {
+          appName: "ဟောပြောမှုဆိုင်ရာဓမ္မမှတ်စုများ",
+          backupVersion: 1,
+          exportedAt: new Date().toISOString(),
+          posts,
+          deletedPostIds,
+          customCategories,
+          customCategoryImages,
+          customCategoryTitles,
+          customFonts,
+          customPresetImages,
+          drawerSettings,
+          adminPin: currentAdminPin
+        };
+
+        const jsonStr = JSON.stringify(backupPayload, null, 2);
+        const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `dhamma_notes_backup_${dateStamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Backup ဖိုင် (.json) Download သိမ်းဆည်းပြီးပါပြီ!");
+      } catch (err) {
+        console.error("Backup export error:", err);
+        showToast("Backup ဖိုင် ထုတ်ယူရာတွင် အမှားအယွင်းရှိပါသည်");
+      }
+    };
+
+    window.importAllDataBackup = function (event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.posts)) {
+            showToast("Backup ဖိုင်ပုံစံ မမှန်ကန်ပါ");
+            return;
+          }
+
+          if (Array.isArray(parsed.deletedPostIds)) {
+            deletedPostIds = parsed.deletedPostIds;
+            saveDeletedPostIdsToLocalStorage(deletedPostIds);
+          }
+          const deletedSet = new Set(deletedPostIds);
+          posts = parsed.posts.filter((p) => p && !deletedSet.has(p.id));
+          savePostsToLocalStorage(posts);
+
+          if (Array.isArray(parsed.customCategories)) {
+            customCategories = parsed.customCategories;
+            saveCustomCategoriesToLocalStorage(customCategories);
+          }
+          if (parsed.customCategoryImages && typeof parsed.customCategoryImages === "object") {
+            customCategoryImages = parsed.customCategoryImages;
+            saveCategoryImagesToLocalStorage(customCategoryImages);
+          }
+          if (parsed.customCategoryTitles && typeof parsed.customCategoryTitles === "object") {
+            customCategoryTitles = parsed.customCategoryTitles;
+            saveCategoryTitlesToLocalStorage(customCategoryTitles);
+          }
+          if (Array.isArray(parsed.customFonts)) {
+            customFonts = parsed.customFonts;
+            saveCustomFontsToLocalStorage(customFonts);
+            applyCustomFontsToDocument();
+          }
+          if (parsed.customPresetImages && typeof parsed.customPresetImages === "object") {
+            customPresetImages = parsed.customPresetImages;
+            saveCustomPresetsToLocalStorage(customPresetImages);
+          }
+          if (parsed.drawerSettings && typeof parsed.drawerSettings === "object") {
+            drawerSettings = { ...DEFAULT_DRAWER_SETTINGS, ...parsed.drawerSettings };
+            saveDrawerSettingsToLocalStorage(drawerSettings);
+            applyDrawerSettingsToUI();
+          }
+          if (typeof parsed.adminPin === "string" && /^[0-9]{4,8}$/.test(parsed.adminPin)) {
+            currentAdminPin = parsed.adminPin;
+            saveAdminPinToLocalStorage(currentAdminPin);
+          }
+
+          initAdminSelectors();
+          refreshAllViews();
+
+          if (isCloudActive && firestoreDb) {
+            await pushAllLocalDataToCloud(true);
+          }
+
+          closeBackupRestoreModal();
+          showToast(`Backup ဒေတာ (${posts.length} ပုဒ်) ပြန်လည်ထည့်သွင်းပြီးပါပြီ!`);
+        } catch (err) {
+          console.error("Backup import error:", err);
+          showToast("Backup ဖိုင် ဖတ်ရှုရာတွင် အမှားအယွင်းရှိပါသည်");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    window.pushAllLocalDataToCloud = async function (silent = false) {
+      if (!isCloudActive || !firestoreDb) {
+        if (!silent) {
+          showToast("Firebase Cloud ချိတ်ဆက်ထားခြင်း မရှိသေးပါ (Firebase ခလုတ်တွင် အရင်ထည့်ပါ)");
+        }
+        return;
+      }
+
+      const btn = document.getElementById("pushLocalToCloudBtn");
+      if (btn) btn.disabled = true;
+
+      try {
+        // 1. Push appConfig settings & deletedPostIds
+        await setDoc(
+          doc(firestoreDb, "settings", "appConfig"),
+          {
+            deletedPostIds,
+            adminPin: currentAdminPin,
+            customCategories,
+            customCategoryTitles,
+            customFonts: customFonts.filter((f) => f.sourceType !== "file"),
+            drawerSettings
+          },
+          { merge: true }
+        );
+
+        // 2. Push all non-sample posts
+        const postsToSync = posts.filter((p) => p && !p.id.startsWith("sample_"));
+        for (const p of postsToSync) {
+          await setDoc(doc(firestoreDb, "dhamma_posts", p.id), {
+            categoryId: p.categoryId,
+            title: p.title,
+            image: p.image || "",
+            content: p.content,
+            createdAt: p.createdAt || Date.now(),
+            updatedAt: Date.now()
+          });
+        }
+
+        // 3. Push custom category cover images
+        for (const [catId, imgData] of Object.entries(customCategoryImages)) {
+          if (imgData) {
+            await setDoc(doc(firestoreDb, "dhamma_category_images", catId), {
+              categoryId: catId,
+              image: imgData,
+              updatedAt: Date.now()
+            });
+          }
+        }
+
+        if (!silent) {
+          closeBackupRestoreModal();
+          showToast(`ဒေတာအားလုံး (${postsToSync.length} ပုဒ်) Firebase Cloud အသစ်သို့ ပို့ဆောင်ပြီးပါပြီ!`);
+        }
+      } catch (err) {
+        console.error("Cloud push error:", err);
+        if (!silent) {
+          showToast("Cloud သို့ ပို့ဆောင်ရာတွင် အမှားအယွင်းရှိပါသည် (Firestore Rules စစ်ဆေးပါ)");
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
     window.openCloudConfigModal = function () {
       const existing = safeGetLocalStorage(STORAGE_FIREBASE_KEY);
+      const isCleared = safeGetLocalStorage(`${STORAGE_FIREBASE_KEY}_cleared`) === "1";
       document.getElementById("firebaseConfigJsonInput").value =
-        existing || JSON.stringify(DEFAULT_USER_FIREBASE_CONFIG, null, 2);
+        existing || (isCleared ? "" : JSON.stringify(DEFAULT_USER_FIREBASE_CONFIG, null, 2));
       const modal = document.getElementById("cloudConfigModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -3772,7 +4041,7 @@
       showToast("JSON အကွက်ကို ရှင်းလင်းပြီးပါပြီ — Config အသစ် ထည့်နိုင်ပါပြီ");
     };
 
-    window.saveFirebaseConfig = function () {
+    window.saveFirebaseConfig = async function () {
       const raw = document.getElementById("firebaseConfigJsonInput").value.trim();
       if (!raw) {
         showToast("Firebase Config JSON ထည့်သွင်းပါ");
@@ -3784,10 +4053,17 @@
           showToast("apiKey နှင့် projectId ပါဝင်ရပါမည်");
           return;
         }
+        safeRemoveLocalStorage(`${STORAGE_FIREBASE_KEY}_cleared`);
         safeSetLocalStorage(STORAGE_FIREBASE_KEY, JSON.stringify(parsed));
         closeCloudConfigModal();
-        initOptionalFirebase();
-        showToast("Firebase Config အသစ် သိမ်းဆည်းပြီးပါပြီ!");
+        await initOptionalFirebase();
+        // Automatically migrate existing local posts/categories/settings to the newly connected Firebase
+        if (isCloudActive && firestoreDb) {
+          await pushAllLocalDataToCloud(true);
+          showToast("Firebase Config အသစ် ချိတ်ဆက်ပြီး ဒေတာအဟောင်းများကိုပါ Cloud အသစ်သို့ ပြောင်းရွှေ့ပြီးပါပြီ!");
+        } else {
+          showToast("Firebase Config အသစ် သိမ်းဆည်းပြီးပါပြီ!");
+        }
       } catch (e) {
         showToast("JSON ပုံစံ မမှန်ကန်ပါ");
       }
@@ -3795,6 +4071,7 @@
 
     window.clearFirebaseConfig = function () {
       safeRemoveLocalStorage(STORAGE_FIREBASE_KEY);
+      safeSetLocalStorage(`${STORAGE_FIREBASE_KEY}_cleared`, "1");
       const textarea = document.getElementById("firebaseConfigJsonInput");
       if (textarea) {
         textarea.value = "";
@@ -3835,7 +4112,7 @@
       toastTimer = setTimeout(() => {
         banner.classList.add("opacity-0", "translate-y-3");
         banner.classList.remove("opacity-100", "translate-y-0");
-      }, 2400);
+      }, 2800);
     }
 
     function escapeHtml(str) {
