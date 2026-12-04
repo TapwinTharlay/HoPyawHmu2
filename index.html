@@ -1327,6 +1327,7 @@
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
+      initializeFirestore,
       collection,
       doc,
       setDoc,
@@ -3001,6 +3002,14 @@
         }
 
         firestoreDb = getFirestore(app);
+        try {
+          firestoreDb = initializeFirestore(app, {
+            experimentalForceLongPolling: true,
+            useFetchStreams: false
+          });
+        } catch (fsInitErr) {
+          firestoreDb = getFirestore(app);
+        }
         isCloudActive = true;
 
         const syncText = document.getElementById("syncStatusText");
@@ -4193,6 +4202,43 @@
         initOptionalFirebase();
       }, 50);
     });
+  </script>
+
+  <!-- Immediate fallback render in case module script or slow mobile WebView delays DOMContentLoaded -->
+  <script>
+    (function () {
+      function quickFallbackRender() {
+        var grid = document.getElementById("categoryGrid");
+        if (!grid || grid.children.length > 0) return;
+        var fallbackCats = [
+          { id: "cat_1", title: "ဘုရားအနေကဇာတင်မင်္ဂလာ" },
+          { id: "cat_2", title: "ကထိန်တရားတော်များ" },
+          { id: "cat_3", title: "ဝါဆိုသင်္ကန်းကပ်တရားတော်များ" },
+          { id: "cat_4", title: "မွေးနေ့တရားတော်များ" },
+          { id: "cat_5", title: "အိမ်သစ်တက်မင်္ဂလာ" },
+          { id: "cat_6", title: "ရှင်ပြုရဟန်းခံတရားတော်များ" },
+          { id: "cat_7", title: "ဆွမ်းကပ်အနုမောဒနာ" },
+          { id: "cat_8", title: "နာရေးတရားတော်များ" },
+          { id: "cat_9", title: "ဓမ္မလင်္ကာဆောင်ပုဒ်များ" },
+          { id: "cat_10", title: "လိုအပ်ရာဟောကြားရန်" },
+          { id: "cat_11", title: "အန္တရာယ်ကင်းတရားတော်များ" },
+          { id: "cat_12", title: "မင်္ဂလာဆွမ်းကပ်တရားတော်များ" }
+        ];
+        grid.innerHTML = fallbackCats.map(function (c, i) {
+          return '<button type="button" onclick="window.openCategory && window.openCategory(\'' + c.id + '\')" class="category-card p-2 sm:p-3 flex flex-col items-center text-center group relative overflow-hidden">' +
+            '<span class="absolute top-1.5 right-1.5 z-10 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/90 text-[#0288D1] shadow-sm border border-sky-100">1</span>' +
+            '<div class="w-full aspect-square rounded-xl icon-stage border border-slate-100 mb-2 flex items-center justify-center overflow-hidden text-2xl text-[#0288D1] font-bold">☸</div>' +
+            '<span class="mm-title text-[12px] sm:text-[14px] font-bold text-slate-800 line-clamp-3">' + c.title + '</span>' +
+          '</button>';
+        }).join("");
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", quickFallbackRender);
+      } else {
+        quickFallbackRender();
+      }
+      setTimeout(quickFallbackRender, 300);
+    })();
   </script>
 </body>
 </html>
