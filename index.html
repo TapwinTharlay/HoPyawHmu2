@@ -157,6 +157,15 @@
             <i class="fas fa-search text-sm"></i>
           </button>
 
+          <button type="button" onclick="openBookmarksView()" aria-label="Bookmarked Sermons" title="သိမ်းဆည်းထားသော တရားစာများ"
+            class="relative w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/15 active:bg-white/25 transition">
+            <i class="fas fa-bookmark text-sm"></i>
+            <span id="headerBookmarkBadge"
+              class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-400 text-slate-900 text-[9px] font-extrabold flex items-center justify-center shadow">
+              0
+            </span>
+          </button>
+
           <div id="modeSwitcherPill" class="flex items-center bg-[#01579B]/75 p-1 rounded-full border border-white/20">
             <button id="btnModeUser" type="button" onclick="switchAppMode('user')"
               class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold transition flex items-center gap-1 bg-white text-[#0288D1] shadow-sm">
@@ -233,6 +242,11 @@
               <i class="fas fa-th-large text-[#0288D1]"></i>
               <span>ပင်မစာမျက်နှာ</span>
             </button>
+            <button type="button" onclick="toggleDrawer(false); openBookmarksView();"
+              class="flex-1 py-2 px-3 rounded-xl bg-amber-50/80 border border-amber-200 text-amber-900 font-semibold hover:bg-amber-100 transition flex items-center justify-center gap-1.5">
+              <i class="fas fa-bookmark text-amber-600"></i>
+              <span>Bookmark</span>
+            </button>
             <button id="drawerAdminLink" type="button" onclick="toggleDrawer(false); requestAdminAccess();"
               class="flex-1 py-2 px-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-semibold hover:bg-amber-100 transition flex items-center justify-center gap-1.5">
               <i class="fas fa-user-shield text-amber-600"></i>
@@ -289,6 +303,34 @@
         <div id="globalSearchResults" class="space-y-3"></div>
       </section>
 
+      <!-- VIEW 2B: BOOKMARKED SERMONS -->
+      <section id="bookmarksView" class="hidden space-y-4 pb-8">
+        <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-amber-200/80 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0">
+              <i class="fas fa-bookmark"></i>
+            </div>
+            <div class="min-w-0">
+              <span class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 mb-0.5">
+                သိမ်းဆည်းထားသော စာရင်း
+              </span>
+              <h2 class="mm-title text-base sm:text-lg font-bold text-slate-800 truncate">
+                Bookmark တရားစာများ
+              </h2>
+              <p id="bookmarkCountSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+            </div>
+          </div>
+
+          <button type="button" onclick="goHome()"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 transition">
+            <i class="fas fa-arrow-left"></i>
+            <span>နောက်သို့</span>
+          </button>
+        </div>
+
+        <div id="bookmarkedPostsContainer" class="space-y-3"></div>
+      </section>
+
       <!-- VIEW 3: CATEGORY SERMON LIST -->
       <section id="userCategoryView" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/70 flex items-center justify-between gap-3">
@@ -309,38 +351,6 @@
           </button>
         </div>
 
-        <div class="sticky top-14 sm:top-16 z-30 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 shadow-md border border-sky-100 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onclick="cycleFontFamily()" title="နှိပ်၍ ဖောင့်ပြောင်းရန်"
-              class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 active:bg-sky-200 text-[#0288D1] font-semibold text-xs sm:text-sm flex items-center gap-1.5 border border-sky-200/80 transition">
-              <span class="font-extrabold">A</span>
-              <span>ဖောင့်:</span>
-              <span id="currentFontLabel" class="underline decoration-dotted font-bold">Noto Sans</span>
-            </button>
-
-            <div class="relative">
-              <select id="userFontSelectDropdown" onchange="selectFontByIndex(this.value)" aria-label="ဖောင့်ရွေးချယ်ရန် Dropdown"
-                class="appearance-none rounded-xl border border-sky-200/90 bg-white hover:bg-sky-50/60 focus:border-[#0288D1] focus:ring-2 focus:ring-sky-200 pl-2.5 pr-7 py-2 text-xs sm:text-sm font-semibold text-slate-700 outline-none cursor-pointer transition">
-              </select>
-              <i class="fas fa-chevron-down text-[10px] text-[#0288D1] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
-            </div>
-          </div>
-
-          <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200/70">
-            <button type="button" onclick="changeFontSize(-1)" title="စာလုံးသေးရန်"
-              class="w-8 h-8 rounded-lg bg-white hover:bg-sky-50 text-slate-700 hover:text-[#0288D1] font-bold text-xs shadow-sm flex items-center justify-center transition">
-              A-
-            </button>
-            <span id="fontSizeIndicator" class="px-2.5 text-xs font-bold text-slate-600 select-none">
-              ပုံမှန် (16px)
-            </span>
-            <button type="button" onclick="changeFontSize(1)" title="စာလုံးကြီးရန်"
-              class="w-8 h-8 rounded-lg bg-white hover:bg-sky-50 text-slate-700 hover:text-[#0288D1] font-bold text-sm shadow-sm flex items-center justify-center transition">
-              A+
-            </button>
-          </div>
-        </div>
-
         <div id="categoryPostsContainer" class="space-y-3 pb-10"></div>
       </section>
 
@@ -349,10 +359,6 @@
         <div class="bg-white rounded-2xl p-2 shadow-md border border-slate-200/80 overflow-hidden shrink-0">
           <div class="relative w-full h-44 sm:h-56 rounded-xl overflow-hidden bg-gradient-to-br from-amber-50 via-sky-50 to-indigo-50 flex items-center justify-center p-1.5">
             <img id="postDetailImage" src="" alt="Post Cover" class="auto-fit-post-img rounded-lg" />
-            <span id="postDetailCategoryBadge"
-              class="absolute top-2.5 left-2.5 px-3 py-1 rounded-full bg-[#0288D1]/90 backdrop-blur-sm text-white text-[11px] font-bold shadow">
-              တရားတော်ကဏ္ဍ
-            </span>
           </div>
         </div>
 
@@ -363,13 +369,6 @@
               <span>A</span>
               <span id="detailFontLabel" class="underline decoration-dotted">Noto Sans</span>
             </button>
-
-            <div class="relative">
-              <select id="detailFontSelectDropdown" onchange="selectFontByIndex(this.value)" aria-label="ဖောင့်ရွေးချယ်ရန်"
-                class="appearance-none rounded-xl border border-sky-200/90 bg-white pl-2.5 pr-6 py-1.5 text-xs font-semibold text-slate-700 outline-none cursor-pointer">
-              </select>
-              <i class="fas fa-chevron-down text-[9px] text-[#0288D1] pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"></i>
-            </div>
           </div>
 
           <div class="flex items-center gap-1.5">
@@ -380,10 +379,16 @@
               </button>
               <span id="detailFontSizeBadge" class="px-2 text-[11px] font-bold text-slate-600">16px</span>
               <button type="button" onclick="changeFontSize(1)"
-                class="w-7 h-7 rounded-lg bg-white hover:bg-sky-50 text-slate-700 font-bold text-xs shadow-sm flex items-center justify-center">
+                class="w-7 h-7 rounded-lg bg-white hover:bg-sky-50 text-slate-700 font-bold text-sm shadow-sm flex items-center justify-center">
                 A+
               </button>
             </div>
+
+            <button id="detailBookmarkBtn" type="button" onclick="toggleBookmarkCurrentDetailPost()" title="Bookmark သိမ်းရန်"
+              class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold flex items-center gap-1 transition">
+              <i id="detailBookmarkIcon" class="far fa-bookmark"></i>
+              <span id="detailBookmarkLabel" class="hidden sm:inline">သိမ်းရန်</span>
+            </button>
 
             <button type="button" onclick="copyCurrentDetailPost()" title="စာသားကူးယူရန်"
               class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1 transition">
@@ -400,11 +405,8 @@
         </div>
 
         <div class="bg-white rounded-2xl border-2 border-[#FF7043] shadow-lg flex flex-col overflow-hidden">
-          <div class="px-4 py-3 bg-gradient-to-r from-orange-50/80 via-amber-50/60 to-white border-b border-orange-100 flex items-center justify-between gap-2 shrink-0">
-            <h2 id="postDetailTitle" class="mm-title font-bold text-base sm:text-lg text-slate-900"></h2>
-            <span class="text-[10px] font-semibold text-slate-400 shrink-0 flex items-center gap-1">
-              <i class="fas fa-arrows-alt-v text-[#0288D1]"></i> အထက်အောက် ရွှေ့ဖတ်ရန်
-            </span>
+          <div class="px-4 py-3 bg-gradient-to-r from-orange-50/80 via-amber-50/60 to-white border-b border-orange-100 flex items-center justify-center shrink-0">
+            <h2 id="postDetailTitle" class="mm-title font-bold text-base sm:text-lg text-slate-900 text-center"></h2>
           </div>
 
           <div id="postDetailScrollBody"
@@ -1646,6 +1648,7 @@
     const STORAGE_DRAWER_KEY = "dhamma_notes_drawer_settings_v1";
     const STORAGE_FIREBASE_KEY = "dhamma_notes_firebase_config_v1";
     const STORAGE_ADMIN_PIN_KEY = "dhamma_notes_admin_pin_v1";
+    const STORAGE_BOOKMARKS_KEY = "dhamma_notes_bookmarked_ids_v1";
     const DEFAULT_ADMIN_PIN = "1234";
 
     // In-memory storage fallback when localStorage quota is exceeded
@@ -1743,6 +1746,7 @@
 
     let posts = [];
     let deletedPostIds = [];
+    let bookmarkedPostIds = [];
     let customCategories = [];
     let customCategoryImages = {};
     let customCategoryTitles = {};
@@ -2048,50 +2052,48 @@
     function recordDeletedPostId(postId) {
       if (!postId) return;
       if (!deletedPostIds.includes(postId)) {
-        deletedPostIds.push(postId);
+        deletedPostIds = [...deletedPostIds, postId];
         saveDeletedPostIdsToLocalStorage(deletedPostIds);
       }
     }
 
     function clearDeletedPostId(postId) {
       if (!postId) return;
-      deletedPostIds = deletedPostIds.filter((id) => id !== postId);
-      saveDeletedPostIdsToLocalStorage(deletedPostIds);
+      if (deletedPostIds.includes(postId)) {
+        deletedPostIds = deletedPostIds.filter((id) => id !== postId);
+        saveDeletedPostIdsToLocalStorage(deletedPostIds);
+      }
     }
 
     function loadPostsFromLocalStorage() {
-      const deletedSet = new Set(deletedPostIds);
       try {
+        const deletedSet = new Set(deletedPostIds);
         const raw = safeGetLocalStorage(STORAGE_POSTS_KEY);
         if (!raw) {
-          const initialPosts = SAMPLE_POSTS.filter((s) => !deletedSet.has(s.id));
-          savePostsToLocalStorage(initialPosts);
-          return [...initialPosts];
+          return SAMPLE_POSTS.filter((p) => !deletedSet.has(p.id));
         }
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          return parsed.filter((p) => p && !deletedSet.has(p.id));
+        if (!Array.isArray(parsed)) {
+          return SAMPLE_POSTS.filter((p) => !deletedSet.has(p.id));
         }
-        return SAMPLE_POSTS.filter((s) => !deletedSet.has(s.id));
+        const cleaned = parsed.filter((p) => p && typeof p.id === "string" && !deletedSet.has(p.id));
+        return cleaned.length > 0 ? cleaned : SAMPLE_POSTS.filter((p) => !deletedSet.has(p.id));
       } catch (err) {
         console.error("Posts load error:", err);
-        return SAMPLE_POSTS.filter((s) => !deletedSet.has(s.id));
+        const deletedSet = new Set(deletedPostIds);
+        return SAMPLE_POSTS.filter((p) => !deletedSet.has(p.id));
       }
     }
 
     function savePostsToLocalStorage(list) {
       try {
-        const deletedSet = new Set(deletedPostIds);
-        const filtered = Array.isArray(list) ? list.filter((p) => p && !deletedSet.has(p.id)) : [];
-        const serialized = JSON.stringify(filtered);
-        const ok = safeSetLocalStorage(STORAGE_POSTS_KEY, serialized);
+        const ok = safeSetLocalStorage(STORAGE_POSTS_KEY, JSON.stringify(list));
         if (!ok) {
-          const stripped = filtered.map((p) => {
-            if (!p || typeof p.image !== "string" || !p.image.startsWith("data:")) return p;
-            return { ...p, image: "" };
-          });
-          safeSetLocalStorage(STORAGE_POSTS_KEY, JSON.stringify(stripped));
-          showToast("Browser Storage ပြည့်သွားသဖြင့် ပုံအချို့ကို ချန်ပြီး စာသားများကို သိမ်းဆည်းထားသည်");
+          const lightweightList = list.map((p) => ({
+            ...p,
+            image: p.image && p.image.length > 40000 ? "" : p.image
+          }));
+          safeSetLocalStorage(STORAGE_POSTS_KEY, JSON.stringify(lightweightList));
         }
       } catch (err) {
         console.error("Posts save error:", err);
@@ -2112,92 +2114,168 @@
       }
     }
 
-    function saveDrawerSettingsToLocalStorage(obj) {
+    function saveDrawerSettingsToLocalStorage(settingsObj) {
       try {
-        const ok = safeSetLocalStorage(STORAGE_DRAWER_KEY, JSON.stringify(obj));
-        if (!ok) {
-          const withoutBanner = { ...obj, bannerImage: DEFAULT_DRAWER_BANNER_SVG };
-          safeSetLocalStorage(STORAGE_DRAWER_KEY, JSON.stringify(withoutBanner));
-          showToast("Banner ပုံကြီးလွန်းသဖြင့် အခြား Drawer အချက်အလက်များကို သိမ်းဆည်းပြီးပါပြီ");
-        }
+        safeSetLocalStorage(STORAGE_DRAWER_KEY, JSON.stringify(settingsObj));
       } catch (err) {
         console.error("Drawer settings save error:", err);
       }
     }
 
     function applyDrawerSettingsToUI() {
-      const bannerEl = document.getElementById("drawerBannerImg");
-      const footerEl = document.getElementById("drawerFooterText");
-      if (bannerEl) {
-        bannerEl.src = drawerSettings.bannerImage || DEFAULT_DRAWER_BANNER_SVG;
-        bannerEl.onerror = () => {
-          bannerEl.src = DEFAULT_DRAWER_BANNER_SVG;
+      const bannerImg = document.getElementById("drawerBannerImg");
+      if (bannerImg) {
+        bannerImg.src = drawerSettings.bannerImage || DEFAULT_DRAWER_BANNER_SVG;
+        bannerImg.onerror = () => {
+          bannerImg.src = DEFAULT_DRAWER_BANNER_SVG;
         };
-      }
-      if (footerEl) {
-        footerEl.textContent = drawerSettings.footerText || DEFAULT_DRAWER_SETTINGS.footerText;
       }
 
       const adminPreview = document.getElementById("adminDrawerBannerPreview");
-      const fbInput = document.getElementById("adminDrawerFbUrl");
-      const phoneInput = document.getElementById("adminDrawerPhone");
-      const booksInput = document.getElementById("adminDrawerBooksUrl");
-      const aboutInput = document.getElementById("adminDrawerAboutText");
-      const footerInput = document.getElementById("adminDrawerFooterText");
+      if (adminPreview) {
+        adminPreview.src = drawerSettings.bannerImage || DEFAULT_DRAWER_BANNER_SVG;
+      }
 
-      if (adminPreview) adminPreview.src = drawerSettings.bannerImage || DEFAULT_DRAWER_BANNER_SVG;
-      if (fbInput) fbInput.value = drawerSettings.facebookUrl || "";
-      if (phoneInput) phoneInput.value = drawerSettings.phoneNumber || "";
-      if (booksInput) booksInput.value = drawerSettings.booksUrl || "";
-      if (aboutInput) aboutInput.value = drawerSettings.aboutText || "";
-      if (footerInput) footerInput.value = drawerSettings.footerText || "";
+      const footerEl = document.getElementById("drawerFooterText");
+      if (footerEl) {
+        footerEl.textContent = drawerSettings.footerText || DEFAULT_DRAWER_SETTINGS.footerText;
+      }
     }
 
     window.handleDrawerAction = function (actionType) {
       toggleDrawer(false);
       if (actionType === "facebook") {
         const fbUrl = (drawerSettings.facebookUrl || "").trim();
-        if (fbUrl && fbUrl !== "https://www.facebook.com") {
-          window.open(fbUrl, "_blank", "noopener,noreferrer");
+        if (fbUrl) {
+          const normalized = /^https?:\/\//i.test(fbUrl) ? fbUrl : `https://${fbUrl}`;
+          window.open(normalized, "_blank", "noopener,noreferrer");
         } else {
           openDrawerInfoModal(
             "My Facebook Account",
             "fab fa-facebook-f",
-            fbUrl || "Facebook Account လင့်ခ် မထည့်သွင်းရသေးပါ။ Admin App ထဲမှ ထည့်သွင်းနိုင်ပါသည်။",
-            fbUrl
-              ? `<a href="${escapeHtml(fbUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-[#1877F2] text-white text-xs sm:text-sm font-bold">Facebook ဖွင့်ရန်</a>`
-              : ""
+            "Facebook လင့်ခ် ထည့်သွင်းထားခြင်း မရှိသေးပါ။ Admin Panel ထဲမှ ထည့်သွင်းနိုင်ပါသည်။"
           );
         }
       } else if (actionType === "phone") {
-        const phone = (drawerSettings.phoneNumber || "").trim() || "09-000000000";
-        const cleanTel = phone.replace(/[^0-9+]/g, "");
-        openDrawerInfoModal(
-          "My Phone Number",
-          "fas fa-phone-alt",
-          `ဆက်သွယ်ရန် ဖုန်းနံပါတ်:\n${phone}`,
-          `<button type="button" onclick="copyDrawerPhoneNumber('${escapeHtml(phone)}')" class="px-3.5 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold">Copy</button>
-           ${cleanTel ? `<a href="tel:${cleanTel}" class="px-4 py-2 rounded-xl bg-[#0288D1] text-white text-xs sm:text-sm font-bold">ဖုန်းခေါ်ဆိုရန်</a>` : ""}`
-        );
+        const phone = (drawerSettings.phoneNumber || "").trim();
+        if (phone) {
+          const cleanTel = phone.replace(/[^0-9+]/g, "");
+          const callAction = cleanTel
+            ? `<a href="tel:${cleanTel}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition">ဖုန်းခေါ်ရန်</a>`
+            : "";
+          const copyBtn = `<button type="button" onclick="copyDrawerPhoneNumber('${escapeHtml(phone)}')" class="px-4 py-2 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs sm:text-sm font-bold transition">ကူးယူရန်</button>`;
+          openDrawerInfoModal(
+            "My Phone Number",
+            "fas fa-phone-alt",
+            `ဆက်သွယ်ရန် ဖုန်းနံပါတ်:\n${phone}`,
+            `${copyBtn}${callAction}`
+          );
+        } else {
+          openDrawerInfoModal(
+            "My Phone Number",
+            "fas fa-phone-alt",
+            "ဖုန်းနံပါတ် ထည့်သွင်းထားခြင်း မရှိသေးပါ။"
+          );
+        }
       } else if (actionType === "about") {
         openDrawerInfoModal(
           "Apk မိတ်ဆက်",
-          "fas fa-info-circle",
-          drawerSettings.aboutText || DEFAULT_DRAWER_SETTINGS.aboutText,
-          ""
+          "fas fa-info",
+          drawerSettings.aboutText || DEFAULT_DRAWER_SETTINGS.aboutText
         );
       } else if (actionType === "books") {
         const booksUrl = (drawerSettings.booksUrl || "").trim();
         if (booksUrl) {
-          window.open(booksUrl, "_blank", "noopener,noreferrer");
+          const normalized = /^https?:\/\//i.test(booksUrl) ? booksUrl : `https://${booksUrl}`;
+          window.open(normalized, "_blank", "noopener,noreferrer");
         } else {
           openDrawerInfoModal(
-            "တရားစာအုပ်များ (PDF)",
+            "တရားစာအုပ်များ",
             "far fa-file-pdf",
-            "တရားစာအုပ် PDF လင့်ခ် မထည့်သွင်းရသေးပါ။ Admin App ထဲရှိ Drawer Menu စီမံခန့်ခွဲမှုမှ PDF / Google Drive လင့်ခ် ထည့်သွင်းနိုင်ပါသည်။",
-            ""
+            "တရားစာအုပ် (PDF) လင့်ခ် ထည့်သွင်းထားခြင်း မရှိသေးပါ။ Admin Panel ထဲမှ ထည့်သွင်းနိုင်ပါသည်။"
           );
         }
+      }
+    };
+
+    function loadBookmarkedPostIdsFromLocalStorage() {
+      try {
+        const raw = safeGetLocalStorage(STORAGE_BOOKMARKS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter((id) => typeof id === "string" && id.length > 0) : [];
+      } catch (err) {
+        console.error("Bookmarked post IDs load error:", err);
+        return [];
+      }
+    }
+
+    function saveBookmarkedPostIdsToLocalStorage(list) {
+      try {
+        safeSetLocalStorage(STORAGE_BOOKMARKS_KEY, JSON.stringify(list));
+      } catch (err) {
+        console.error("Bookmarked post IDs save error:", err);
+      }
+    }
+
+    function isPostBookmarked(postId) {
+      return Boolean(postId) && bookmarkedPostIds.includes(postId);
+    }
+
+    function syncBookmarkBadges() {
+      const badge = document.getElementById("headerBookmarkBadge");
+      if (badge) {
+        const validCount = bookmarkedPostIds.filter((id) => posts.some((p) => p.id === id)).length;
+        badge.textContent = String(validCount);
+        badge.classList.toggle("hidden", validCount === 0);
+      }
+
+      if (selectedPostId) {
+        const active = isPostBookmarked(selectedPostId);
+        const btn = document.getElementById("detailBookmarkBtn");
+        const icon = document.getElementById("detailBookmarkIcon");
+        const label = document.getElementById("detailBookmarkLabel");
+        if (btn) {
+          btn.className = active
+            ? "px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 text-xs font-bold flex items-center gap-1 transition shadow-xs"
+            : "px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold flex items-center gap-1 transition";
+        }
+        if (icon) {
+          icon.className = active ? "fas fa-bookmark" : "far fa-bookmark";
+        }
+        if (label) {
+          label.textContent = active ? "သိမ်းပြီး" : "သိမ်းရန်";
+        }
+      }
+    }
+
+    window.toggleBookmarkPost = function (postId, event) {
+      if (event && typeof event.stopPropagation === "function") {
+        event.stopPropagation();
+      }
+      if (!postId) return;
+      if (isPostBookmarked(postId)) {
+        bookmarkedPostIds = bookmarkedPostIds.filter((id) => id !== postId);
+        saveBookmarkedPostIdsToLocalStorage(bookmarkedPostIds);
+        syncBookmarkBadges();
+        if (currentView === "bookmarks") {
+          renderBookmarkedPostsView();
+        }
+        showToast("Bookmark စာရင်းမှ ဖယ်ရှားပြီးပါပြီ");
+      } else {
+        bookmarkedPostIds = [postId, ...bookmarkedPostIds.filter((id) => id !== postId)];
+        saveBookmarkedPostIdsToLocalStorage(bookmarkedPostIds);
+        syncBookmarkBadges();
+        if (currentView === "bookmarks") {
+          renderBookmarkedPostsView();
+        }
+        showToast("Bookmark တွင် သိမ်းဆည်းပြီးပါပြီ!");
+      }
+    };
+
+    window.toggleBookmarkCurrentDetailPost = function () {
+      if (selectedPostId) {
+        window.toggleBookmarkPost(selectedPostId);
       }
     };
 
@@ -2471,6 +2549,7 @@
       const userCat = document.getElementById("userCategoryView");
       const userPostDetail = document.getElementById("userPostDetailView");
       const searchView = document.getElementById("globalSearchView");
+      const bookmarksView = document.getElementById("bookmarksView");
       const adminView = document.getElementById("adminAppView");
       const navIcon = document.getElementById("navLeftIcon");
       const headerTitle = document.getElementById("headerTitle");
@@ -2479,6 +2558,7 @@
       userCat.classList.add("hidden");
       if (userPostDetail) userPostDetail.classList.add("hidden");
       searchView.classList.add("hidden");
+      if (bookmarksView) bookmarksView.classList.add("hidden");
       adminView.classList.add("hidden");
 
       if (mode === "user") {
@@ -2498,6 +2578,11 @@
           const cat = getAllCategories().find((c) => c.id === selectedCategoryId);
           headerTitle.textContent = cat ? cat.title : "ဟောပြောမှုဆိုင်ရာဓမ္မမှတ်စုများ";
           renderCategoryPosts();
+        } else if (currentView === "bookmarks") {
+          if (bookmarksView) bookmarksView.classList.remove("hidden");
+          navIcon.className = "fas fa-arrow-left text-xl";
+          headerTitle.textContent = "Bookmark တရားစာများ";
+          renderBookmarkedPostsView();
         } else if (currentView === "search") {
           searchView.classList.remove("hidden");
           navIcon.className = "fas fa-arrow-left text-xl";
@@ -2569,10 +2654,85 @@
       setTimeout(() => document.getElementById("globalSearchInput")?.focus(), 80);
     };
 
+    window.openBookmarksView = function () {
+      selectedCategoryId = null;
+      selectedPostId = null;
+      currentView = "bookmarks";
+      switchAppMode("user");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function renderBookmarkedPostsView() {
+      const container = document.getElementById("bookmarkedPostsContainer");
+      const subtitle = document.getElementById("bookmarkCountSubtitle");
+      if (!container) return;
+
+      const savedPosts = bookmarkedPostIds
+        .map((id) => posts.find((p) => p.id === id))
+        .filter(Boolean);
+
+      if (subtitle) {
+        subtitle.textContent = `သိမ်းဆည်းထားသော တရားစာ (${savedPosts.length}) ပုဒ် ရှိပါသည်`;
+      }
+
+      if (savedPosts.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center shadow-sm border border-slate-200/80 space-y-2.5">
+            <div class="w-16 h-16 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center mx-auto text-2xl">
+              <i class="far fa-bookmark"></i>
+            </div>
+            <h3 class="mm-title font-bold text-slate-700">Bookmark သိမ်းထားသော တရားစာ မရှိသေးပါ</h3>
+            <p class="text-xs text-slate-500">တရားစာ ဖတ်ရှုနေစဉ် "သိမ်းရန်" (Bookmark) ခလုတ်ကို နှိပ်၍ ဤနေရာတွင် အလွယ်တကူ ပြန်ဖတ်နိုင်ပါသည်။</p>
+          </div>`;
+        return;
+      }
+
+      const allFonts = getAllFonts();
+      const activeFont = allFonts[currentFontIndex] || DEFAULT_FONTS[0];
+      const activeFontClass = activeFont.cssClass;
+      const allCats = getAllCategories();
+
+      container.innerHTML = savedPosts
+        .map((post) => {
+          const cat = allCats.find((c) => c.id === post.categoryId);
+          const fallbackImg = cat ? getCategoryImageDataUrl(cat) : "";
+          const safeImg = post.image || fallbackImg;
+          return `
+          <article onclick="openPostDetail('${post.id}')"
+            class="cursor-pointer bg-white rounded-2xl p-3 sm:p-4 shadow-sm hover:shadow-md border border-amber-200/70 hover:border-[#0288D1] transition flex items-center gap-3.5 group">
+            <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-slate-100 border border-slate-200/70 overflow-hidden shrink-0 flex items-center justify-center p-1">
+              <img src="${safeImg}" alt="${escapeHtml(post.title)}"
+                onerror="if('${fallbackImg}' && this.src !== '${fallbackImg}') this.src='${fallbackImg}'"
+                class="auto-fit-post-img rounded-lg group-hover:scale-105 transition duration-300" />
+            </div>
+
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-[#0288D1]">
+                  ${cat ? escapeHtml(cat.title) : "တရားတော်"}
+                </span>
+                <button type="button" onclick="toggleBookmarkPost('${post.id}', event)" title="Bookmark မှ ဖယ်ရှားရန်"
+                  class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px] font-bold flex items-center gap-1 transition shrink-0">
+                  <i class="fas fa-bookmark"></i>
+                  <span>ဖယ်ရှားရန်</span>
+                </button>
+              </div>
+              <h3 class="mm-title font-bold text-slate-900 group-hover:text-[#0288D1] transition line-clamp-2 ${activeFontClass}">
+                ${escapeHtml(post.title)}
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-500 line-clamp-2 mm-text ${activeFontClass}">
+                ${escapeHtml(post.content)}
+              </p>
+            </div>
+          </article>`;
+        })
+        .join("");
+    }
+
     window.handleLeftNavClick = function () {
       if (appMode === "user" && currentView === "postDetail") {
         backToCategoryFromPost();
-      } else if (appMode === "user" && (currentView === "category" || currentView === "search")) {
+      } else if (appMode === "user" && (currentView === "category" || currentView === "search" || currentView === "bookmarks")) {
         goHome();
       } else {
         toggleDrawer(true);
@@ -2720,7 +2880,6 @@
         if (cat) imgEl.src = getCategoryImageDataUrl(cat);
       };
 
-      document.getElementById("postDetailCategoryBadge").textContent = cat ? cat.title : "တရားတော်ကဏ္ဍ";
       document.getElementById("postDetailTitle").textContent = post.title;
 
       const allFonts = getAllFonts();
@@ -2728,7 +2887,7 @@
       const activeFontClass = activeFont.cssClass;
 
       const titleEl = document.getElementById("postDetailTitle");
-      titleEl.className = `mm-title font-bold text-base sm:text-lg text-slate-900 ${activeFontClass}`;
+      titleEl.className = `mm-title font-bold text-base sm:text-lg text-slate-900 text-center ${activeFontClass}`;
 
       const contentEl = document.getElementById("postDetailContent");
       contentEl.className = `mm-text whitespace-pre-line font-semibold text-[#8E24AA] ${activeFontClass}`;
@@ -2739,6 +2898,7 @@
       if (scrollBody) scrollBody.scrollTop = 0;
 
       syncFontSwitcherLabel();
+      syncBookmarkBadges();
     }
 
     window.copyCurrentDetailPost = function () {
@@ -4062,11 +4222,14 @@
       renderCategoryGrid(document.getElementById("homeSearchInput")?.value || "");
       renderDrawerCategories();
       syncFontSwitcherLabel();
+      syncBookmarkBadges();
       if (appMode === "user") {
         if (currentView === "postDetail" && selectedPostId) {
           renderPostDetailView();
         } else if (currentView === "category" && selectedCategoryId) {
           renderCategoryPosts();
+        } else if (currentView === "bookmarks") {
+          renderBookmarkedPostsView();
         } else if (currentView === "search") {
           renderGlobalSearchResults(document.getElementById("globalSearchInput")?.value || "");
         }
@@ -4185,6 +4348,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       currentAdminPin = loadAdminPinFromLocalStorage();
       deletedPostIds = loadDeletedPostIdsFromLocalStorage();
+      bookmarkedPostIds = loadBookmarkedPostIdsFromLocalStorage();
       customCategories = loadCustomCategoriesFromLocalStorage();
       customCategoryImages = loadCategoryImagesFromLocalStorage();
       customCategoryTitles = loadCategoryTitlesFromLocalStorage();
@@ -4197,6 +4361,7 @@
       applyPublicUserModeIfRequested();
       initAdminSelectors();
       syncFontSwitcherLabel();
+      syncBookmarkBadges();
       renderCategoryGrid();
       renderDrawerCategories();
       // Run Firebase sync in background after initial UI renders for instant mobile startup
