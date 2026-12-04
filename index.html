@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0288D1" />
+  <link rel="manifest" href="manifest.json" />
   <title>ဟောပြောမှုဆိုင်ရာဓမ္မမှတ်စုများ</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -411,14 +413,14 @@
         class="mm-text whitespace-pre-line font-semibold text-[#8E24AA]"></div>
     </div>
 
-    <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
-      <button type="button" onclick="backToCategoryFromPost()"
-        class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-        <i class="fas fa-arrow-left text-[#0288D1]"></i>
-        <span>ရှေ့သို့ ပြန်သွားရန်</span>
-      </button>
+          <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
+            <button type="button" onclick="backToCategoryFromPost()"
+              class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+              <i class="fas fa-arrow-left text-[#0288D1]"></i>
+              <span>ရှေ့သို့ ပြန်သွားရန်</span>
+            </button>
 
-      <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2">
               <button type="button" onclick="copyCurrentDetailPost()"
                 class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
                 <i class="fas fa-copy"></i>
