@@ -3271,15 +3271,24 @@
       listEl.innerHTML = filtered
         .map((post) => {
           const cat = allCats.find((c) => c.id === post.categoryId);
+          const fallbackImg = cat ? getCategoryImageDataUrl(cat) : "";
+          const thumbSrc = post.image || fallbackImg;
           return `
           <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/70 flex items-center justify-between gap-3">
-            <div class="min-w-0 flex-1">
-              <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-[#0288D1]">
-                ${cat ? escapeHtml(cat.title) : "တရားတော်"}
-              </span>
-              <h4 class="mm-title text-xs sm:text-sm font-bold text-slate-800 truncate mt-1">
-                ${escapeHtml(post.title)}
-              </h4>
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-14 h-14 rounded-xl bg-white border border-slate-200/80 overflow-hidden shrink-0 flex items-center justify-center p-1 shadow-xs">
+                <img src="${thumbSrc}" alt="${escapeHtml(post.title)}"
+                  onerror="if('${fallbackImg}' && this.src !== '${fallbackImg}') this.src='${fallbackImg}'"
+                  class="w-full h-full object-contain rounded-lg" />
+              </div>
+              <div class="min-w-0 flex-1">
+                <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-[#0288D1]">
+                  ${cat ? escapeHtml(cat.title) : "တရားတော်"}
+                </span>
+                <h4 class="mm-title text-xs sm:text-sm font-bold text-slate-800 truncate mt-1">
+                  ${escapeHtml(post.title)}
+                </h4>
+              </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="startEditPost('${post.id}')"
