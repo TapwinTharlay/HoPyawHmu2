@@ -1090,19 +1090,30 @@
         </div>
 
         <p class="text-xs text-slate-600 leading-relaxed">
-          သင့် Firebase Project (<code class="bg-slate-100 px-1 rounded">dhammanotes-d1a1b</code>) ထဲမှ <code class="bg-slate-100 px-1 rounded">firebaseConfig</code> JSON ကို ထည့်သွင်းသိမ်းဆည်းနိုင်ပါသည်။ မထည့်ထားလည်း ဤ Browser/Device ထဲတွင် အလိုအလျောက် သိမ်းဆည်းပေးပါသည်။
+          ပထမထည့်ထားသော <code class="bg-slate-100 px-1 rounded">firebaseConfig</code> JSON ကို ဖျက်ထုတ်၍ အသစ်အစားထိုး ထည့်သွင်းနိုင်ပါသည်။
         </p>
 
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold text-slate-500">
+            JSON Config အကွက်
+          </span>
+          <button type="button" onclick="clearFirebaseTextareaForNew()"
+            class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold flex items-center gap-1.5 transition">
+            <i class="fas fa-eraser"></i>
+            <span>စာသားဖျက်ပြီး အသစ်ထည့်ရန်</span>
+          </button>
+        </div>
+
         <textarea id="firebaseConfigJsonInput" rows="6"
-          placeholder='{"apiKey":"...","authDomain":"dhammanotes-d1a1b.firebaseapp.com","projectId":"dhammanotes-d1a1b"}'
+          placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'
           class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0288D1] p-3 text-xs font-mono text-slate-700 outline-none"></textarea>
 
-        <div class="flex items-center justify-between gap-2 pt-1">
+        <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
           <button type="button" onclick="clearFirebaseConfig()"
             class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
             Config ရှင်းရန်
           </button>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 ml-auto">
             <button type="button" onclick="closeCloudConfigModal()"
               class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
               ပိတ်မည်
@@ -2197,6 +2208,13 @@
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
+
+    window.closeDrawerInfoModal = function () {
+      const modal = document.getElementById("drawerInfoModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
     window.handleSaveDrawerSettings = function (event) {
       if (event && typeof event.preventDefault === "function") {
         event.preventDefault();
@@ -3299,86 +3317,6 @@
       document.getElementById("adminImagePreviewWrapper").classList.add("hidden");
     };
 
-    window.handleAdminFormSubmit = async function (event) {
-      event.preventDefault();
-      const editId = document.getElementById("editPostId").value;
-      const categoryId = document.getElementById("postCategorySelect").value;
-      const title = document.getElementById("postTitleInput").value.trim();
-      const content = document.getElementById("postContentInput").value.trim();
-
-      if (!title || !content) return;
-
-      const catObj = getAllCategories().find((c) => c.id === categoryId);
-      const catTitle = catObj ? catObj.title : "သက်ဆိုင်ရာကဏ္ဍ";
-      const finalImage = currentUploadedImageData || (catObj ? getCategoryImageDataUrl(catObj) : "");
-      const submitBtn = document.getElementById("adminSubmitBtn");
-      submitBtn.disabled = true;
-
-      let statusMessage = "";
-
-      try {
-        if (editId) {
-          const idx = posts.findIndex((p) => p.id === editId);
-          if (idx !== -1) {
-            posts[idx] = {
-              ...posts[idx],
-              categoryId,
-              title,
-              image: finalImage,
-              content,
-              updatedAt: Date.now()
-            };
-          }
-          savePostsToLocalStorage(posts);
-
-          if (isCloudActive && firestoreDb && !editId.startsWith("sample_")) {
-            await updateDoc(doc(firestoreDb, "dhamma_posts", editId), {
-              categoryId,
-              title,
-              image: finalImage,
-              content,
-              updatedAt: Date.now()
-            });
-          }
-          statusMessage = `"${title}" ကို ပြင်ဆင်ပြီးပါပြီ! (Form ကို ရှင်းလင်းပြီးပါပြီ)`;
-        } else {
-          const newId = "post_" + Date.now();
-          clearDeletedPostId(newId);
-          const newPost = {
-            id: newId,
-            categoryId,
-            title,
-            image: finalImage,
-            content,
-            createdAt: Date.now()
-          };
-          posts.unshift(newPost);
-          savePostsToLocalStorage(posts);
-
-          if (isCloudActive && firestoreDb) {
-            await setDoc(doc(firestoreDb, "dhamma_posts", newId), {
-              categoryId,
-              title,
-              image: finalImage,
-              content,
-              createdAt: newPost.createdAt
-            });
-          }
-          statusMessage = `"${title}" ကို "${catTitle}" ထဲသို့ တင်ပြီးပါပြီ!`;
-        }
-
-        resetAdminForm(categoryId);
-        refreshAllViews();
-        showAdminPostSuccess(statusMessage);
-        showToast(statusMessage);
-      } catch (err) {
-        console.error("Save error:", err);
-        showToast("သိမ်းဆည်းရာတွင် အမှားအယွင်းရှိပါသည်");
-      } finally {
-        submitBtn.disabled = false;
-      }
-    };
-
     window.showAdminPostSuccess = function (message) {
       const banner = document.getElementById("adminPostSuccessBanner");
       const textEl = document.getElementById("adminPostSuccessText");
@@ -3893,6 +3831,14 @@
       modal.classList.remove("flex");
     };
 
+    window.clearFirebaseTextareaForNew = function () {
+      const textarea = document.getElementById("firebaseConfigJsonInput");
+      if (!textarea) return;
+      textarea.value = "";
+      textarea.focus();
+      showToast("JSON အကွက်ကို ရှင်းလင်းပြီးပါပြီ — Config အသစ် ထည့်နိုင်ပါပြီ");
+    };
+
     window.saveFirebaseConfig = function () {
       const raw = document.getElementById("firebaseConfigJsonInput").value.trim();
       if (!raw) {
@@ -3908,7 +3854,7 @@
         localStorage.setItem(STORAGE_FIREBASE_KEY, JSON.stringify(parsed));
         closeCloudConfigModal();
         initOptionalFirebase();
-        showToast("Firebase Config သိမ်းဆည်းပြီးပါပြီ!");
+        showToast("Firebase Config အသစ် သိမ်းဆည်းပြီးပါပြီ!");
       } catch (e) {
         showToast("JSON ပုံစံ မမှန်ကန်ပါ");
       }
@@ -3916,10 +3862,13 @@
 
     window.clearFirebaseConfig = function () {
       localStorage.removeItem(STORAGE_FIREBASE_KEY);
-      document.getElementById("firebaseConfigJsonInput").value = "";
+      const textarea = document.getElementById("firebaseConfigJsonInput");
+      if (textarea) {
+        textarea.value = "";
+        textarea.focus();
+      }
       initOptionalFirebase();
-      closeCloudConfigModal();
-      showToast("Firebase Config ကို မူလအတိုင်း ပြန်ထားပြီးပါပြီ");
+      showToast("သိမ်းဆည်းထားသော Config ကို ဖျက်ပြီးပါပြီ — Config အသစ် ထည့်နိုင်ပါပြီ");
     };
 
     function refreshAllViews() {
