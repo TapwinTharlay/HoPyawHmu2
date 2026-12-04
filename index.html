@@ -2,7 +2,9 @@
 <html lang="my">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>ဟောပြောမှုဆိုင်ရာဓမ္မမှတ်စုများ</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -844,6 +846,17 @@
                 class="px-5 py-2.5 rounded-xl bg-[#7E1F6B] hover:bg-[#661857] text-white text-xs sm:text-sm font-bold shadow flex items-center gap-2 transition">
                 <i class="fas fa-save"></i>
                 <span>Drawer အချက်အလက်များ သိမ်းဆည်းမည်</span>
+              </button>
+            </div>
+
+            <div id="drawerSaveSuccessBanner"
+              class="hidden mt-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i class="fas fa-check-circle text-emerald-600 text-base shrink-0"></i>
+                <span>Drawer အချက်အလက်များ သိမ်းဆည်းပြီးပါပြီ (Form ကို ရှင်းလင်းပြီးပါပြီ)။</span>
+              </div>
+              <button type="button" onclick="document.getElementById('drawerSaveSuccessBanner').classList.add('hidden')" class="text-emerald-600 hover:text-emerald-800 px-1">
+                <i class="fas fa-times"></i>
               </button>
             </div>
           </form>
@@ -2184,49 +2197,49 @@
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
+    window.handleSaveDrawerSettings = function (event) {
+      if (event && typeof event.preventDefault === "function") {
+        event.preventDefault();
+      }
 
-    window.closeDrawerInfoModal = function () {
-      const modal = document.getElementById("drawerInfoModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    };
+      const fbInput = document.getElementById("adminDrawerFbUrl");
+      const phoneInput = document.getElementById("adminDrawerPhone");
+      const booksInput = document.getElementById("adminDrawerBooksUrl");
+      const aboutInput = document.getElementById("adminDrawerAboutText");
+      const footerInput = document.getElementById("adminDrawerFooterText");
 
-    window.handleDrawerBannerUpload = function (event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      compressFileToDataUrl(file, (compressedUrl) => {
-        drawerSettings.bannerImage = compressedUrl;
-        document.getElementById("adminDrawerBannerPreview").src = compressedUrl;
-        showToast("Drawer Banner ပုံအသစ် ရွေးချယ်ပြီးပါပြီ (သိမ်းဆည်းမည် နှိပ်ပါ)");
-      });
-    };
+      const fbVal = fbInput ? fbInput.value.trim() : "";
+      const phoneVal = phoneInput ? phoneInput.value.trim() : "";
+      const booksVal = booksInput ? booksInput.value.trim() : "";
+      const aboutVal = aboutInput ? aboutInput.value.trim() : "";
+      const footerVal = footerInput ? footerInput.value.trim() : "";
 
-    window.resetDrawerBannerImage = function () {
-      drawerSettings.bannerImage = DEFAULT_DRAWER_BANNER_SVG;
-      document.getElementById("adminDrawerBannerPreview").src = DEFAULT_DRAWER_BANNER_SVG;
-      showToast("မူလ Banner ပုံသို့ ပြန်ပြောင်းထားပါသည်");
-    };
-
-    window.handleSaveDrawerSettings = async function (event) {
-      event.preventDefault();
       drawerSettings = {
         ...drawerSettings,
-        facebookUrl: document.getElementById("adminDrawerFbUrl").value.trim(),
-        phoneNumber: document.getElementById("adminDrawerPhone").value.trim(),
-        booksUrl: document.getElementById("adminDrawerBooksUrl").value.trim(),
-        aboutText: document.getElementById("adminDrawerAboutText").value.trim(),
-        footerText: document.getElementById("adminDrawerFooterText").value.trim()
+        facebookUrl: fbVal || drawerSettings.facebookUrl || "",
+        phoneNumber: phoneVal || drawerSettings.phoneNumber || "",
+        booksUrl: booksVal || drawerSettings.booksUrl || "",
+        aboutText: aboutVal || drawerSettings.aboutText || "",
+        footerText: footerVal || drawerSettings.footerText || ""
       };
 
       saveDrawerSettingsToLocalStorage(drawerSettings);
       applyDrawerSettingsToUI();
 
+      // Clear form inputs immediately after saving
+      if (fbInput) fbInput.value = "";
+      if (phoneInput) phoneInput.value = "";
+      if (booksInput) booksInput.value = "";
+      if (aboutInput) aboutInput.value = "";
+      if (footerInput) footerInput.value = "";
+
+      const successBanner = document.getElementById("drawerSaveSuccessBanner");
+      if (successBanner) successBanner.classList.remove("hidden");
+
       if (isCloudActive && firestoreDb) {
-        try {
-          await setDoc(doc(firestoreDb, "settings", "appConfig"), { drawerSettings }, { merge: true });
-        } catch (err) {
+        setDoc(doc(firestoreDb, "settings", "appConfig"), { drawerSettings }, { merge: true }).catch((err) => {
           console.warn("Drawer settings cloud sync warning:", err);
-        }
+        });
       }
 
       showToast("Drawer Menu အချက်အလက်များ သိမ်းဆည်းပြီးပါပြီ!");
