@@ -8,7 +8,7 @@
   <title>ဟောပြောမှုဆိုင်ရာဓမ္မမှတ်စုများ</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts for Default Myanmar Typography -->
+  <!-- Google Fonts for Myanmar Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Noto+Serif+Myanmar:wght@400;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet" />
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <style id="dynamicCustomFontStyles">
-    /* Dynamically injected @font-face and font classes are placed here */
+    /* Dynamically injected @font-face and custom font classes */
   </style>
 
   <style>
@@ -40,7 +40,7 @@
       min-height: 100vh;
     }
 
-    /* Generous line-height so stacked Myanmar vowels & subscripts never clip */
+    /* Generous line height so Myanmar vowels & subscripts never clip */
     .mm-text {
       line-height: 2.05;
       letter-spacing: 0.01em;
@@ -50,7 +50,7 @@
       line-height: 1.7;
     }
 
-    /* Default font switcher classes */
+    /* Built-in Myanmar font classes */
     .font-noto-sans {
       font-family: 'Noto Sans Myanmar', sans-serif !important;
     }
@@ -65,7 +65,7 @@
       letter-spacing: 0.03em;
     }
 
-    /* Category card elevation */
+    /* Category card elevation and press feedback */
     .category-card {
       background: #ffffff;
       border-radius: 16px;
@@ -82,7 +82,7 @@
       }
     }
 
-    /* Subtle checkered background on icon box */
+    /* Checkered stage for transparent icons */
     .icon-stage {
       background-image:
         linear-gradient(45deg, #f1f5f9 25%, transparent 25%),
@@ -94,7 +94,7 @@
       background-color: #ffffff;
     }
 
-    /* Scrollable post reader box */
+    /* Custom scrollbar for sermon reader */
     .post-scroll-box {
       scrollbar-width: thin;
       scrollbar-color: #38BDF8 #F1F5F9;
@@ -111,17 +111,7 @@
       border-radius: 999px;
     }
 
-    /* Auto-fit framing for Drawer Banner and Post Images */
-    .auto-fit-banner-img {
-      width: 100%;
-      height: 100%;
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-      object-position: center;
-      display: block;
-    }
-
+    .auto-fit-banner-img,
     .auto-fit-post-img {
       width: 100%;
       height: 100%;
@@ -143,10 +133,10 @@
 </head>
 <body class="flex justify-center">
 
-  <!-- MAIN APP SHELL -->
+  <!-- MAIN APPLICATION SHELL -->
   <div class="app-shell w-full max-w-2xl shadow-2xl flex flex-col relative overflow-x-clip">
 
-    <!-- TOP HEADER BAR (#0288D1) -->
+    <!-- TOP NAVIGATION HEADER -->
     <header class="sticky top-0 z-40 bg-[#0288D1] text-white shadow-md">
       <div class="px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 flex-1">
@@ -186,14 +176,12 @@
       <div onclick="toggleDrawer(false)" class="fixed inset-0 bg-slate-900/55 backdrop-blur-[1px]"></div>
       <aside class="relative w-[84vw] max-w-[330px] h-full bg-[#EFEFEF] shadow-2xl flex flex-col justify-between z-10 overflow-y-auto">
         <div class="space-y-2.5 pb-4">
-          <!-- Top Banner Image Card -->
           <div class="bg-white rounded-b-3xl shadow-sm p-2.5 border-b border-slate-200/80">
             <div class="w-full h-44 sm:h-48 rounded-2xl overflow-hidden bg-slate-950 flex items-center justify-center relative p-1">
               <img id="drawerBannerImg" src="" alt="Banner" class="auto-fit-banner-img" />
             </div>
           </div>
 
-          <!-- 4 Pill Buttons with Purple Border (#7E1F6B) -->
           <div class="px-2.5 space-y-2 pt-1">
             <button type="button" onclick="handleDrawerAction('facebook')"
               class="w-full bg-white hover:bg-purple-50/50 active:scale-[0.99] border-[2.5px] border-[#7E1F6B] rounded-full px-3 py-2 flex items-center gap-3.5 shadow-sm transition text-left">
@@ -237,7 +225,6 @@
             </button>
           </div>
 
-          <!-- Quick Navigation & Admin Shortcut inside Drawer -->
           <div class="px-3 pt-2 flex items-center justify-between gap-2 text-xs">
             <button type="button" onclick="switchAppMode('user'); goHome(); toggleDrawer(false);"
               class="flex-1 py-2 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-sky-50 hover:text-[#0288D1] transition flex items-center justify-center gap-1.5">
@@ -252,7 +239,6 @@
           </div>
         </div>
 
-        <!-- Bottom Rounded Purple-Bordered Bio / Temple Card -->
         <div class="px-2.5 pb-3 pt-2">
           <div class="bg-white border-[2.5px] border-[#8E24AA] rounded-3xl p-4 sm:p-5 text-center shadow-sm min-h-[155px] flex flex-col items-center justify-center">
             <p id="drawerFooterText" class="mm-text text-xs sm:text-[13px] font-bold text-[#F4511E] whitespace-pre-line leading-relaxed">
@@ -269,9 +255,7 @@
     <!-- MAIN CONTENT -->
     <main class="flex-1 px-3 sm:px-5 py-4 sm:py-5">
 
-      <!-- ========================================================= -->
-      <!-- VIEW 1: USER APP - CATEGORY GRID                          -->
-      <!-- ========================================================= -->
+      <!-- VIEW 1: USER CATEGORY GRID -->
       <section id="userHomeView" class="space-y-4">
         <div class="bg-white rounded-2xl p-2.5 sm:p-3 shadow-sm border border-slate-200/70 flex items-center gap-2.5">
           <i class="fas fa-search text-slate-400 pl-1.5"></i>
@@ -286,9 +270,7 @@
         <div id="categoryGrid" class="grid grid-cols-3 gap-2.5 sm:gap-4 pb-8"></div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- VIEW 2: USER APP - GLOBAL SEARCH VIEW                     -->
-      <!-- ========================================================= -->
+      <!-- VIEW 2: GLOBAL SERMON SEARCH -->
       <section id="globalSearchView" class="hidden space-y-4 pb-8">
         <div class="bg-white rounded-2xl p-3 shadow-sm border border-sky-200 flex items-center gap-2.5">
           <button type="button" onclick="goHome()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
@@ -305,9 +287,7 @@
         <div id="globalSearchResults" class="space-y-3"></div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- VIEW 3: USER APP - CATEGORY DETAIL & SERMON READER        -->
-      <!-- ========================================================= -->
+      <!-- VIEW 3: CATEGORY SERMON LIST -->
       <section id="userCategoryView" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/70 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
@@ -327,7 +307,6 @@
           </button>
         </div>
 
-        <!-- Sticky Reading Controls -->
         <div class="sticky top-14 sm:top-16 z-30 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 shadow-md border border-sky-100 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 flex-wrap">
             <button type="button" onclick="cycleFontFamily()" title="နှိပ်၍ ဖောင့်ပြောင်းရန်"
@@ -363,14 +342,11 @@
         <div id="categoryPostsContainer" class="space-y-3 pb-10"></div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- VIEW 3B: USER APP - SINGLE POST FULL-SCREEN SCROLL READER -->
-      <!-- ========================================================= -->
+      <!-- VIEW 3B: FULL SERMON READER -->
       <section id="userPostDetailView" class="hidden flex flex-col gap-3 pb-4">
         <div class="bg-white rounded-2xl p-2 shadow-md border border-slate-200/80 overflow-hidden shrink-0">
           <div class="relative w-full h-44 sm:h-56 rounded-xl overflow-hidden bg-gradient-to-br from-amber-50 via-sky-50 to-indigo-50 flex items-center justify-center p-1.5">
-            <img id="postDetailImage" src="" alt="Post Cover"
-              class="auto-fit-post-img rounded-lg" />
+            <img id="postDetailImage" src="" alt="Post Cover" class="auto-fit-post-img rounded-lg" />
             <span id="postDetailCategoryBadge"
               class="absolute top-2.5 left-2.5 px-3 py-1 rounded-full bg-[#0288D1]/90 backdrop-blur-sm text-white text-[11px] font-bold shadow">
               တရားတော်ကဏ္ဍ
@@ -387,7 +363,7 @@
             </button>
 
             <div class="relative">
-              <select id="detailFontSelectDropdown" onchange="selectFontByIndex(this.value)" aria-label="ဖောင့်ရွေးရန်"
+              <select id="detailFontSelectDropdown" onchange="selectFontByIndex(this.value)" aria-label="ဖောင့်ရွေးချယ်ရန်"
                 class="appearance-none rounded-xl border border-sky-200/90 bg-white pl-2.5 pr-6 py-1.5 text-xs font-semibold text-slate-700 outline-none cursor-pointer">
               </select>
               <i class="fas fa-chevron-down text-[9px] text-[#0288D1] pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"></i>
@@ -430,19 +406,19 @@
           </div>
 
           <div id="postDetailScrollBody"
-            class="post-scroll-box overflow-y-auto px-4 sm:px-5 py-4 max-h-[54vh] sm:max-h-[58vh]">
-            <div id="postDetailContent"
-              class="mm-text whitespace-pre-line font-semibold text-[#8E24AA]"></div>
-          </div>
+      class="post-scroll-box overflow-y-auto px-4 sm:px-5 py-4 max-h-[54vh] sm:max-h-[58vh]">
+      <div id="postDetailContent"
+        class="mm-text whitespace-pre-line font-semibold text-[#8E24AA]"></div>
+    </div>
 
-          <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
-            <button type="button" onclick="backToCategoryFromPost()"
-              class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-              <i class="fas fa-arrow-left text-[#0288D1]"></i>
-              <span>စာရင်းသို့ ပြန်သွားရန်</span>
-            </button>
+    <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
+      <button type="button" onclick="backToCategoryFromPost()"
+        class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+        <i class="fas fa-arrow-left text-[#0288D1]"></i>
+        <span>ရှေ့သို့ ပြန်သွားရန်</span>
+      </button>
 
-            <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2">
               <button type="button" onclick="copyCurrentDetailPost()"
                 class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
                 <i class="fas fa-copy"></i>
@@ -458,9 +434,7 @@
         </div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- VIEW 4: ADMIN APP - POSTS, FONTS & CATEGORY GRID IMAGES  -->
-      <!-- ========================================================= -->
+      <!-- VIEW 4: ADMIN MANAGEMENT STUDIO -->
       <section id="adminAppView" class="hidden space-y-5 pb-12">
         <div class="bg-gradient-to-br from-[#0288D1] to-[#01579B] text-white rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -626,7 +600,7 @@
           <div id="adminPostsList" class="space-y-3"></div>
         </div>
 
-        <!-- Admin Font Manager -->
+        <!-- Font Manager -->
         <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
           <div class="border-b border-slate-100 pb-3">
             <h3 class="mm-title text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -704,7 +678,7 @@
           <div id="adminFontsList" class="space-y-2.5"></div>
         </div>
 
-        <!-- Category Grid Image & Title Manager -->
+        <!-- Category Manager -->
         <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
           <div class="border-b border-slate-100 pb-3">
             <h3 class="mm-title text-base sm:text-lg font-bold text-slate-800">
@@ -770,7 +744,7 @@
           <div id="adminPresetIllustrationsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         </div>
 
-        <!-- Drawer Menu & Profile Manager -->
+        <!-- Drawer Settings Manager -->
         <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
           <div class="border-b border-slate-100 pb-3 flex items-center justify-between gap-2">
             <div>
@@ -871,7 +845,7 @@
 
     </main>
 
-    <!-- EDIT CATEGORY TITLE MODAL -->
+    <!-- MODAL: EDIT CATEGORY TITLE -->
     <div id="editCategoryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
       <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -920,7 +894,7 @@
       </div>
     </div>
 
-    <!-- ADMIN PIN CHANGE MODAL -->
+    <!-- MODAL: ADMIN PIN CHANGE -->
     <div id="pinSettingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
       <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -962,7 +936,7 @@
       </div>
     </div>
 
-    <!-- DRAWER INFO MODAL -->
+    <!-- MODAL: DRAWER INFO -->
     <div id="drawerInfoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
       <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4 border-2 border-[#7E1F6B]/30">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -988,7 +962,7 @@
       </div>
     </div>
 
-    <!-- ADMIN PIN MODAL -->
+    <!-- MODAL: ADMIN PIN ENTRY -->
     <div id="adminPinModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
       <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between">
@@ -1033,7 +1007,7 @@
       </div>
     </div>
 
-    <!-- PUBLIC USER LINK MODAL -->
+    <!-- MODAL: PUBLIC USER LINK -->
     <div id="publicLinkModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
       <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -1077,7 +1051,7 @@
       </div>
     </div>
 
-    <!-- DATA BACKUP & CLOUD MIGRATION MODAL -->
+    <!-- MODAL: BACKUP & RESTORE -->
     <div id="backupRestoreModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
       <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -1149,7 +1123,7 @@
       </div>
     </div>
 
-    <!-- FIREBASE CLOUD CONFIG MODAL -->
+    <!-- MODAL: FIREBASE CLOUD CONFIG -->
     <div id="cloudConfigModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
       <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -1205,7 +1179,7 @@
       </div>
     </div>
 
-    <!-- DELETE CONFIRMATION MODAL -->
+    <!-- MODAL: DELETE CONFIRMATION -->
     <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
       <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
         <div class="flex items-center gap-3 text-rose-600">
@@ -1231,7 +1205,7 @@
       </div>
     </div>
 
-    <!-- SHARE CHOOSER MODAL -->
+    <!-- MODAL: SHARE CHOOSER -->
     <div id="shareChooserModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center">
       <div onclick="closeShareModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px]"></div>
 
@@ -1336,7 +1310,7 @@
       </div>
     </div>
 
-    <!-- TOAST BANNER -->
+    <!-- TOAST NOTIFICATION -->
     <div id="toastBanner"
       class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
       <div class="bg-slate-900/95 text-white px-4 py-2.5 rounded-full shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 border border-white/10 whitespace-nowrap">
@@ -1347,7 +1321,7 @@
 
   </div>
 
-  <!-- APPLICATION SCRIPT -->
+  <!-- APPLICATION LOGIC & FIREBASE SYNC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -1671,7 +1645,7 @@
     const STORAGE_ADMIN_PIN_KEY = "dhamma_notes_admin_pin_v1";
     const DEFAULT_ADMIN_PIN = "1234";
 
-    // In-memory fallback map when browser localStorage quota (~5MB) is full
+    // In-memory storage fallback when localStorage quota is exceeded
     const memoryStorageFallback = new Map();
 
     function safeSetLocalStorage(key, valueStr) {
@@ -1696,7 +1670,7 @@
         const val = localStorage.getItem(key);
         if (val !== null) return val;
       } catch (err) {
-        // Ignore storage read errors and check memory fallback
+        // Fallback to memory storage
       }
       return memoryStorageFallback.has(key) ? memoryStorageFallback.get(key) : null;
     }
@@ -1781,7 +1755,7 @@
 
     function loadAdminPinFromLocalStorage() {
       try {
-        const saved = localStorage.getItem(STORAGE_ADMIN_PIN_KEY);
+        const saved = safeGetLocalStorage(STORAGE_ADMIN_PIN_KEY);
         return saved && saved.trim().length >= 4 ? saved.trim() : DEFAULT_ADMIN_PIN;
       } catch (err) {
         return DEFAULT_ADMIN_PIN;
@@ -3068,7 +3042,6 @@
           }
         );
 
-        // Real-time Sync for Category Cover Images across all devices
         onSnapshot(
           collection(firestoreDb, "dhamma_category_images"),
           (snapshot) => {
@@ -3833,9 +3806,6 @@
       window.open(buildPublicUserUrl(), "_blank", "noopener,noreferrer");
     };
 
-    // =========================================================================
-    // FULL DATA BACKUP (EXPORT), RESTORE (IMPORT) & CLOUD MIGRATION PUSH
-    // =========================================================================
     window.openBackupRestoreModal = function () {
       const modal = document.getElementById("backupRestoreModal");
       modal.classList.remove("hidden");
@@ -3965,7 +3935,6 @@
       if (btn) btn.disabled = true;
 
       try {
-        // 1. Push appConfig settings & deletedPostIds
         await setDoc(
           doc(firestoreDb, "settings", "appConfig"),
           {
@@ -3979,7 +3948,6 @@
           { merge: true }
         );
 
-        // 2. Push all non-sample posts
         const postsToSync = posts.filter((p) => p && !p.id.startsWith("sample_"));
         for (const p of postsToSync) {
           await setDoc(doc(firestoreDb, "dhamma_posts", p.id), {
@@ -3992,7 +3960,6 @@
           });
         }
 
-        // 3. Push custom category cover images
         for (const [catId, imgData] of Object.entries(customCategoryImages)) {
           if (imgData) {
             await setDoc(doc(firestoreDb, "dhamma_category_images", catId), {
@@ -4057,7 +4024,6 @@
         safeSetLocalStorage(STORAGE_FIREBASE_KEY, JSON.stringify(parsed));
         closeCloudConfigModal();
         await initOptionalFirebase();
-        // Automatically migrate existing local posts/categories/settings to the newly connected Firebase
         if (isCloudActive && firestoreDb) {
           await pushAllLocalDataToCloud(true);
           showToast("Firebase Config အသစ် ချိတ်ဆက်ပြီး ဒေတာအဟောင်းများကိုပါ Cloud အသစ်သို့ ပြောင်းရွှေ့ပြီးပါပြီ!");
@@ -4222,7 +4188,10 @@
       syncFontSwitcherLabel();
       renderCategoryGrid();
       renderDrawerCategories();
-      initOptionalFirebase();
+      // Run Firebase sync in background after initial UI renders for instant mobile startup
+      setTimeout(() => {
+        initOptionalFirebase();
+      }, 50);
     });
   </script>
 </body>
