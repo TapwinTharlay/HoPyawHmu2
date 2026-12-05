@@ -1831,194 +1831,6 @@
     let currentSharePost = null;
     let isInlineEditingPost = false;
 
-    // Sermon image lightbox state (zoom & pan)
-    let lightboxScale = 1;
-    let lightboxPanX = 0;
-    let lightboxPanY = 0;
-    let isLightboxDragging = false;
-    let lightboxDragStartX = 0;
-    let lightboxDragStartY = 0;
-    let lightboxPinchStartDist = 0;
-    let lightboxPinchStartScale = 1;
-
-    function applyLightboxTransform() {
-      const img = document.getElementById("lightboxPreviewImg");
-      const badge = document.getElementById("lightboxZoomPercent");
-      if (img) {
-        img.style.transform = `translate3d(${lightboxPanX}px, ${lightboxPanY}px, 0) scale(${lightboxScale})`;
-        img.classList.toggle("is-dragging", isLightboxDragging);
-      }
-      if (badge) {
-        badge.textContent = `${Math.round(lightboxScale * 100)}%`;
-      }
-    }
-
-    window.resetLightboxZoom = function () {
-      lightboxScale = 1;
-      lightboxPanX = 0;
-      lightboxPanY = 0;
-      applyLightboxTransform();
-    };
-
-    window.adjustLightboxZoom = function (delta) {
-      const nextScale = Math.min(4, Math.max(1, Number((lightboxScale + delta).toFixed(2))));
-      lightboxScale = nextScale;
-      if (lightboxScale === 1) {
-        lightboxPanX = 0;
-        lightboxPanY = 0;
-      }
-      applyLightboxTransform();
-    };
-
-    window.toggleLightboxDoubleZoom = function () {
-      if (lightboxScale > 1.05) {
-        window.resetLightboxZoom();
-      } else {
-        lightboxScale = 2;
-        applyLightboxTransform();
-      }
-    };
-
-    window.openPostImageLightbox = function () {
-      const detailImg = document.getElementById("postDetailImage");
-      const lightboxImg = document.getElementById("lightboxPreviewImg");
-      const titleEl = document.getElementById("lightboxTitleText");
-      const modal = document.getElementById("postImageLightboxModal");
-      if (!detailImg || !lightboxImg || !modal) return;
-
-      const post = posts.find((p) => p.id === selectedPostId);
-      const srcToShow = detailImg.currentSrc || detailImg.src;
-      if (!srcToShow) return;
-
-      lightboxImg.src = srcToShow;
-      if (titleEl) {
-        titleEl.textContent = post ? post.title : document.getElementById("postDetailTitle")?.textContent || "ဓမ္မပုံရိပ်";
-      }
-
-      window.resetLightboxZoom();
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      document.body.classList.add("overflow-hidden");
-    };
-
-    window.closePostImageLightbox = function () {
-      const modal = document.getElementById("postImageLightboxModal");
-      if (!modal) return;
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-      document.body.classList.remove("overflow-hidden");
-      isLightboxDragging = false;
-      window.resetLightboxZoom();
-    };
-
-    window.handleLightboxBackdropClick = function (event) {
-      if (event && event.target && event.target.id === "lightboxCanvasStage") {
-        window.closePostImageLightbox();
-      }
-    };
-
-    function initLightboxPointerInteractions() {
-      const img = document.getElementById("lightboxPreviewImg");
-      const stage = document.getElementById("lightboxCanvasStage");
-      if (!img || !stage) return;
-
-      // Wheel zoom on desktop
-      stage.addEventListener(
-        "wheel",
-        (e) => {
-          const modal = document.getElementById("postImageLightboxModal");
-          if (!modal || modal.classList.contains("hidden")) return;
-          e.preventDefault();
-          const step = e.deltaY < 0 ? 0.25 : -0.25;
-          window.adjustLightboxZoom(step);
-        },
-        { passive: false }
-      );
-
-      // Mouse pan when zoomed in
-      img.addEventListener("mousedown", (e) => {
-        if (e.button !== 0 || lightboxScale <= 1) return;
-        e.preventDefault();
-        isLightboxDragging = true;
-        lightboxDragStartX = e.clientX - lightboxPanX;
-        lightboxDragStartY = e.clientY - lightboxPanY;
-        applyLightboxTransform();
-      });
-
-      window.addEventListener("mousemove", (e) => {
-        if (!isLightboxDragging) return;
-        lightboxPanX = e.clientX - lightboxDragStartX;
-        lightboxPanY = e.clientY - lightboxDragStartY;
-        applyLightboxTransform();
-      });
-
-      window.addEventListener("mouseup", () => {
-        if (!isLightboxDragging) return;
-        isLightboxDragging = false;
-        applyLightboxTransform();
-      });
-
-      // Touch pan & pinch-to-zoom on mobile/tablet
-      img.addEventListener(
-        "touchstart",
-        (e) => {
-          if (e.touches.length === 2) {
-            isLightboxDragging = false;
-            const dx = e.touches[0].clientX - e.touches[1].clientX;
-            const dy = e.touches[0].clientY - e.touches[1].clientY;
-            lightboxPinchStartDist = Math.hypot(dx, dy) || 1;
-            lightboxPinchStartScale = lightboxScale;
-          } else if (e.touches.length === 1 && lightboxScale > 1) {
-            isLightboxDragging = true;
-            lightboxDragStartX = e.touches[0].clientX - lightboxPanX;
-            lightboxDragStartY = e.touches[0].clientY - lightboxPanY;
-            applyLightboxTransform();
-          }
-        },
-        { passive: true }
-      );
-
-      img.addEventListener(
-        "touchmove",
-        (e) => {
-          if (e.touches.length === 2) {
-            e.preventDefault();
-            const dx = e.touches[0].clientX - e.touches[1].clientX;
-            const dy = e.touches[0].clientY - e.touches[1].clientY;
-            const dist = Math.hypot(dx, dy);
-            const ratio = dist / (lightboxPinchStartDist || 1);
-            lightboxScale = Math.min(4, Math.max(1, Number((lightboxPinchStartScale * ratio).toFixed(2))));
-            if (lightboxScale === 1) {
-              lightboxPanX = 0;
-              lightboxPanY = 0;
-            }
-            applyLightboxTransform();
-          } else if (e.touches.length === 1 && isLightboxDragging && lightboxScale > 1) {
-            e.preventDefault();
-            lightboxPanX = e.touches[0].clientX - lightboxDragStartX;
-            lightboxPanY = e.touches[0].clientY - lightboxDragStartY;
-            applyLightboxTransform();
-          }
-        },
-        { passive: false }
-      );
-
-      img.addEventListener("touchend", () => {
-        isLightboxDragging = false;
-        applyLightboxTransform();
-      });
-
-      // Escape key closes lightbox
-      window.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          const modal = document.getElementById("postImageLightboxModal");
-          if (modal && !modal.classList.contains("hidden")) {
-            window.closePostImageLightbox();
-          }
-        }
-      });
-    }
-
     function loadAdminPinFromLocalStorage() {
       try {
         const saved = safeGetLocalStorage(STORAGE_ADMIN_PIN_KEY);
@@ -2259,32 +2071,9 @@
       if (currentFontIndex >= all.length) {
         currentFontIndex = 0;
       }
-      const active = all[currentFontIndex] || DEFAULT_FONTS[0];
-      const labelEl = document.getElementById("currentFontLabel");
-      if (labelEl) {
-        labelEl.textContent = "ဖောင့်ချိန်းရန်";
-      }
       const detailLabelEl = document.getElementById("detailFontLabel");
       if (detailLabelEl) {
         detailLabelEl.textContent = "ဖောင့်ချိန်းရန်";
-      }
-
-      const optionsHtml = all
-        .map(
-          (font, idx) =>
-            `<option value="${idx}" ${idx === currentFontIndex ? "selected" : ""}>${escapeHtml(
-              font.fullLabel || font.label
-            )}</option>`
-        )
-        .join("");
-
-      const dropdownEl = document.getElementById("userFontSelectDropdown");
-      if (dropdownEl) {
-        dropdownEl.innerHTML = optionsHtml;
-      }
-      const detailDropdownEl = document.getElementById("detailFontSelectDropdown");
-      if (detailDropdownEl) {
-        detailDropdownEl.innerHTML = optionsHtml;
       }
     }
 
@@ -2491,7 +2280,6 @@
 
       const quickEditBtn = document.getElementById("detailQuickEditBtn");
       if (quickEditBtn) {
-        // Show quick Edit button only in the Admin-paired app (not ?mode=user public link) when viewing a post
         const canQuickEdit = !isPublicUserUrlMode && Boolean(selectedPostId);
         quickEditBtn.classList.toggle("hidden", !canQuickEdit);
       }
@@ -3119,7 +2907,6 @@
       if (platform === "messenger") {
         targetUrl = `fb-messenger://share/?link=${encodeURIComponent(shareUrl)}&app_id=291494419107518`;
       } else if (platform === "viber") {
-        // Copy full text to clipboard as fallback and pass un-truncated text to Viber
         copyTextFallback(fullText);
         if (navigator.share && fullText.length > 1500) {
           navigator.share({
@@ -3134,7 +2921,6 @@
         window.closeShareModal();
         return;
       } else if (platform === "telegram") {
-        // Send sermon text only without any app URL
         const telegramText = fullText.length > 4000 ? fullText.slice(0, 4000) + "..." : fullText;
         targetUrl = `https://t.me/share/url?url=&text=${encodeURIComponent(telegramText)}`;
       } else if (platform === "whatsapp") {
@@ -3423,7 +3209,6 @@
     };
 
     window.backToCategoryFromPost = function (fromPopstate = false) {
-      // If browser/phone history stack has a previous step, step back cleanly one layer at a time
       if (!fromPopstate && navHistoryStack.length > 1) {
         while (
           navHistoryStack.length > 1 &&
@@ -4995,8 +4780,6 @@
       syncBookmarkBadges();
       renderCategoryGrid();
       renderDrawerCategories();
-      initLightboxPointerInteractions();
-      // Run Firebase sync in background after initial UI renders for instant mobile startup
       setTimeout(() => {
         initOptionalFirebase();
       }, 50);
@@ -5023,7 +4806,7 @@
           { id: "cat_11", title: "အန္တရာယ်ကင်းတရားတော်များ" },
           { id: "cat_12", title: "မင်္ဂလာဆွမ်းကပ်တရားတော်များ" }
         ];
-        grid.innerHTML = fallbackCats.map(function (c, i) {
+        grid.innerHTML = fallbackCats.map(function (c) {
           return '<button type="button" onclick="window.openCategory && window.openCategory(\'' + c.id + '\')" class="category-card p-2 sm:p-3 flex flex-col items-center text-center group relative overflow-hidden">' +
             '<span class="absolute top-1.5 right-1.5 z-10 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/90 text-[#0288D1] shadow-sm border border-sky-100">1</span>' +
             '<div class="w-full aspect-square rounded-xl icon-stage border border-slate-100 mb-2 flex items-center justify-center overflow-hidden text-2xl text-[#0288D1] font-bold">☸</div>' +
