@@ -406,6 +406,13 @@
             </button>
           </div>
 
+          <button id="detailBookmarkBtn" type="button" onclick="toggleBookmarkCurrentDetailPost()"
+            class="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] sm:text-xs font-bold flex items-center gap-1 transition shrink-0">
+            <i id="detailBookmarkIcon" class="far fa-bookmark"></i>
+            <span id="detailBookmarkLabel">သိမ်းရန်</span>
+          </button>
+        </div>
+
         <div class="bg-white rounded-2xl border-2 border-[#FF7043] shadow-lg flex flex-col flex-1 min-h-0 overflow-hidden">
           <div class="px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-orange-50/80 via-amber-50/60 to-white border-b border-orange-100 flex items-center justify-center shrink-0">
             <h2 id="postDetailTitle" class="mm-title font-bold text-sm sm:text-lg text-slate-900 text-center line-clamp-2">🙏 အောင်ဂါထာတော် (၁၂) 🙏</h2>
@@ -571,13 +578,12 @@
 
             <button type="button" id="adminCancelEditBtn" onclick="resetAdminForm()"
               class="hidden px-5 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition">
-          <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
-            <button type="button" onclick="navigateBackOneStep()"
-              class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-              <i class="fas fa-arrow-left text-[#0288D1]"></i>
-              <span>ရှေ့သို့ ပြန်သွားရန်</span>
+              မပြင်တော့ပါ
             </button>
+          </div>
 
+          <div id="adminPostSuccessBanner"
+            class="hidden mt-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <i class="fas fa-check-circle text-emerald-600 text-base shrink-0"></i>
               <span id="adminPostSuccessText">တရားစာ တင်ပြီးပါပြီ။</span>
