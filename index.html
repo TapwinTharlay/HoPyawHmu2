@@ -3102,6 +3102,10 @@
       const fullText = formatPostShareText(currentSharePost);
       const encodedText = encodeURIComponent(fullText);
       const encodedTitle = encodeURIComponent(currentSharePost.title || "ဓမ္မမှတ်စု");
+      const rawHref = window.location.href || "";
+      const shareUrl = /^https?:\/\//i.test(rawHref)
+        ? rawHref
+        : "https://tapwintharlay.github.io/HoPyawHmu2/?mode=user";
 
       if (platform === "copy") {
         if (copyTextFallback(fullText)) {
@@ -3113,15 +3117,30 @@
 
       let targetUrl = "";
       if (platform === "messenger") {
-        targetUrl = `fb-messenger://share/?link=${encodeURIComponent(window.location.href)}&app_id=291494419107518`;
+        targetUrl = `fb-messenger://share/?link=${encodeURIComponent(shareUrl)}&app_id=291494419107518`;
       } else if (platform === "viber") {
-        targetUrl = `viber://forward?text=${encodedText}`;
+        // Copy full text to clipboard as fallback and pass un-truncated text to Viber
+        copyTextFallback(fullText);
+        if (navigator.share && fullText.length > 1500) {
+          navigator.share({
+            title: currentSharePost.title || "ဓမ္မမှတ်စု",
+            text: fullText
+          }).catch(() => {});
+          window.closeShareModal();
+          return;
+        }
+        window.location.href = `viber://forward?text=${encodeURIComponent(fullText)}`;
+        showToast("Viber သို့ စာသားအပြည့်အစုံ ပို့နေပါသည် (Clipboard တွင်လည်း ကူးယူပြီးပါပြီ)");
+        window.closeShareModal();
+        return;
       } else if (platform === "telegram") {
-        targetUrl = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodedText}`;
+        // Send sermon text only without any app URL
+        const telegramText = fullText.length > 4000 ? fullText.slice(0, 4000) + "..." : fullText;
+        targetUrl = `https://t.me/share/url?url=&text=${encodeURIComponent(telegramText)}`;
       } else if (platform === "whatsapp") {
         targetUrl = `https://api.whatsapp.com/send?text=${encodedText}`;
       } else if (platform === "facebook") {
-        targetUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${encodedText}`;
+        targetUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodedText}`;
       } else if (platform === "sms") {
         targetUrl = `sms:?body=${encodedText}`;
       } else if (platform === "email") {
@@ -3247,9 +3266,13 @@
       if (navHistoryStack.length > 1 && navHistoryStack[navHistoryStack.length - 1].type === expectedType) {
         navHistoryStack.pop();
         try {
-          window.history.back();
+          window.history.replaceState(
+            { dhammaNavIndex: navHistoryStack.length - 1, entry: navHistoryStack[navHistoryStack.length - 1] },
+            "",
+            window.location.href
+          );
         } catch (err) {
-          // Ignore history back restrictions
+          // Ignore history replaceState restrictions
         }
       }
     }
@@ -3303,6 +3326,11 @@
           if (navHistoryStack.length > 1 && navHistoryStack[navHistoryStack.length - 1].type === "drawer") {
             navHistoryStack.pop();
           }
+          return;
+        }
+
+        if (navHistoryStack.length > 1 && navHistoryStack[navHistoryStack.length - 1].type === "lightbox") {
+          navHistoryStack.pop();
           return;
         }
 
@@ -3382,7 +3410,8 @@
       const post = posts.find((p) => p.id === postId);
       if (!post) return;
       isInlineEditingPost = false;
-      previousViewBeforeDetail = currentView === "bookmarks" ? "bookmarks" : "category";
+      previousViewBeforeDetail =
+        currentView === "bookmarks" || currentView === "search" ? currentView : "category";
       selectedPostId = post.id;
       selectedCategoryId = post.categoryId;
       currentView = "postDetail";
@@ -3394,30 +3423,43 @@
     };
 
     window.backToCategoryFromPost = function (fromPopstate = false) {
-      if (!fromPopstate && navHistoryStack.length > 1 && navHistoryStack[navHistoryStack.length - 1].view === "postDetail") {
-        navHistoryStack.pop();
-        const prev = navHistoryStack[navHistoryStack.length - 1];
-        if (prev && prev.view === "bookmarks") {
-          selectedPostId = null;
-          selectedCategoryId = null;
-          currentView = "bookmarks";
-          switchAppMode("user");
+      // If browser/phone history stack has a previous step, step back cleanly one layer at a time
+      if (!fromPopstate && navHistoryStack.length > 1) {
+        while (
+          navHistoryStack.length > 1 &&
+          (navHistoryStack[navHistoryStack.length - 1].type === "lightbox" ||
+            navHistoryStack[navHistoryStack.length - 1].type === "drawer")
+        ) {
+          navHistoryStack.pop();
+        }
+        if (navHistoryStack.length > 1) {
           try {
             window.history.back();
-          } catch (err) {}
+            return;
+          } catch (err) {
+            // Fallback to manual stack pop below if history.back() is restricted
+          }
+        }
+      }
+
+      if (navHistoryStack.length > 1 && navHistoryStack[navHistoryStack.length - 1].view === "postDetail") {
+        navHistoryStack.pop();
+        const prev = navHistoryStack[navHistoryStack.length - 1];
+        if (prev) {
+          selectedCategoryId = prev.categoryId || null;
+          selectedPostId = prev.postId || null;
+          currentView = prev.view || "home";
+          switchAppMode("user");
+          window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
       }
 
-      if (previousViewBeforeDetail === "bookmarks" && !selectedCategoryId) {
+      if (previousViewBeforeDetail === "bookmarks" || previousViewBeforeDetail === "search") {
         selectedPostId = null;
-        currentView = "bookmarks";
+        selectedCategoryId = null;
+        currentView = previousViewBeforeDetail;
         switchAppMode("user");
-        if (!fromPopstate) {
-          try {
-            window.history.back();
-          } catch (err) {}
-        }
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
@@ -3426,14 +3468,9 @@
         selectedPostId = null;
         currentView = "category";
         switchAppMode("user");
-        if (!fromPopstate) {
-          try {
-            window.history.back();
-          } catch (err) {}
-        }
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
-        goHome(fromPopstate);
+        goHome(true);
       }
     };
 
