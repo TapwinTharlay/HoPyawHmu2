@@ -391,7 +391,7 @@
           <button type="button" onclick="cycleFontFamily()"
             class="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0288D1] font-bold text-[10px] sm:text-xs flex items-center gap-1 border border-sky-200/80 transition shrink-0 whitespace-nowrap">
             <span>A</span>
-            <span id="detailFontLabel" class="underline decoration-dotted max-w-[68px] sm:max-w-none truncate">Noto Sans</span>
+            <span id="detailFontLabel" class="max-w-[84px] sm:max-w-none truncate">ဖောင့်ချိန်းရန်</span>
           </button>
 
           <div class="flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200/70 shrink-0">
@@ -411,6 +411,13 @@
             <i id="detailBookmarkIcon" class="far fa-bookmark"></i>
             <span id="detailBookmarkLabel">သိမ်းရန်</span>
           </button>
+
+          <button id="detailQuickEditBtn" type="button" onclick="quickEditCurrentDetailPost()"
+            class="hidden px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[11px] sm:text-xs font-bold flex items-center gap-1 transition shrink-0 whitespace-nowrap"
+            title="ဤတရားစာကို တိုက်ရိုက် ပြင်ဆင်ရန်">
+            <i class="fas fa-edit"></i>
+            <span>Edit</span>
+          </button>
         </div>
 
         <div class="bg-white rounded-2xl border-2 border-[#FF7043] shadow-lg flex flex-col flex-1 min-h-0 overflow-hidden">
@@ -422,6 +429,35 @@
             class="post-scroll-box overflow-y-auto px-3.5 sm:px-5 py-2.5 sm:py-3.5 flex-1 min-h-0">
             <div id="postDetailContent"
               class="mm-text whitespace-pre-line font-semibold text-[#8E24AA]"></div>
+
+            <!-- Inline Quick Edit Panel inside Reader View -->
+            <div id="detailInlineEditPanel" class="hidden space-y-2.5">
+              <div>
+                <label for="inlineEditTitleInput" class="block text-[11px] font-bold text-slate-600 mb-1">
+                  ခေါင်းစဉ် ပြင်ဆင်ရန်
+                </label>
+                <input id="inlineEditTitleInput" type="text"
+                  class="w-full rounded-xl border border-amber-300 bg-amber-50/40 focus:bg-white focus:border-[#0288D1] focus:ring-2 focus:ring-sky-200 px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 outline-none mm-title" />
+              </div>
+              <div>
+                <label for="inlineEditContentInput" class="block text-[11px] font-bold text-slate-600 mb-1">
+                  တရားစာသား ပြင်ဆင်ရန်
+                </label>
+                <textarea id="inlineEditContentInput" rows="10"
+                  class="w-full rounded-xl border border-amber-300 bg-amber-50/40 focus:bg-white focus:border-[#0288D1] focus:ring-2 focus:ring-sky-200 p-3 text-xs sm:text-sm font-semibold text-[#8E24AA] outline-none mm-text"></textarea>
+              </div>
+              <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="cancelInlinePostEdit()"
+                  class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                  မပြင်တော့ပါ
+                </button>
+                <button type="button" onclick="saveInlinePostEdit()"
+                  class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
+                  <i class="fas fa-check"></i>
+                  <span>သိမ်းဆည်းမည်</span>
+                </button>
+              </div>
+            </div>
           </div>
 
           <div class="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0">
@@ -1793,6 +1829,7 @@
     let currentUploadedImageSvg = "";
     let pendingDeletePostId = null;
     let currentSharePost = null;
+    let isInlineEditingPost = false;
 
     // Sermon image lightbox state (zoom & pan)
     let lightboxScale = 1;
@@ -2225,11 +2262,11 @@
       const active = all[currentFontIndex] || DEFAULT_FONTS[0];
       const labelEl = document.getElementById("currentFontLabel");
       if (labelEl) {
-        labelEl.textContent = active.label;
+        labelEl.textContent = "ဖောင့်ချိန်းရန်";
       }
       const detailLabelEl = document.getElementById("detailFontLabel");
       if (detailLabelEl) {
-        detailLabelEl.textContent = active.label;
+        detailLabelEl.textContent = "ဖောင့်ချိန်းရန်";
       }
 
       const optionsHtml = all
@@ -2452,256 +2489,49 @@
         badge.classList.toggle("hidden", count === 0);
       }
 
+      const quickEditBtn = document.getElementById("detailQuickEditBtn");
+      if (quickEditBtn) {
+        // Show quick Edit button only in the Admin-paired app (not ?mode=user public link) when viewing a post
+        const canQuickEdit = !isPublicUserUrlMode && Boolean(selectedPostId);
+        quickEditBtn.classList.toggle("hidden", !canQuickEdit);
+      }
+
       if (selectedPostId) {
-        const active = isPostBookmarked(selectedPostId);
         const btn = document.getElementById("detailBookmarkBtn");
         const icon = document.getElementById("detailBookmarkIcon");
         const label = document.getElementById("detailBookmarkLabel");
+        const saved = isPostBookmarked(selectedPostId);
         if (btn) {
-          btn.className = active
-            ? "px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 text-[11px] sm:text-xs font-bold flex items-center gap-1 transition shadow-xs shrink-0"
+          btn.className = saved
+            ? "px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white border border-amber-500 text-[11px] sm:text-xs font-bold flex items-center gap-1 transition shrink-0"
             : "px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] sm:text-xs font-bold flex items-center gap-1 transition shrink-0";
         }
         if (icon) {
-          icon.className = active ? "fas fa-bookmark" : "far fa-bookmark";
+          icon.className = saved ? "fas fa-bookmark" : "far fa-bookmark";
         }
         if (label) {
-          label.textContent = active ? "သိမ်းပြီး" : "သိမ်းရန်";
+          label.textContent = saved ? "သိမ်းပြီး" : "သိမ်းရန်";
         }
       }
-    }
-
-    window.openImageLightbox = function (src, captionText = "ဓမ္မပုံရိပ်", recordHistory = true) {
-      const modal = document.getElementById("imageLightboxModal");
-      const imgEl = document.getElementById("imageLightboxImg");
-      const captionEl = document.getElementById("imageLightboxCaption");
-      if (!modal || !imgEl || !src) return;
-
-      imgEl.src = src;
-      if (captionEl) captionEl.textContent = captionText || "ဓမ္မပုံရိပ်";
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      isLightboxOpen = true;
-
-      if (recordHistory) {
-        pushNavigationEntry({
-          type: "lightbox",
-          view: currentView,
-          categoryId: selectedCategoryId,
-          postId: selectedPostId
-        });
-      }
-    };
-
-    window.closeImageLightbox = function (fromPopstate = false) {
-      const modal = document.getElementById("imageLightboxModal");
-      if (!modal) return;
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-      const wasOpen = isLightboxOpen;
-      isLightboxOpen = false;
-
-      if (!fromPopstate && wasOpen) {
-        popMatchingHistoryEntry("lightbox");
-      }
-    };
-
-    function getCurrentNavigationSnapshot() {
-      return {
-        type: currentView === "home" ? "root" : "view",
-        view: currentView,
-        categoryId: selectedCategoryId,
-        postId: selectedPostId
-      };
-    }
-
-    function pushNavigationEntry(entry) {
-      if (isHandlingPopstate) return;
-      const topEntry = navHistoryStack[navHistoryStack.length - 1];
-      if (
-        topEntry &&
-        topEntry.type === entry.type &&
-        topEntry.view === entry.view &&
-        topEntry.categoryId === entry.categoryId &&
-        topEntry.postId === entry.postId
-      ) {
-        return;
-      }
-
-      navHistoryStack.push(entry);
-      try {
-        window.history.pushState(
-          {
-            dhammaNav: true,
-            stackDepth: navHistoryStack.length,
-            entry
-          },
-          "",
-          window.location.href
-        );
-      } catch (err) {
-        // Ignore history pushState errors in restricted frames
-      }
-    }
-
-    function popMatchingHistoryEntry(expectedType) {
-      if (isHandlingPopstate) return;
-      const topEntry = navHistoryStack[navHistoryStack.length - 1];
-      if (topEntry && topEntry.type === expectedType && navHistoryStack.length > 1) {
-        navHistoryStack.pop();
-        try {
-          window.history.back();
-        } catch (err) {
-          // Ignore history back errors in restricted frames
-        }
-      }
-    }
-
-    function applyStateFromHistoryEntry(targetEntry) {
-      const entry = targetEntry || { type: "root", view: "home", categoryId: null, postId: null };
-      selectedCategoryId = entry.categoryId || null;
-      selectedPostId = entry.postId || null;
-      currentView = entry.view || "home";
-      if (currentView === "postDetail" && selectedCategoryId) {
-        previousViewBeforeDetail = "category";
-      } else if (currentView === "postDetail" && !selectedCategoryId) {
-        previousViewBeforeDetail = "bookmarks";
-      }
-      switchAppMode("user");
-    }
-
-    window.navigateBackOneStep = function () {
-      if (isLightboxOpen) {
-        window.closeImageLightbox(false);
-        return;
-      }
-      if (isDrawerOpen) {
-        window.toggleDrawer(false, false);
-        return;
-      }
-
-      if (navHistoryStack.length > 1) {
-        navHistoryStack.pop();
-        const prevEntry = navHistoryStack[navHistoryStack.length - 1];
-        applyStateFromHistoryEntry(prevEntry);
-        try {
-          window.history.back();
-        } catch (err) {
-          // Fallback already applied above
-        }
-        return;
-      }
-
-      if (currentView === "postDetail") {
-        backToCategoryFromPost(false);
-      } else if (currentView === "category" || currentView === "search" || currentView === "bookmarks") {
-        goHome(false);
-      }
-    };
-
-    function handleBrowserPopState(event) {
-      if (isLightboxOpen) {
-        isHandlingPopstate = true;
-        if (navHistoryStack.length > 1 && navHistoryStack[navHistoryStack.length - 1].type === "lightbox") {
-          navHistoryStack.pop();
-        }
-        window.closeImageLightbox(true);
-        isHandlingPopstate = false;
-        return;
-      }
-
-      if (isDrawerOpen) {
-        isHandlingPopstate = true;
-        if (navHistoryStack.length > 1 && navHistoryStack[navHistoryStack.length - 1].type === "drawer") {
-          navHistoryStack.pop();
-        }
-        window.toggleDrawer(false, true);
-        isHandlingPopstate = false;
-        return;
-      }
-
-      if (currentView === "postDetail") {
-        isHandlingPopstate = true;
-        if (navHistoryStack.length > 1) {
-          navHistoryStack.pop();
-        }
-        const nextEntry = navHistoryStack[navHistoryStack.length - 1];
-        if (nextEntry && nextEntry.view === "bookmarks") {
-          selectedPostId = null;
-          selectedCategoryId = null;
-          currentView = "bookmarks";
-          switchAppMode("user");
-        } else if (nextEntry && nextEntry.view === "category" && nextEntry.categoryId) {
-          selectedPostId = null;
-          selectedCategoryId = nextEntry.categoryId;
-          currentView = "category";
-          switchAppMode("user");
-        } else {
-          backToCategoryFromPost(true);
-        }
-        isHandlingPopstate = false;
-        return;
-      }
-
-      if (currentView === "category" || currentView === "search" || currentView === "bookmarks") {
-        isHandlingPopstate = true;
-        if (navHistoryStack.length > 1) {
-          navHistoryStack.pop();
-        }
-        const nextEntry = navHistoryStack[navHistoryStack.length - 1];
-        if (nextEntry && nextEntry.view !== "home") {
-          applyStateFromHistoryEntry(nextEntry);
-        } else {
-          goHome(true);
-        }
-        isHandlingPopstate = false;
-        return;
-      }
-
-      // Already at root home with no overlays open: allow normal browser/phone back behavior
-      if (navHistoryStack.length > 1) {
-        navHistoryStack.pop();
-      }
-    }
-
-    function initHistoryNavigation() {
-      try {
-        window.history.replaceState(
-          {
-            dhammaNav: true,
-            stackDepth: 1,
-            entry: { type: "root", view: "home", categoryId: null, postId: null }
-          },
-          "",
-          window.location.href
-        );
-      } catch (err) {
-        // Ignore replaceState issues in restricted contexts
-      }
-      window.addEventListener("popstate", handleBrowserPopState);
     }
 
     window.toggleBookmarkPost = function (postId, event) {
-      if (event && typeof event.stopPropagation === "function") {
+      if (event) {
         event.stopPropagation();
+        event.preventDefault();
       }
       if (!postId) return;
-      if (isPostBookmarked(postId)) {
+      if (bookmarkedPostIds.includes(postId)) {
         bookmarkedPostIds = bookmarkedPostIds.filter((id) => id !== postId);
-        saveBookmarkedPostIdsToLocalStorage(bookmarkedPostIds);
-        syncBookmarkBadges();
-        if (currentView === "bookmarks") {
-          renderBookmarkedPostsView();
-        }
-        showToast("Bookmark စာရင်းမှ ဖယ်ရှားပြီးပါပြီ");
+        showToast("Bookmark မှ ဖယ်ရှားပြီးပါပြီ");
       } else {
-        bookmarkedPostIds = [postId, ...bookmarkedPostIds.filter((id) => id !== postId)];
-        saveBookmarkedPostIdsToLocalStorage(bookmarkedPostIds);
-        syncBookmarkBadges();
-        if (currentView === "bookmarks") {
-          renderBookmarkedPostsView();
-        }
-        showToast("Bookmark တွင် သိမ်းဆည်းပြီးပါပြီ!");
+        bookmarkedPostIds = [postId, ...bookmarkedPostIds];
+        showToast("Bookmark ထဲသို့ သိမ်းဆည်းပြီးပါပြီ!");
+      }
+      saveBookmarkedPostIdsToLocalStorage(bookmarkedPostIds);
+      syncBookmarkBadges();
+      if (appMode === "user" && currentView === "bookmarks") {
+        renderBookmarkedPostsView();
       }
     };
 
@@ -2709,6 +2539,85 @@
       if (selectedPostId) {
         window.toggleBookmarkPost(selectedPostId);
       }
+    };
+
+    window.quickEditCurrentDetailPost = function () {
+      if (isPublicUserUrlMode || !selectedPostId) return;
+      const post = posts.find((p) => p.id === selectedPostId);
+      if (!post) return;
+
+      if (isInlineEditingPost) {
+        window.cancelInlinePostEdit();
+        return;
+      }
+
+      isInlineEditingPost = true;
+      const contentEl = document.getElementById("postDetailContent");
+      const panelEl = document.getElementById("detailInlineEditPanel");
+      const titleInput = document.getElementById("inlineEditTitleInput");
+      const contentInput = document.getElementById("inlineEditContentInput");
+      const editBtn = document.getElementById("detailQuickEditBtn");
+
+      if (contentEl) contentEl.classList.add("hidden");
+      if (titleInput) titleInput.value = post.title || "";
+      if (contentInput) contentInput.value = post.content || "";
+      if (panelEl) panelEl.classList.remove("hidden");
+      if (editBtn) {
+        editBtn.innerHTML = `<i class="fas fa-times"></i><span>ပိတ်ရန်</span>`;
+      }
+      setTimeout(() => contentInput?.focus(), 60);
+    };
+
+    window.cancelInlinePostEdit = function () {
+      isInlineEditingPost = false;
+      const contentEl = document.getElementById("postDetailContent");
+      const panelEl = document.getElementById("detailInlineEditPanel");
+      const editBtn = document.getElementById("detailQuickEditBtn");
+
+      if (panelEl) panelEl.classList.add("hidden");
+      if (contentEl) contentEl.classList.remove("hidden");
+      if (editBtn) {
+        editBtn.innerHTML = `<i class="fas fa-edit"></i><span>Edit</span>`;
+      }
+    };
+
+    window.saveInlinePostEdit = function () {
+      if (!selectedPostId) return;
+      const postIdx = posts.findIndex((p) => p.id === selectedPostId);
+      if (postIdx === -1) return;
+
+      const titleInput = document.getElementById("inlineEditTitleInput");
+      const contentInput = document.getElementById("inlineEditContentInput");
+      const nextTitle = titleInput ? titleInput.value.trim() : "";
+      const nextContent = contentInput ? contentInput.value.trim() : "";
+
+      if (!nextTitle || !nextContent) {
+        showToast("ခေါင်းစဉ်နှင့် တရားစာသား ဖြည့်သွင်းပါ");
+        return;
+      }
+
+      const targetId = posts[postIdx].id;
+      posts[postIdx] = {
+        ...posts[postIdx],
+        title: nextTitle,
+        content: nextContent,
+        updatedAt: Date.now()
+      };
+
+      savePostsToLocalStorage(posts);
+
+      if (isCloudActive && firestoreDb && !targetId.startsWith("sample_")) {
+        updateDoc(doc(firestoreDb, "dhamma_posts", targetId), {
+          title: nextTitle,
+          content: nextContent,
+          updatedAt: Date.now()
+        }).catch((err) => console.warn("Inline cloud update warning:", err));
+      }
+
+      window.cancelInlinePostEdit();
+      renderPostDetailView();
+      renderCategoryPosts();
+      showToast("တရားစာ ပြင်ဆင်သိမ်းဆည်းပြီးပါပြီ!");
     };
 
     window.triggerAdminSubmitDirect = function (event) {
@@ -3133,102 +3042,52 @@
       window.renderGlobalSearchResults("");
     };
 
-    function renderCategoryPosts() {
-      const container = document.getElementById("categoryPostsContainer");
-      const titleEl = document.getElementById("bannerCategoryTitle");
-      const countEl = document.getElementById("bannerPostCount");
-      const iconBox = document.getElementById("bannerIconBox");
-      if (!container) return;
-
-      const cat = getAllCategories().find((c) => c.id === selectedCategoryId);
-      if (titleEl) titleEl.textContent = cat ? cat.title : "တရားတော်ကဏ္ဍ";
-      if (iconBox && cat) iconBox.innerHTML = getCategoryVisualHtml(cat);
-
-      const catPosts = posts.filter((p) => p.categoryId === selectedCategoryId);
-      if (countEl) countEl.textContent = `တရားတော် စုစုပေါင်း (${catPosts.length}) ပုဒ်`;
-
-      if (catPosts.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl p-8 text-center text-slate-500 shadow-sm border border-slate-200/70">
-            <p class="text-sm font-semibold">ဤကဏ္ဍတွင် တရားစာ မရှိသေးပါ</p>
-          </div>`;
-        return;
-      }
-
-      const allFonts = getAllFonts();
-      const activeFont = allFonts[currentFontIndex] || DEFAULT_FONTS[0];
-      const activeFontClass = activeFont.cssClass;
-      const fallbackImg = cat ? getCategoryImageDataUrl(cat) : "";
-
-      container.innerHTML = catPosts
-        .map((post, idx) => {
-          const safeImg = post.image || fallbackImg;
-          return `
-          <article onclick="openPostDetail('${post.id}')"
-            class="cursor-pointer bg-white rounded-2xl p-3 sm:p-4 shadow-sm hover:shadow-md border border-slate-200/80 hover:border-[#0288D1] transition flex items-center gap-3.5 group">
-            <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-slate-100 border border-slate-200/70 overflow-hidden shrink-0 flex items-center justify-center p-1">
-              <span class="absolute top-1 left-1 z-10 w-5 h-5 rounded-full bg-[#0288D1] text-white text-[10px] font-bold flex items-center justify-center shadow">
-                ${idx + 1}
-              </span>
-              <img src="${safeImg}" alt="${escapeHtml(post.title)}"
-                onerror="if('${fallbackImg}' && this.src !== '${fallbackImg}') this.src='${fallbackImg}'"
-                class="auto-fit-post-img rounded-lg group-hover:scale-105 transition duration-300" />
-            </div>
-            <div class="flex-1 min-w-0 space-y-1">
-              <h3 class="mm-title font-bold text-slate-900 group-hover:text-[#0288D1] transition line-clamp-2 ${activeFontClass}">
-                ${escapeHtml(post.title)}
-              </h3>
-              <p class="text-xs sm:text-sm text-slate-500 line-clamp-2 mm-text ${activeFontClass}">
-                ${escapeHtml(post.content)}
-              </p>
-              <span class="inline-block text-xs font-bold text-[#0288D1] pt-0.5">
-                အပြည့်အစုံ ဖတ်ရှုရန် &gt;
-              </span>
-            </div>
-          </article>`;
-        })
-        .join("");
-    }
-
     window.cycleFontFamily = function () {
       const all = getAllFonts();
       if (all.length === 0) return;
       currentFontIndex = (currentFontIndex + 1) % all.length;
       syncFontSwitcherLabel();
-      renderPostDetailView();
+      refreshAllViews();
+      const active = all[currentFontIndex];
+      if (active) {
+        showToast(`ဖောင့်ချိန်းပြီးပါပြီ: ${active.label}`);
+      }
     };
 
     window.changeFontSize = function (delta) {
       currentFontSize = Math.min(28, Math.max(13, currentFontSize + delta));
-      const badge = document.getElementById("detailFontSizeBadge");
-      if (badge) badge.textContent = `${currentFontSize}px`;
-      const contentEl = document.getElementById("postDetailContent");
-      if (contentEl) contentEl.style.fontSize = `${currentFontSize}px`;
+      refreshAllViews();
     };
 
     window.copyCurrentDetailPost = function () {
-      if (selectedPostId) {
-        window.copyPostText(selectedPostId);
-      }
+      if (!selectedPostId) return;
+      window.copyPostText(selectedPostId);
     };
 
-    window.shareCurrentDetailPost = function () {
-      const post = posts.find((p) => p.id === selectedPostId);
+    window.openShareModalForPost = function (postId) {
+      const post = posts.find((p) => p.id === postId);
       if (!post) return;
       currentSharePost = post;
+
       const cat = getAllCategories().find((c) => c.id === post.categoryId);
       const catBadge = document.getElementById("sharePreviewCategory");
-      const titlePrev = document.getElementById("sharePreviewTitle");
-      const snipPrev = document.getElementById("sharePreviewSnippet");
+      const titleEl = document.getElementById("sharePreviewTitle");
+      const snippetEl = document.getElementById("sharePreviewSnippet");
+
       if (catBadge) catBadge.textContent = cat ? cat.title : "တရားတော်";
-      if (titlePrev) titlePrev.textContent = post.title;
-      if (snipPrev) snipPrev.textContent = post.content;
+      if (titleEl) titleEl.textContent = post.title || "";
+      if (snippetEl) snippetEl.textContent = post.content || "";
 
       const modal = document.getElementById("shareChooserModal");
       if (modal) {
         modal.classList.remove("hidden");
         modal.classList.add("flex");
       }
+    };
+
+    window.shareCurrentDetailPost = function () {
+      if (!selectedPostId) return;
+      window.openShareModalForPost(selectedPostId);
     };
 
     window.closeShareModal = function () {
@@ -3241,30 +3100,32 @@
     window.shareToPlatform = function (platform) {
       if (!currentSharePost) return;
       const fullText = formatPostShareText(currentSharePost);
-      const encoded = encodeURIComponent(fullText);
+      const encodedText = encodeURIComponent(fullText);
+      const encodedTitle = encodeURIComponent(currentSharePost.title || "ဓမ္မမှတ်စု");
 
       if (platform === "copy") {
-        copyTextFallback(fullText);
-        showToast("မျှဝေရန် စာသားကို ကူးယူပြီးပါပြီ!");
+        if (copyTextFallback(fullText)) {
+          showToast("စာသားကို ကူးယူပြီးပါပြီ (Copied!)");
+        }
         window.closeShareModal();
         return;
       }
 
       let targetUrl = "";
-      if (platform === "telegram") {
-        targetUrl = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encoded}`;
-      } else if (platform === "whatsapp") {
-        targetUrl = `https://api.whatsapp.com/send?text=${encoded}`;
+      if (platform === "messenger") {
+        targetUrl = `fb-messenger://share/?link=${encodeURIComponent(window.location.href)}&app_id=291494419107518`;
       } else if (platform === "viber") {
-        targetUrl = `viber://forward?text=${encoded}`;
-      } else if (platform === "messenger") {
-        targetUrl = `fb-messenger://share/?link=${encodeURIComponent(window.location.href)}`;
+        targetUrl = `viber://forward?text=${encodedText}`;
+      } else if (platform === "telegram") {
+        targetUrl = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodedText}`;
+      } else if (platform === "whatsapp") {
+        targetUrl = `https://api.whatsapp.com/send?text=${encodedText}`;
       } else if (platform === "facebook") {
-        targetUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${encoded}`;
+        targetUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${encodedText}`;
       } else if (platform === "sms") {
-        targetUrl = `sms:?body=${encoded}`;
+        targetUrl = `sms:?body=${encodedText}`;
       } else if (platform === "email") {
-        targetUrl = `mailto:?subject=${encodeURIComponent(currentSharePost.title)}&body=${encoded}`;
+        targetUrl = `mailto:?subject=${encodedTitle}&body=${encodedText}`;
       }
 
       if (targetUrl) {
@@ -3272,6 +3133,218 @@
       }
       window.closeShareModal();
     };
+
+    function renderCategoryPosts() {
+      const container = document.getElementById("categoryPostsContainer");
+      const titleEl = document.getElementById("bannerCategoryTitle");
+      const countEl = document.getElementById("bannerPostCount");
+      const iconBox = document.getElementById("bannerIconBox");
+
+      if (!container || !selectedCategoryId) return;
+
+      const allCats = getAllCategories();
+      const cat = allCats.find((c) => c.id === selectedCategoryId);
+      if (titleEl) {
+        titleEl.textContent = cat ? cat.title : "တရားတော်ကဏ္ဍ";
+      }
+      if (iconBox && cat) {
+        iconBox.innerHTML = getCategoryVisualHtml(cat);
+      }
+
+      const catPosts = posts.filter((p) => p.categoryId === selectedCategoryId);
+      if (countEl) {
+        countEl.textContent = `တရားစာ (${catPosts.length}) ပုဒ် ရှိပါသည်`;
+      }
+
+      if (catPosts.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center text-slate-500 shadow-sm border border-slate-200/80 space-y-2">
+            <i class="fas fa-book-open text-3xl text-slate-300"></i>
+            <h3 class="mm-title font-bold text-slate-700">ဤကဏ္ဍတွင် တရားစာ မရှိသေးပါ</h3>
+            <p class="text-xs text-slate-500">Admin Panel မှ တရားစာအသစ်များ ထည့်သွင်းနိုင်ပါသည်။</p>
+          </div>`;
+        return;
+      }
+
+      const allFonts = getAllFonts();
+      const activeFont = allFonts[currentFontIndex] || DEFAULT_FONTS[0];
+      const activeFontClass = activeFont.cssClass;
+      const fallbackImg = cat ? getCategoryImageDataUrl(cat) : "";
+
+      container.innerHTML = catPosts
+        .map((post, idx) => {
+          const safeImg = post.image || fallbackImg;
+          const saved = isPostBookmarked(post.id);
+          return `
+          <article onclick="openPostDetail('${post.id}')"
+            class="cursor-pointer bg-white rounded-2xl p-3 sm:p-4 shadow-sm hover:shadow-md border border-slate-200/80 hover:border-[#0288D1] transition flex items-center gap-3.5 group">
+            <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-slate-100 border border-slate-200/70 overflow-hidden shrink-0 flex items-center justify-center p-1">
+              <span class="absolute top-1 left-1 z-10 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-900/75 text-white">
+                ${idx + 1}
+              </span>
+              <img src="${safeImg}" alt="${escapeHtml(post.title)}"
+                onerror="if('${fallbackImg}' && this.src !== '${fallbackImg}') this.src='${fallbackImg}'"
+                class="auto-fit-post-img rounded-lg group-hover:scale-105 transition duration-300" />
+            </div>
+
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="mm-title font-bold text-sm sm:text-base text-slate-900 group-hover:text-[#0288D1] transition line-clamp-2 ${activeFontClass}">
+                  ${escapeHtml(post.title)}
+                </h3>
+                <button type="button" onclick="toggleBookmarkPost('${post.id}', event)"
+                  title="${saved ? "Bookmark မှ ဖယ်ရှားရန်" : "Bookmark သိမ်းရန်"}"
+                  class="w-8 h-8 rounded-lg ${
+                    saved ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-500 hover:text-amber-600"
+                  } flex items-center justify-center shrink-0 transition">
+                  <i class="${saved ? "fas" : "far"} fa-bookmark text-xs"></i>
+                </button>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 line-clamp-2 mm-text ${activeFontClass}">
+                ${escapeHtml(post.content)}
+              </p>
+            </div>
+          </article>`;
+        })
+        .join("");
+    }
+
+    function getCurrentNavigationSnapshot() {
+      return {
+        type: "view",
+        view: currentView,
+        categoryId: selectedCategoryId,
+        postId: selectedPostId
+      };
+    }
+
+    function pushNavigationEntry(entry) {
+      if (isHandlingPopstate) return;
+      const top = navHistoryStack[navHistoryStack.length - 1];
+      if (
+        top &&
+        top.type === entry.type &&
+        top.view === entry.view &&
+        top.categoryId === entry.categoryId &&
+        top.postId === entry.postId
+      ) {
+        return;
+      }
+      navHistoryStack.push(entry);
+      try {
+        window.history.pushState(
+          { dhammaNavIndex: navHistoryStack.length - 1, entry },
+          "",
+          window.location.href
+        );
+      } catch (err) {
+        // Ignore history pushState restrictions in sandboxed environments
+      }
+    }
+
+    function popMatchingHistoryEntry(expectedType) {
+      if (isHandlingPopstate) return;
+      if (navHistoryStack.length > 1 && navHistoryStack[navHistoryStack.length - 1].type === expectedType) {
+        navHistoryStack.pop();
+        try {
+          window.history.back();
+        } catch (err) {
+          // Ignore history back restrictions
+        }
+      }
+    }
+
+    window.openImageLightbox = function (src, captionText = "ဓမ္မပုံရိပ်", recordHistory = true) {
+      const modal = document.getElementById("imageLightboxModal");
+      const img = document.getElementById("imageLightboxImg");
+      const caption = document.getElementById("imageLightboxCaption");
+      if (!modal || !img || !src) return;
+      img.src = src;
+      if (caption) caption.textContent = captionText;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      const wasOpen = isLightboxOpen;
+      isLightboxOpen = true;
+      if (recordHistory && !wasOpen) {
+        pushNavigationEntry({
+          type: "lightbox",
+          view: currentView,
+          categoryId: selectedCategoryId,
+          postId: selectedPostId
+        });
+      }
+    };
+
+    window.closeImageLightbox = function (recordHistory = true) {
+      const modal = document.getElementById("imageLightboxModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      const wasOpen = isLightboxOpen;
+      isLightboxOpen = false;
+      if (recordHistory && wasOpen) {
+        popMatchingHistoryEntry("lightbox");
+      }
+    };
+
+    function handleBrowserPopState() {
+      isHandlingPopstate = true;
+      try {
+        if (isLightboxOpen) {
+          window.closeImageLightbox(false);
+          if (navHistoryStack.length > 1 && navHistoryStack[navHistoryStack.length - 1].type === "lightbox") {
+            navHistoryStack.pop();
+          }
+          return;
+        }
+
+        if (isDrawerOpen) {
+          window.toggleDrawer(false, false);
+          if (navHistoryStack.length > 1 && navHistoryStack[navHistoryStack.length - 1].type === "drawer") {
+            navHistoryStack.pop();
+          }
+          return;
+        }
+
+        if (navHistoryStack.length > 1) {
+          navHistoryStack.pop();
+          const target = navHistoryStack[navHistoryStack.length - 1] || {
+            type: "root",
+            view: "home",
+            categoryId: null,
+            postId: null
+          };
+
+          if (currentView === "postDetail" && target.view === "category") {
+            backToCategoryFromPost(true);
+            return;
+          }
+
+          selectedCategoryId = target.categoryId || null;
+          selectedPostId = target.postId || null;
+          currentView = target.view || "home";
+          switchAppMode("user");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          selectedCategoryId = null;
+          selectedPostId = null;
+          currentView = "home";
+          switchAppMode("user");
+        }
+      } finally {
+        isHandlingPopstate = false;
+      }
+    }
+
+    function initHistoryNavigation() {
+      navHistoryStack = [{ type: "root", view: "home", categoryId: null, postId: null }];
+      try {
+        window.history.replaceState({ dhammaNavIndex: 0, entry: navHistoryStack[0] }, "", window.location.href);
+      } catch (err) {
+        // Ignore replaceState restrictions
+      }
+      window.addEventListener("popstate", handleBrowserPopState);
+    }
 
     window.triggerNativeSystemShare = async function () {
       if (!currentSharePost) return;
@@ -3308,6 +3381,7 @@
     window.openPostDetail = function (postId, recordHistory = true) {
       const post = posts.find((p) => p.id === postId);
       if (!post) return;
+      isInlineEditingPost = false;
       previousViewBeforeDetail = currentView === "bookmarks" ? "bookmarks" : "category";
       selectedPostId = post.id;
       selectedCategoryId = post.categoryId;
@@ -4025,10 +4099,16 @@
       const allFonts = getAllFonts();
       const activeFont = allFonts[currentFontIndex] || DEFAULT_FONTS[0];
       const contentEl = document.getElementById("postDetailContent");
+      const panelEl = document.getElementById("detailInlineEditPanel");
       if (contentEl) {
-        contentEl.className = `mm-text whitespace-pre-line font-semibold text-[#8E24AA] ${activeFont.cssClass}`;
+        contentEl.className = `mm-text whitespace-pre-line font-semibold text-[#8E24AA] ${activeFont.cssClass}${
+          isInlineEditingPost ? " hidden" : ""
+        }`;
         contentEl.style.fontSize = `${currentFontSize}px`;
         contentEl.textContent = post.content || "";
+      }
+      if (panelEl) {
+        panelEl.classList.toggle("hidden", !isInlineEditingPost);
       }
 
       const badge = document.getElementById("detailFontSizeBadge");
