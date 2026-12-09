@@ -1057,10 +1057,10 @@
             <div>
               <h3 class="mm-title text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
                 <i class="fas fa-th-large text-[#0288D1]"></i>
-                <span>"စာမျက်နှာအသစ်" ထဲတွင် Grid Card အသစ်များ ထပ်ထည့်ရန်</span>
+                <span>"စာမျက်နှာအသစ်" စာသားနှင့် Grid Card များ စီမံခန့်ခွဲရန်</span>
               </h3>
               <p class="text-xs text-slate-500 mt-0.5">
-                ခေါင်းစဉ်၊ အကျဉ်းချုပ်စာသားနှင့် ပုံရိပ်တို့ ထည့်သွင်းပြီး Grid Card အသစ်များ ထပ်တိုးနိုင်ပါသည်။ နှိပ်လိုက်ပါက Page အသစ်ဆီ ရောက်ရှိပါမည်။
+                စာမျက်နှာအသစ်၏ ခေါင်းစဉ်/မိတ်ဆက်စာသားနှင့် Grid Card (Page 1, Page 2, ...) အားလုံးကို စာပြင်ခြင်း၊ ပုံချိန်းခြင်း၊ ဖျက်ခြင်းနှင့် အသစ်ထပ်တိုးခြင်းတို့ ပြုလုပ်နိုင်ပါသည်။
               </p>
             </div>
             <button type="button" onclick="window.openExtraDrawerPage()"
@@ -1068,6 +1068,42 @@
               စာမျက်နှာကြည့်ရန်
             </button>
           </div>
+
+          <!-- Extra Page Header & Intro Text Editor -->
+          <form onsubmit="window.handleSaveExtraPageHeaderSettings(event)"
+            class="bg-amber-50/60 rounded-2xl p-3.5 sm:p-4 border border-amber-200/80 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                <i class="fas fa-heading"></i>
+                <span>စာမျက်နှာအသစ် ခေါင်းစဉ်နှင့် မိတ်ဆက်စာသား ပြင်ဆင်ရန်</span>
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="adminExtraPageTitleInput" class="block text-xs font-bold text-slate-700 mb-1">
+                  စာမျက်နှာ ခေါင်းစဉ် (Drawer & Header Title)
+                </label>
+                <input id="adminExtraPageTitleInput" type="text"
+                  placeholder="စာမျက်နှာအသစ်"
+                  class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#0288D1] px-3 py-2 text-sm text-slate-800 outline-none mm-title" />
+              </div>
+              <div>
+                <label for="adminExtraPageIntroInput" class="block text-xs font-bold text-slate-700 mb-1">
+                  စာမျက်နှာ မိတ်ဆက်စာသား
+                </label>
+                <input id="adminExtraPageIntroInput" type="text"
+                  placeholder="ဤစာမျက်နှာအသစ်တွင် လိုအပ်သော အကြောင်းအရာများ ထည့်သွင်းနိုင်ပါသည်။"
+                  class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#0288D1] px-3 py-2 text-sm text-slate-800 outline-none mm-title" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit"
+                class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
+                <i class="fas fa-save"></i>
+                <span>စာမျက်နှာ ခေါင်းစဉ်/စာသား သိမ်းမည်</span>
+              </button>
+            </div>
+          </form>
 
           <form id="adminAddExtraGridForm" onsubmit="window.handleAddExtraDrawerGridCard(event)"
             class="bg-sky-50/70 rounded-2xl p-3.5 sm:p-4 border border-sky-200/80 space-y-3">
@@ -1203,6 +1239,18 @@
                 class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0288D1] p-3 text-sm text-slate-800 outline-none mm-text"></textarea>
             </div>
 
+            <div>
+              <label for="adminSubPagePostPdfUrlInput" class="block text-xs font-bold text-slate-700 mb-1">
+                စာအုပ် PDF Download Link (Google Drive / Direct PDF URL)
+              </label>
+              <input id="adminSubPagePostPdfUrlInput" type="url"
+                placeholder="https://drive.google.com/file/d/... သို့မဟုတ် https://.../book.pdf"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0288D1] px-3 py-2 text-sm text-slate-800 outline-none" />
+              <p class="text-[11px] text-slate-500 mt-1">
+                ဤနေရာတွင် PDF Link ထည့်ထားပါက "Download ဆွဲရန်" ခလုတ်ကို နှိပ်လျှင် စာအုပ် PDF ဖိုင်ကို တိုက်ရိုက် Download ဆွဲပေးပါမည်။
+              </p>
+            </div>
+
             <div class="flex justify-end">
               <button type="submit"
                 class="px-5 py-2.5 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs sm:text-sm font-bold shadow flex items-center gap-2 transition">
@@ -1211,6 +1259,24 @@
               </button>
             </div>
           </form>
+
+          <!-- Manage Existing Subpage Posts & PDF Download Links -->
+          <div class="pt-4 border-t border-slate-100 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 class="mm-title text-sm sm:text-base font-bold text-slate-800 flex items-center gap-1.5">
+                  <i class="fas fa-file-pdf text-rose-600"></i>
+                  <span>ရှိပြီးသား ပို့စ်များတွင် PDF Download Link ထည့်ရန် / ပြင်ရန်</span>
+                </h4>
+                <p class="text-[11px] text-slate-500">
+                  မူလပို့စ်များနှင့် ထပ်တိုးပို့စ်များ၏ Download ဆွဲရန် ခလုတ်အတွက် PDF Link ထည့်သွင်းနိုင်ပါသည်။
+                </p>
+              </div>
+              <select id="adminSubPagePdfFilterSelect" onchange="window.renderAdminSubPagePostsPdfList()"
+                class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none mm-title"></select>
+            </div>
+            <div id="adminSubPagePostsPdfList" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1 post-scroll-box"></div>
+          </div>
         </div>
       </section>
 
@@ -2102,7 +2168,11 @@
     const STORAGE_CUSTOM_PRESETS_KEY = "dhamma_notes_custom_presets_v1";
     const STORAGE_DRAWER_KEY = "dhamma_notes_drawer_settings_v1";
     const STORAGE_EXTRA_GRID_KEY = "dhamma_notes_extra_drawer_grid_v1";
+    const STORAGE_EXTRA_GRID_OVERRIDES_KEY = "dhamma_notes_extra_grid_overrides_v1";
+    const STORAGE_EXTRA_GRID_DELETED_KEY = "dhamma_notes_extra_grid_deleted_v1";
+    const STORAGE_EXTRA_PAGE_META_KEY = "dhamma_notes_extra_page_meta_v1";
     const STORAGE_EXTRA_SUBPAGE_POSTS_KEY = "dhamma_notes_extra_subpage_posts_v1";
+    const STORAGE_EXTRA_SUBPAGE_PDF_LINKS_KEY = "dhamma_notes_extra_subpage_pdf_links_v1";
     const STORAGE_FIREBASE_KEY = "dhamma_notes_firebase_config_v1";
     const STORAGE_ADMIN_PIN_KEY = "dhamma_notes_admin_pin_v1";
     const STORAGE_BOOKMARKS_KEY = "dhamma_notes_bookmarked_ids_v1";
@@ -2617,6 +2687,62 @@
         return;
       }
       window.toggleDrawer(true);
+    };
+
+    window.handleDrawerAction = function (actionType) {
+      window.toggleDrawer(false, false);
+
+      if (actionType === "extraPage") {
+        window.openExtraDrawerPage(true);
+        return;
+      }
+
+      if (actionType === "facebook") {
+        const fbUrl = (drawerSettings.facebookUrl || "").trim();
+        if (fbUrl) {
+          const normalized = /^https?:\/\//i.test(fbUrl) ? fbUrl : `https://${fbUrl}`;
+          window.open(normalized, "_blank", "noopener,noreferrer");
+        } else {
+          openDrawerInfoModal("My Facebook Account", "fab fa-facebook-f", "Facebook လင့်ခ် ထည့်သွင်းထားခြင်း မရှိသေးပါ။");
+        }
+        return;
+      }
+
+      if (actionType === "phone") {
+        const phone = (drawerSettings.phoneNumber || "").trim() || "09-000000000";
+        const telHref = `tel:${phone.replace(/[^0-9+]/g, "")}`;
+        openDrawerInfoModal(
+          "My Phone Number",
+          "fas fa-phone-alt",
+          `ဆက်သွယ်ရန် ဖုန်းနံပါတ်:\n${phone}`,
+          `<a href="${telHref}" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition">ဖုန်းခေါ်မည်</a>
+           <button type="button" onclick="window.copyDrawerPhoneNumber(${escapeJsAttr(phone)})" class="px-3.5 py-2 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs sm:text-sm font-bold transition">ကူးယူရန်</button>`
+        );
+        return;
+      }
+
+      if (actionType === "about") {
+        openDrawerInfoModal(
+          "Apk မိတ်ဆက်",
+          "fas fa-info-circle",
+          drawerSettings.aboutText || DEFAULT_DRAWER_SETTINGS.aboutText
+        );
+        return;
+      }
+
+      if (actionType === "books") {
+        const booksUrl = (drawerSettings.booksUrl || "").trim();
+        if (booksUrl) {
+          const normalized = /^https?:\/\//i.test(booksUrl) ? booksUrl : `https://${booksUrl}`;
+          window.open(normalized, "_blank", "noopener,noreferrer");
+        } else {
+          openDrawerInfoModal(
+            "တရားစာအုပ်များ (PDF)",
+            "far fa-file-pdf",
+            "တရားစာအုပ် PDF / Google Drive လင့်ခ် ထည့်သွင်းထားခြင်း မရှိသေးပါ။ Admin Panel ထဲမှ ထည့်သွင်းနိုင်ပါသည်။"
+          );
+        }
+      }
     };
 
     window.openExtraDrawerPage = function (recordHistory = true) {
@@ -3156,7 +3282,14 @@
     let customFonts = [];
     let customPresetImages = {};
     let customExtraGridItems = [];
+    let extraGridOverrides = {};
+    let deletedExtraGridIds = [];
+    let extraPageMeta = {
+      title: "စာမျက်နှာအသစ်",
+      introText: "ဤစာမျက်နှာအသစ်တွင် လိုအပ်သော အကြောင်းအရာများ ထည့်သွင်းနိုင်ပါသည်။"
+    };
     let customExtraSubPagePosts = {};
+    let extraSubPagePdfLinks = {};
     let pendingNewSubPagePostImageDataUrl = "";
     let pendingNewExtraGridImageDataUrl = "";
     let drawerSettings = { ...DEFAULT_DRAWER_SETTINGS };
@@ -3531,64 +3664,70 @@
       if (footerEl) {
         footerEl.textContent = drawerSettings.footerText || DEFAULT_DRAWER_SETTINGS.footerText;
       }
+
+      applyExtraPageMetaToUI();
     }
 
-    window.handleDrawerAction = function (actionType) {
-      toggleDrawer(false);
-      if (actionType === "facebook") {
-        const fbUrl = (drawerSettings.facebookUrl || "").trim();
-        if (fbUrl) {
-          const normalized = /^https?:\/\//i.test(fbUrl) ? fbUrl : `https://${fbUrl}`;
-          window.open(normalized, "_blank", "noopener,noreferrer");
-        } else {
-          openDrawerInfoModal(
-            "My Facebook Account",
-            "fab fa-facebook-f",
-            "Facebook လင့်ခ် ထည့်သွင်းထားခြင်း မရှိသေးပါ။ Admin Panel ထဲမှ ထည့်သွင်းနိုင်ပါသည်။"
-          );
-        }
-      } else if (actionType === "phone") {
-        const phone = (drawerSettings.phoneNumber || "").trim();
-        if (phone) {
-          const cleanTel = phone.replace(/[^0-9+]/g, "");
-          const callAction = cleanTel
-            ? `<a href="tel:${cleanTel}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition">ဖုန်းခေါ်ရန်</a>`
-            : "";
-          const copyBtn = `<button type="button" onclick="copyDrawerPhoneNumber('${escapeHtml(phone)}')" class="px-4 py-2 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs sm:text-sm font-bold transition">ကူးယူရန်</button>`;
-          openDrawerInfoModal(
-            "My Phone Number",
-            "fas fa-phone-alt",
-            `ဆက်သွယ်ရန် ဖုန်းနံပါတ်:\n${phone}`,
-            `${copyBtn}${callAction}`
-          );
-        } else {
-          openDrawerInfoModal(
-            "My Phone Number",
-            "fas fa-phone-alt",
-            "ဖုန်းနံပါတ် ထည့်သွင်းထားခြင်း မရှိသေးပါ။"
-          );
-        }
-      } else if (actionType === "about") {
-        openDrawerInfoModal(
-          "Apk မိတ်ဆက်",
-          "fas fa-info",
-          drawerSettings.aboutText || DEFAULT_DRAWER_SETTINGS.aboutText
-        );
-      } else if (actionType === "books") {
-        const booksUrl = (drawerSettings.booksUrl || "").trim();
-        if (booksUrl) {
-          const normalized = /^https?:\/\//i.test(booksUrl) ? booksUrl : `https://${booksUrl}`;
-          window.open(normalized, "_blank", "noopener,noreferrer");
-        } else {
-          openDrawerInfoModal(
-            "တရားစာအုပ်များ",
-            "far fa-file-pdf",
-            "တရားစာအုပ် (PDF) လင့်ခ် ထည့်သွင်းထားခြင်း မရှိသေးပါ။ Admin Panel ထဲမှ ထည့်သွင်းနိုင်ပါသည်။"
-          );
-        }
-      } else if (actionType === "extraPage") {
-        window.openExtraDrawerPage();
+    function loadExtraPageMetaFromLocalStorage() {
+      try {
+        const raw = safeGetLocalStorage(STORAGE_EXTRA_PAGE_META_KEY);
+        if (!raw) return { title: "စာမျက်နှာအသစ်", introText: "ဤစာမျက်နှာအသစ်တွင် လိုအပ်သော အကြောင်းအရာများ ထည့်သွင်းနိုင်ပါသည်။" };
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object"
+          ? {
+              title: parsed.title || "စာမျက်နှာအသစ်",
+              introText: parsed.introText || "ဤစာမျက်နှာအသစ်တွင် လိုအပ်သော အကြောင်းအရာများ ထည့်သွင်းနိုင်ပါသည်။"
+            }
+          : { title: "စာမျက်နှာအသစ်", introText: "ဤစာမျက်နှာအသစ်တွင် လိုအပ်သော အကြောင်းအရာများ ထည့်သွင်းနိုင်ပါသည်။" };
+      } catch (err) {
+        return { title: "စာမျက်နှာအသစ်", introText: "ဤစာမျက်နှာအသစ်တွင် လိုအပ်သော အကြောင်းအရာများ ထည့်သွင်းနိုင်ပါသည်။" };
       }
+    }
+
+    function saveExtraPageMetaToLocalStorage(metaObj) {
+      safeSetLocalStorage(STORAGE_EXTRA_PAGE_META_KEY, JSON.stringify(metaObj));
+    }
+
+    function applyExtraPageMetaToUI() {
+      const titleText = extraPageMeta.title || "စာမျက်နှာအသစ်";
+      const introText = extraPageMeta.introText || "ဤစာမျက်နှာအသစ်တွင် လိုအပ်သော အကြောင်းအရာများ ထည့်သွင်းနိုင်ပါသည်။";
+
+      const drawerLabel = document.getElementById("drawerExtraPageLabel");
+      if (drawerLabel) drawerLabel.textContent = titleText;
+
+      const pageTitle = document.getElementById("extraDrawerPageTitle");
+      if (pageTitle) pageTitle.textContent = titleText;
+
+      const pageContent = document.getElementById("extraDrawerPageContent");
+      if (pageContent) pageContent.textContent = introText;
+
+      const adminTitleInput = document.getElementById("adminExtraPageTitleInput");
+      if (adminTitleInput && document.activeElement !== adminTitleInput) {
+        adminTitleInput.value = titleText;
+      }
+      const adminIntroInput = document.getElementById("adminExtraPageIntroInput");
+      if (adminIntroInput && document.activeElement !== adminIntroInput) {
+        adminIntroInput.value = introText;
+      }
+    }
+
+    window.handleSaveExtraPageHeaderSettings = function (event) {
+      if (event) event.preventDefault();
+      const titleInput = document.getElementById("adminExtraPageTitleInput");
+      const introInput = document.getElementById("adminExtraPageIntroInput");
+      const nextTitle = (titleInput?.value || "").trim() || "စာမျက်နှာအသစ်";
+      const nextIntro =
+        (introInput?.value || "").trim() ||
+        "ဤစာမျက်နှာအသစ်တွင် လိုအပ်သော အကြောင်းအရာများ ထည့်သွင်းနိုင်ပါသည်။";
+
+      extraPageMeta = { title: nextTitle, introText: nextIntro };
+      saveExtraPageMetaToLocalStorage(extraPageMeta);
+      applyExtraPageMetaToUI();
+
+      if (isCloudActive && firestoreDb) {
+        setDoc(doc(firestoreDb, "settings", "appConfig"), { extraPageMeta }, { merge: true }).catch(() => {});
+      }
+      showToast("စာမျက်နှာအသစ် ခေါင်းစဉ်နှင့် စာသား သိမ်းဆည်းပြီးပါပြီ!");
     };
 
     function loadBookmarkedPostIdsFromLocalStorage() {
@@ -3989,6 +4128,7 @@
         if (headerTitleEl) headerTitleEl.textContent = "Admin Panel - ဟောပြောမှုဆိုင်ရာဓမ္မမှတ်စုများ";
         initAdminSelectors();
         window.populateAdminSubPageSelect();
+        window.renderAdminSubPagePostsPdfList();
         renderAdminPostsList();
         renderAdminFontsList();
         renderAdminCategoryImagesGrid();
@@ -4737,17 +4877,52 @@
       }
     }
 
+    function loadExtraGridOverridesFromLocalStorage() {
+      try {
+        const raw = safeGetLocalStorage(STORAGE_EXTRA_GRID_OVERRIDES_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (err) {
+        return {};
+      }
+    }
+
+    function saveExtraGridOverridesToLocalStorage(mapObj) {
+      safeSetLocalStorage(STORAGE_EXTRA_GRID_OVERRIDES_KEY, JSON.stringify(mapObj));
+    }
+
+    function loadDeletedExtraGridIdsFromLocalStorage() {
+      try {
+        const raw = safeGetLocalStorage(STORAGE_EXTRA_GRID_DELETED_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveDeletedExtraGridIdsToLocalStorage(list) {
+      safeSetLocalStorage(STORAGE_EXTRA_GRID_DELETED_KEY, JSON.stringify(list));
+    }
+
     function getAllExtraDrawerGridItems() {
-      return [...EXTRA_DRAWER_GRID_ITEMS, ...customExtraGridItems].map((item) => {
-        const extraCards = Array.isArray(customExtraSubPagePosts[item.id])
-          ? customExtraSubPagePosts[item.id]
-          : [];
-        const baseHighlights = Array.isArray(item.highlights) ? item.highlights : [];
-        return {
-          ...item,
-          highlights: [...baseHighlights, ...extraCards]
-        };
-      });
+      const deletedSet = new Set(deletedExtraGridIds);
+      return [...EXTRA_DRAWER_GRID_ITEMS, ...customExtraGridItems]
+        .filter((item) => item && !deletedSet.has(item.id))
+        .map((item) => {
+          const override = extraGridOverrides[item.id] || {};
+          const mergedItem = { ...item, ...override };
+          const extraCards = Array.isArray(customExtraSubPagePosts[mergedItem.id])
+            ? customExtraSubPagePosts[mergedItem.id]
+            : [];
+          const baseHighlights = Array.isArray(mergedItem.highlights) ? mergedItem.highlights : [];
+          return {
+            ...mergedItem,
+            highlights: [...baseHighlights, ...extraCards]
+          };
+        });
     }
 
     function loadCustomExtraSubPagePostsFromLocalStorage() {
@@ -4792,10 +4967,9 @@
 
     window.populateAdminSubPageSelect = function () {
       const selectEl = document.getElementById("adminSubPageTargetSelect");
-      if (!selectEl) return;
+      const filterSelectEl = document.getElementById("adminSubPagePdfFilterSelect");
       const allItems = getAllExtraDrawerGridItems();
-      const prevVal = selectEl.value || selectedExtraGridItemId || allItems[0]?.id || "";
-      selectEl.innerHTML = allItems
+      const optionsHtml = allItems
         .map(
           (item) =>
             `<option value="${escapeHtml(item.id)}">${escapeHtml(
@@ -4803,9 +4977,150 @@
             )}</option>`
         )
         .join("");
-      if (prevVal && allItems.some((i) => i.id === prevVal)) {
-        selectEl.value = prevVal;
+
+      if (selectEl) {
+        const prevVal = selectEl.value || selectedExtraGridItemId || allItems[0]?.id || "";
+        selectEl.innerHTML = optionsHtml;
+        if (prevVal && allItems.some((i) => i.id === prevVal)) {
+          selectEl.value = prevVal;
+        }
       }
+
+      if (filterSelectEl) {
+        const prevFilter = filterSelectEl.value || allItems[0]?.id || "";
+        filterSelectEl.innerHTML = optionsHtml;
+        if (prevFilter && allItems.some((i) => i.id === prevFilter)) {
+          filterSelectEl.value = prevFilter;
+        }
+      }
+    };
+
+    function loadExtraSubPagePdfLinksFromLocalStorage() {
+      try {
+        const raw = safeGetLocalStorage(STORAGE_EXTRA_SUBPAGE_PDF_LINKS_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (err) {
+        return {};
+      }
+    }
+
+    function saveExtraSubPagePdfLinksToLocalStorage(mapObj) {
+      safeSetLocalStorage(STORAGE_EXTRA_SUBPAGE_PDF_LINKS_KEY, JSON.stringify(mapObj));
+    }
+
+    function buildSubPagePdfKey(itemId, cardIdx, postIdx) {
+      return `${itemId}__c${cardIdx}__p${postIdx}`;
+    }
+
+    function resolveDirectPdfDownloadUrl(rawUrl) {
+      const trimmed = (rawUrl || "").trim();
+      if (!trimmed) return "";
+      const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+
+      // Convert Google Drive /file/d/{ID}/view or ?id={ID} links into direct download links
+      const driveFileMatch = normalized.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+      if (driveFileMatch && driveFileMatch[1]) {
+        return `https://drive.google.com/uc?export=download&id=${driveFileMatch[1]}`;
+      }
+      const driveOpenMatch = normalized.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i);
+      if (driveOpenMatch && driveOpenMatch[1]) {
+        return `https://drive.google.com/uc?export=download&id=${driveOpenMatch[1]}`;
+      }
+      return normalized;
+    }
+
+    window.saveSubPagePostPdfLink = function (itemId, cardIdx, postIdx, inputId) {
+      const inputEl = document.getElementById(inputId);
+      const val = (inputEl?.value || "").trim();
+      const key = buildSubPagePdfKey(itemId, cardIdx, postIdx);
+
+      if (val) {
+        extraSubPagePdfLinks[key] = val;
+      } else {
+        delete extraSubPagePdfLinks[key];
+      }
+      saveExtraSubPagePdfLinksToLocalStorage(extraSubPagePdfLinks);
+
+      if (isCloudActive && firestoreDb) {
+        setDoc(doc(firestoreDb, "settings", "appConfig"), { extraSubPagePdfLinks }, { merge: true }).catch(() => {});
+      }
+
+      window.renderAdminSubPagePostsPdfList();
+      if (currentView === "extraSubPagePosts") {
+        window.renderExtraSubPagePostsView();
+      }
+      showToast(val ? "စာအုပ် PDF Download Link သိမ်းဆည်းပြီးပါပြီ!" : "PDF Link ကို ဖယ်ရှားပြီးပါပြီ");
+    };
+
+    window.renderAdminSubPagePostsPdfList = function () {
+      const container = document.getElementById("adminSubPagePostsPdfList");
+      const filterSelect = document.getElementById("adminSubPagePdfFilterSelect");
+      if (!container) return;
+
+      const allItems = getAllExtraDrawerGridItems();
+      const targetItemId = (filterSelect && filterSelect.value) || allItems[0]?.id || "";
+      const targetItem = allItems.find((i) => i.id === targetItemId) || allItems[0];
+      if (!targetItem) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">စာမျက်နှာ မရှိသေးပါ</p>`;
+        return;
+      }
+
+      const cards = Array.isArray(targetItem.highlights) ? targetItem.highlights : [];
+      const rows = [];
+
+      cards.forEach((card, cardIdx) => {
+        const postsList =
+          Array.isArray(card.posts) && card.posts.length > 0
+            ? card.posts
+            : [{ title: card.heading || targetItem.title, pdfUrl: card.pdfUrl || "" }];
+
+        postsList.forEach((post, postIdx) => {
+          const key = buildSubPagePdfKey(targetItem.id, cardIdx, postIdx);
+          const currentPdfUrl = extraSubPagePdfLinks[key] || post.pdfUrl || "";
+          const inputId = `pdf_link_input_${targetItem.id}_${cardIdx}_${postIdx}`;
+
+          rows.push(`
+            <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/80 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="min-w-0">
+                  <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-[#0288D1]">
+                    ${escapeHtml(card.heading || "")} • အပိုင်း (${postIdx + 1})
+                  </span>
+                  <p class="mm-title text-xs sm:text-sm font-bold text-slate-800 truncate mt-0.5">
+                    ${escapeHtml(post.title || "")}
+                  </p>
+                </div>
+                ${
+                  currentPdfUrl
+                    ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <i class="fas fa-file-pdf"></i> PDF Link ရှိပြီး
+                      </span>`
+                    : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+                        စာသား (.txt)
+                      </span>`
+                }
+              </div>
+
+              <div class="flex items-center gap-2">
+                <input id="${inputId}" type="url" value="${escapeHtml(currentPdfUrl)}"
+                  placeholder="PDF Download Link (Google Drive / .pdf URL)..."
+                  class="flex-1 rounded-xl border border-slate-300 bg-white focus:border-[#0288D1] px-3 py-1.5 text-xs text-slate-800 outline-none" />
+                <button type="button" onclick="window.saveSubPagePostPdfLink('${targetItem.id}', ${cardIdx}, ${postIdx}, '${inputId}')"
+                  class="px-3 py-1.5 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs font-bold shrink-0 transition">
+                  သိမ်းမည်
+                </button>
+              </div>
+            </div>
+          `);
+        });
+      });
+
+      container.innerHTML =
+        rows.length > 0
+          ? rows.join("")
+          : `<p class="text-xs text-slate-500 text-center py-3">ဤစာမျက်နှာတွင် ပို့စ်မရှိသေးပါ</p>`;
     };
 
     window.handleAdminSubPagePostImageSelect = function (event) {
@@ -4829,6 +5144,7 @@
       const titleInput = document.getElementById("adminSubPagePostTitleInput");
       const detailInput = document.getElementById("adminSubPagePostDetailInput");
       const contentInput = document.getElementById("adminSubPagePostContentInput");
+      const pdfUrlInput = document.getElementById("adminSubPagePostPdfUrlInput");
 
       const heading = titleInput ? titleInput.value.trim() : "";
       if (!heading) {
@@ -4842,6 +5158,7 @@
       const fullContent =
         (contentInput ? contentInput.value.trim() : "") ||
         `${heading}\n\n${detail}`;
+      const pdfUrl = pdfUrlInput ? pdfUrlInput.value.trim() : "";
 
       const targetParentId =
         (targetSelect && targetSelect.value) ||
@@ -4859,7 +5176,8 @@
           {
             title: heading,
             fileName: `subpage_post_${Date.now()}.txt`,
-            content: fullContent
+            content: fullContent,
+            pdfUrl
           }
         ]
       };
@@ -4873,6 +5191,7 @@
       if (titleInput) titleInput.value = "";
       if (detailInput) detailInput.value = "";
       if (contentInput) contentInput.value = "";
+      if (pdfUrlInput) pdfUrlInput.value = "";
       pendingAdminSubPagePostImageDataUrl = "";
       const imgInput = document.getElementById("adminSubPagePostImgInput");
       if (imgInput) imgInput.value = "";
@@ -4886,6 +5205,7 @@
 
       selectedExtraGridItemId = targetParentId;
       window.renderExtraGridSubPageView();
+      window.renderAdminSubPagePostsPdfList();
       const targetPageObj = getAllExtraDrawerGridItems().find((i) => i.id === targetParentId);
       showToast(`"${heading}" ပို့စ်ကတ်ကို "${targetPageObj ? targetPageObj.title : "စာမျက်နှာ"}" ထဲသို့ ထည့်သွင်းပြီးပါပြီ!`);
     };
@@ -5038,18 +5358,29 @@
     };
 
     window.deleteCustomExtraGridCard = function (itemId) {
-      customExtraGridItems = customExtraGridItems.filter((item) => item.id !== itemId);
-      saveCustomExtraGridItemsToLocalStorage(customExtraGridItems);
+      if (!itemId) return;
+      if (customExtraGridItems.some((item) => item.id === itemId)) {
+        customExtraGridItems = customExtraGridItems.filter((item) => item.id !== itemId);
+        saveCustomExtraGridItemsToLocalStorage(customExtraGridItems);
+      } else if (!deletedExtraGridIds.includes(itemId)) {
+        deletedExtraGridIds = [...deletedExtraGridIds, itemId];
+        saveDeletedExtraGridIdsToLocalStorage(deletedExtraGridIds);
+      }
+      delete extraGridOverrides[itemId];
+      saveExtraGridOverridesToLocalStorage(extraGridOverrides);
+
+      const remaining = getAllExtraDrawerGridItems();
       if (selectedExtraGridItemId === itemId) {
-        selectedExtraGridItemId = EXTRA_DRAWER_GRID_ITEMS[0].id;
+        selectedExtraGridItemId = remaining[0]?.id || "";
       }
       window.renderExtraDrawerGridView();
       window.renderAdminExtraGridCardsList();
-      showToast("ထပ်ထည့်ထားသော Grid Card ကို ဖျက်ပြီးပါပြီ");
+      window.populateAdminSubPageSelect();
+      showToast("Grid Card ကို ဖျက်ပြီးပါပြီ");
     };
 
     window.openEditExtraGridModal = function (itemId) {
-      const target = customExtraGridItems.find((item) => item.id === itemId);
+      const target = getAllExtraDrawerGridItems().find((item) => item.id === itemId);
       if (!target) return;
       document.getElementById("editExtraGridTargetId").value = target.id;
       document.getElementById("editExtraGridTitleInput").value = target.title || "";
@@ -5083,40 +5414,52 @@
 
       if (!itemId || !nextTitle) return;
 
-      const idx = customExtraGridItems.findIndex((item) => item.id === itemId);
-      if (idx === -1) return;
+      const existing = getAllExtraDrawerGridItems().find((item) => item.id === itemId);
+      if (!existing) return;
 
-      const existing = customExtraGridItems[idx];
       const updatedSubtitle = nextSubtitle || `${nextTitle} အတွက် သီးသန့် Page အသစ်`;
       const updatedBody =
         nextBody ||
         `${nextTitle} နှင့် သက်ဆိုင်သော အကြောင်းအရာများကို ဤ Page အသစ်တွင် ဖတ်ရှုနိုင်ပါသည်။`;
 
-      customExtraGridItems[idx] = {
-        ...existing,
-        title: nextTitle,
-        badgeText: nextBadge || existing.badgeText || "Page",
-        subtitle: updatedSubtitle,
-        bodyText: updatedBody,
-        highlights: [
-          {
-            heading: `${nextTitle} - အနှစ်ချုပ်မှတ်စု`,
-            detail: updatedSubtitle,
-            posts: [
-              {
-                title: `${nextTitle} အပြည့်အစုံ`,
-                fileName: existing.highlights?.[0]?.posts?.[0]?.fileName || `extra_page_${Date.now()}.txt`,
-                content: updatedBody
-              }
-            ]
-          }
-        ]
-      };
+      const customIdx = customExtraGridItems.findIndex((item) => item.id === itemId);
+      if (customIdx !== -1) {
+        customExtraGridItems[customIdx] = {
+          ...customExtraGridItems[customIdx],
+          title: nextTitle,
+          badgeText: nextBadge || existing.badgeText || "Page",
+          subtitle: updatedSubtitle,
+          bodyText: updatedBody,
+          highlights: [
+            {
+              heading: `${nextTitle} - အနှစ်ချုပ်မှတ်စု`,
+              detail: updatedSubtitle,
+              posts: [
+                {
+                  title: `${nextTitle} အပြည့်အစုံ`,
+                  fileName: existing.highlights?.[0]?.posts?.[0]?.fileName || `extra_page_${Date.now()}.txt`,
+                  content: updatedBody
+                }
+              ]
+            }
+          ]
+        };
+        saveCustomExtraGridItemsToLocalStorage(customExtraGridItems);
+      } else {
+        extraGridOverrides[itemId] = {
+          ...(extraGridOverrides[itemId] || {}),
+          title: nextTitle,
+          badgeText: nextBadge || existing.badgeText || "Page",
+          subtitle: updatedSubtitle,
+          bodyText: updatedBody
+        };
+        saveExtraGridOverridesToLocalStorage(extraGridOverrides);
+      }
 
-      saveCustomExtraGridItemsToLocalStorage(customExtraGridItems);
       window.closeEditExtraGridModal();
       window.renderExtraDrawerGridView();
       window.renderAdminExtraGridCardsList();
+      window.populateAdminSubPageSelect();
       if (currentView === "extraSubPage" && selectedExtraGridItemId === itemId) {
         window.renderExtraGridSubPageView();
       }
@@ -5128,28 +5471,45 @@
       if (!file || !itemId) return;
       compressFileToDataUrl(file, (dataUrl) => {
         const idx = customExtraGridItems.findIndex((item) => item.id === itemId);
-        if (idx === -1) return;
-        customExtraGridItems[idx] = {
-          ...customExtraGridItems[idx],
-          image: dataUrl
-        };
-        saveCustomExtraGridItemsToLocalStorage(customExtraGridItems);
+        if (idx !== -1) {
+          customExtraGridItems[idx] = {
+            ...customExtraGridItems[idx],
+            image: dataUrl
+          };
+          saveCustomExtraGridItemsToLocalStorage(customExtraGridItems);
+        } else {
+          extraGridOverrides[itemId] = {
+            ...(extraGridOverrides[itemId] || {}),
+            image: dataUrl
+          };
+          saveExtraGridOverridesToLocalStorage(extraGridOverrides);
+        }
         window.renderExtraDrawerGridView();
         window.renderAdminExtraGridCardsList();
+        if (currentView === "extraSubPage" && selectedExtraGridItemId === itemId) {
+          window.renderExtraGridSubPageView();
+        }
         showToast("Grid Card ပုံကို ပြောင်းလဲပြီးပါပြီ!");
       });
     };
 
     window.resetExtraGridCardImage = function (itemId) {
       const idx = customExtraGridItems.findIndex((item) => item.id === itemId);
-      if (idx === -1) return;
-      customExtraGridItems[idx] = {
-        ...customExtraGridItems[idx],
-        image: ""
-      };
-      saveCustomExtraGridItemsToLocalStorage(customExtraGridItems);
+      if (idx !== -1) {
+        customExtraGridItems[idx] = {
+          ...customExtraGridItems[idx],
+          image: ""
+        };
+        saveCustomExtraGridItemsToLocalStorage(customExtraGridItems);
+      } else if (extraGridOverrides[itemId]) {
+        delete extraGridOverrides[itemId].image;
+        saveExtraGridOverridesToLocalStorage(extraGridOverrides);
+      }
       window.renderExtraDrawerGridView();
       window.renderAdminExtraGridCardsList();
+      if (currentView === "extraSubPage" && selectedExtraGridItemId === itemId) {
+        window.renderExtraGridSubPageView();
+      }
       showToast("မူလ Icon ပုံစံသို့ ပြန်ပြောင်းပြီးပါပြီ");
     };
 
@@ -5157,12 +5517,13 @@
       const container = document.getElementById("adminExtraGridCardsList");
       if (!container) return;
 
-      if (customExtraGridItems.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">ထပ်ထည့်ထားသော Grid Card အသစ် မရှိသေးပါ</p>`;
+      const allItems = getAllExtraDrawerGridItems();
+      if (allItems.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">Grid Card မရှိသေးပါ</p>`;
         return;
       }
 
-      container.innerHTML = customExtraGridItems
+      container.innerHTML = allItems
         .map(
           (item) => `
           <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -5644,6 +6005,28 @@
     window.downloadExtraSubPagePostByIndex = function (postIndex) {
       const { item, card, post } = getActiveExtraSubPagePost(postIndex);
       if (!post) return;
+
+      const key = buildSubPagePdfKey(item?.id || "", selectedExtraSubCardIndex, postIndex);
+      const rawPdfUrl = extraSubPagePdfLinks[key] || post.pdfUrl || "";
+      const directPdfUrl = resolveDirectPdfDownloadUrl(rawPdfUrl);
+
+      if (directPdfUrl) {
+        try {
+          const a = document.createElement("a");
+          a.href = directPdfUrl;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.setAttribute("download", `${(post.title || "dhamma_book").replace(/[\\/:*?"<>|]/g, "_")}.pdf`);
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast(`"${post.title}" PDF စာအုပ်ကို Download ဆွဲနေပါသည်...`);
+        } catch (err) {
+          window.open(directPdfUrl, "_blank", "noopener,noreferrer");
+        }
+        return;
+      }
+
       try {
         const headerLine = `${item?.title || ""} - ${card?.heading || ""}\n${post.title}\n====================================\n\n`;
         const blob = new Blob([headerLine + (post.content || "")], { type: "text/plain;charset=utf-8" });
@@ -6152,6 +6535,10 @@
               saveDrawerSettingsToLocalStorage(drawerSettings);
               applyDrawerSettingsToUI();
             }
+            if (data.extraSubPagePdfLinks && typeof data.extraSubPagePdfLinks === "object") {
+              extraSubPagePdfLinks = { ...extraSubPagePdfLinks, ...data.extraSubPagePdfLinks };
+              saveExtraSubPagePdfLinksToLocalStorage(extraSubPagePdfLinks);
+            }
             initAdminSelectors();
             refreshAllViews();
           },
@@ -6313,7 +6700,11 @@
       customFonts = loadCustomFontsFromLocalStorage();
       customPresetImages = loadCustomPresetsFromLocalStorage();
       customExtraGridItems = loadCustomExtraGridItemsFromLocalStorage();
+      extraGridOverrides = loadExtraGridOverridesFromLocalStorage();
+      deletedExtraGridIds = loadDeletedExtraGridIdsFromLocalStorage();
+      extraPageMeta = loadExtraPageMetaFromLocalStorage();
       customExtraSubPagePosts = loadCustomExtraSubPagePostsFromLocalStorage();
+      extraSubPagePdfLinks = loadExtraSubPagePdfLinksFromLocalStorage();
       drawerSettings = loadDrawerSettingsFromLocalStorage();
       posts = loadPostsFromLocalStorage();
       applyCustomFontsToDocument();
