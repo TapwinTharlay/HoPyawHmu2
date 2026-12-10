@@ -1371,6 +1371,26 @@
           ပထမထည့်ထားသော <code class="bg-slate-100 px-1 rounded">firebaseConfig</code> JSON ကို ဖျက်ထုတ်၍ အသစ်အစားထိုး ထည့်သွင်းနိုင်ပါသည်။
         </p>
 
+        <div id="firebasePermissionWarningBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 space-y-2">
+          <div class="flex items-start gap-2 text-rose-700 text-xs font-bold">
+            <i class="fas fa-exclamation-triangle mt-0.5 shrink-0"></i>
+            <span>Firebase Firestore Permission Error ဖြစ်ပေါ်နေပါသည်။ Firebase Console &gt; Firestore Database &gt; Rules တွင် အောက်ပါ Rules ကို ထည့်သွင်း Publish လုပ်ပါ-</span>
+          </div>
+          <pre id="firestoreRulesSnippet" class="bg-slate-900 text-emerald-300 text-[10px] font-mono p-2.5 rounded-lg overflow-x-auto leading-relaxed">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}</pre>
+          <button type="button" onclick="copyFirestoreRulesSnippet()"
+            class="w-full py-1.5 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+            <i class="fas fa-copy"></i>
+            <span>Firestore Rules ကို Copy ကူးရန်</span>
+          </button>
+        </div>
+
         <div class="flex items-center justify-between gap-2">
           <span class="text-[11px] font-semibold text-slate-500">
             JSON Config အကွက်
@@ -2073,6 +2093,7 @@
     let currentFontSize = 16;
     let firestoreDb = null;
     let isCloudActive = false;
+    let hasFirestorePermissionError = false;
 
     let posts = [];
     let deletedPostIds = [];
@@ -2096,239 +2117,169 @@
     let selectedExtraGridItemId = "extra_grid_1";
     let selectedExtraSubCardIndex = 0;
     let selectedExtraSubPostIndex = null;
-
+    let currentSharePost = null;
     let currentUploadedImageDataUrl = "";
     let pendingNewCategoryImageDataUrl = "";
+    let pendingUploadedFontDataUrl = "";
     let pendingNewExtraGridImageDataUrl = "";
     let pendingAdminSubPagePostImageDataUrl = "";
-    let pendingUploadedFontDataUrl = "";
-    let currentSharePost = null;
 
-    let navHistoryStack = [{ type: "root", view: "home", categoryId: null, postId: null }];
-    let isHandlingPopstate = false;
-    let isLightboxOpen = false;
     let isDrawerOpen = false;
+    let isLightboxOpen = false;
+    let isHandlingPopstate = false;
+    const navHistoryStack = [{ type: "root", view: "home", categoryId: null, postId: null }];
 
     // =========================================================================
-    // STORAGE LOAD & SAVE HELPERS
+    // LOCAL STORAGE HELPERS & CLOUD CONFIG SYNC
     // =========================================================================
-    function loadPostsFromLocalStorage() {
+    function loadJsonFromStorage(key, fallback) {
       try {
-        const raw = safeGetLocalStorage(STORAGE_POSTS_KEY);
-        if (!raw) return [...SAMPLE_POSTS];
+        const raw = safeGetLocalStorage(key);
+        if (!raw) return fallback;
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...SAMPLE_POSTS];
+        return parsed ?? fallback;
       } catch (e) {
-        return [...SAMPLE_POSTS];
+        return fallback;
       }
     }
 
+    function loadPostsFromLocalStorage() {
+      const saved = loadJsonFromStorage(STORAGE_POSTS_KEY, null);
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+      return [...SAMPLE_POSTS];
+    }
     function savePostsToLocalStorage(list) {
-      safeSetLocalStorage(STORAGE_POSTS_KEY, JSON.stringify(list));
+      safeSetLocalStorage(STORAGE_POSTS_KEY, JSON.stringify(list || []));
     }
 
     function loadDeletedPostIdsFromLocalStorage() {
-      try {
-        const raw = safeGetLocalStorage(STORAGE_DELETED_POSTS_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
+      const saved = loadJsonFromStorage(STORAGE_DELETED_POSTS_KEY, []);
+      return Array.isArray(saved) ? saved : [];
     }
-
-    function saveDeletedPostIdsToLocalStorage(list) {
-      safeSetLocalStorage(STORAGE_DELETED_POSTS_KEY, JSON.stringify(list));
+    function saveDeletedPostIdsToLocalStorage(ids) {
+      safeSetLocalStorage(STORAGE_DELETED_POSTS_KEY, JSON.stringify(ids || []));
     }
 
     function loadBookmarksFromLocalStorage() {
-      try {
-        const raw = safeGetLocalStorage(STORAGE_BOOKMARKS_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
+      const saved = loadJsonFromStorage(STORAGE_BOOKMARKS_KEY, []);
+      return Array.isArray(saved) ? saved : [];
     }
-
-    function saveBookmarksToLocalStorage(list) {
-      safeSetLocalStorage(STORAGE_BOOKMARKS_KEY, JSON.stringify(list));
+    function saveBookmarksToLocalStorage(ids) {
+      safeSetLocalStorage(STORAGE_BOOKMARKS_KEY, JSON.stringify(ids || []));
     }
 
     function loadCustomCategoriesFromLocalStorage() {
-      try {
-        const raw = safeGetLocalStorage(STORAGE_CUSTOM_CATEGORIES_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
+      const saved = loadJsonFromStorage(STORAGE_CUSTOM_CATEGORIES_KEY, []);
+      return Array.isArray(saved) ? saved : [];
     }
-
     function saveCustomCategoriesToLocalStorage(list) {
-      safeSetLocalStorage(STORAGE_CUSTOM_CATEGORIES_KEY, JSON.stringify(list));
+      safeSetLocalStorage(STORAGE_CUSTOM_CATEGORIES_KEY, JSON.stringify(list || []));
     }
 
     function loadCategoryImagesFromLocalStorage() {
-      try {
-        const raw = safeGetLocalStorage(STORAGE_CAT_IMAGES_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
-      }
+      const saved = loadJsonFromStorage(STORAGE_CAT_IMAGES_KEY, {});
+      return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
     }
-
-    function saveCategoryImagesToLocalStorage(map) {
-      safeSetLocalStorage(STORAGE_CAT_IMAGES_KEY, JSON.stringify(map));
+    function saveCategoryImagesToLocalStorage(obj) {
+      safeSetLocalStorage(STORAGE_CAT_IMAGES_KEY, JSON.stringify(obj || {}));
     }
 
     function loadCategoryTitlesFromLocalStorage() {
-      try {
-        const raw = safeGetLocalStorage(STORAGE_CAT_TITLES_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
-      }
+      const saved = loadJsonFromStorage(STORAGE_CAT_TITLES_KEY, {});
+      return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
     }
-
-    function saveCategoryTitlesToLocalStorage(map) {
-      safeSetLocalStorage(STORAGE_CAT_TITLES_KEY, JSON.stringify(map));
+    function saveCategoryTitlesToLocalStorage(obj) {
+      safeSetLocalStorage(STORAGE_CAT_TITLES_KEY, JSON.stringify(obj || {}));
     }
 
     function loadCustomFontsFromLocalStorage() {
-      try {
-        const raw = safeGetLocalStorage(STORAGE_CUSTOM_FONTS_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
+      const saved = loadJsonFromStorage(STORAGE_CUSTOM_FONTS_KEY, []);
+      return Array.isArray(saved) ? saved : [];
     }
-
     function saveCustomFontsToLocalStorage(list) {
-      safeSetLocalStorage(STORAGE_CUSTOM_FONTS_KEY, JSON.stringify(list));
+      safeSetLocalStorage(STORAGE_CUSTOM_FONTS_KEY, JSON.stringify(list || []));
     }
 
     function loadCustomPresetsFromLocalStorage() {
-      try {
-        const raw = safeGetLocalStorage(STORAGE_CUSTOM_PRESETS_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
-      }
+      const saved = loadJsonFromStorage(STORAGE_CUSTOM_PRESETS_KEY, {});
+      return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
     }
-
-    function saveCustomPresetsToLocalStorage(map) {
-      safeSetLocalStorage(STORAGE_CUSTOM_PRESETS_KEY, JSON.stringify(map));
+    function saveCustomPresetsToLocalStorage(obj) {
+      safeSetLocalStorage(STORAGE_CUSTOM_PRESETS_KEY, JSON.stringify(obj || {}));
     }
 
     function loadDrawerSettingsFromLocalStorage() {
-      try {
-        const raw = safeGetLocalStorage(STORAGE_DRAWER_KEY);
-        return raw ? { ...DEFAULT_DRAWER_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_DRAWER_SETTINGS };
-      } catch (e) {
-        return { ...DEFAULT_DRAWER_SETTINGS };
-      }
+      const saved = loadJsonFromStorage(STORAGE_DRAWER_KEY, {});
+      return {
+        ...DEFAULT_DRAWER_SETTINGS,
+        ...(saved && typeof saved === "object" ? saved : {})
+      };
     }
-
     function saveDrawerSettingsToLocalStorage(obj) {
-      safeSetLocalStorage(STORAGE_DRAWER_KEY, JSON.stringify(obj));
+      safeSetLocalStorage(STORAGE_DRAWER_KEY, JSON.stringify(obj || DEFAULT_DRAWER_SETTINGS));
     }
 
     function loadExtraPageMetaFromLocalStorage() {
-      try {
-        const raw = safeGetLocalStorage(STORAGE_EXTRA_PAGE_META_KEY);
-        return raw
-          ? JSON.parse(raw)
-          : {
-              title: "တရားစာအုပ်များ စုစည်းရာ",
-              introText: "ဆရာတော်ကြီးများ၏ တရားစာအုပ်များ စုစည်းပေးထားပါသည်။ လိုအပ်ပါက Download ရယူနိုင်ပါသည်။"
-            };
-      } catch (e) {
-        return {
-          title: "တရားစာအုပ်များ စုစည်းရာ",
-          introText: "ဆရာတော်ကြီးများ၏ တရားစာအုပ်များ စုစည်းပေးထားပါသည်။ လိုအပ်ပါက Download ရယူနိုင်ပါသည်။"
-        };
-      }
+      const saved = loadJsonFromStorage(STORAGE_EXTRA_PAGE_META_KEY, null);
+      return saved && typeof saved === "object"
+        ? saved
+        : {
+            title: "တရားစာအုပ်များ စုစည်းရာ",
+            introText: "ဆရာတော်ကြီးများ၏ တရားစာအုပ်များ စုစည်းပေးထားပါသည်။ လိုအပ်ပါက Download ရယူနိုင်ပါသည်။"
+          };
     }
-
     function saveExtraPageMetaToLocalStorage(obj) {
-      safeSetLocalStorage(STORAGE_EXTRA_PAGE_META_KEY, JSON.stringify(obj));
+      safeSetLocalStorage(STORAGE_EXTRA_PAGE_META_KEY, JSON.stringify(obj || {}));
     }
 
     function loadCustomExtraGridItemsFromLocalStorage() {
-      try {
-        const raw = safeGetLocalStorage(STORAGE_EXTRA_GRID_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
+      const saved = loadJsonFromStorage(STORAGE_EXTRA_GRID_KEY, []);
+      return Array.isArray(saved) ? saved : [];
     }
-
     function saveCustomExtraGridItemsToLocalStorage(list) {
-      safeSetLocalStorage(STORAGE_EXTRA_GRID_KEY, JSON.stringify(list));
+      safeSetLocalStorage(STORAGE_EXTRA_GRID_KEY, JSON.stringify(list || []));
     }
 
     function loadExtraGridOverridesFromLocalStorage() {
-      try {
-        const raw = safeGetLocalStorage(STORAGE_EXTRA_GRID_OVERRIDES_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
-      }
+      const saved = loadJsonFromStorage(STORAGE_EXTRA_GRID_OVERRIDES_KEY, {});
+      return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
     }
-
-    function saveExtraGridOverridesToLocalStorage(map) {
-      safeSetLocalStorage(STORAGE_EXTRA_GRID_OVERRIDES_KEY, JSON.stringify(map));
+    function saveExtraGridOverridesToLocalStorage(obj) {
+      safeSetLocalStorage(STORAGE_EXTRA_GRID_OVERRIDES_KEY, JSON.stringify(obj || {}));
     }
 
     function loadDeletedExtraGridIdsFromLocalStorage() {
-      try {
-        const raw = safeGetLocalStorage(STORAGE_EXTRA_GRID_DELETED_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
+      const saved = loadJsonFromStorage(STORAGE_EXTRA_GRID_DELETED_KEY, []);
+      return Array.isArray(saved) ? saved : [];
     }
-
     function saveDeletedExtraGridIdsToLocalStorage(list) {
-      safeSetLocalStorage(STORAGE_EXTRA_GRID_DELETED_KEY, JSON.stringify(list));
+      safeSetLocalStorage(STORAGE_EXTRA_GRID_DELETED_KEY, JSON.stringify(list || []));
     }
 
     function loadCustomExtraSubPagePostsFromLocalStorage() {
-      try {
-        const raw = safeGetLocalStorage(STORAGE_EXTRA_SUBPAGE_POSTS_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
-      }
+      const saved = loadJsonFromStorage(STORAGE_EXTRA_SUBPAGE_POSTS_KEY, {});
+      return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
     }
-
-    function saveCustomExtraSubPagePostsToLocalStorage(map) {
-      safeSetLocalStorage(STORAGE_EXTRA_SUBPAGE_POSTS_KEY, JSON.stringify(map));
+    function saveCustomExtraSubPagePostsToLocalStorage(obj) {
+      safeSetLocalStorage(STORAGE_EXTRA_SUBPAGE_POSTS_KEY, JSON.stringify(obj || {}));
     }
 
     function loadExtraSubPagePdfLinksFromLocalStorage() {
-      try {
-        const raw = safeGetLocalStorage(STORAGE_EXTRA_SUBPAGE_PDF_LINKS_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
-      }
+      const saved = loadJsonFromStorage(STORAGE_EXTRA_SUBPAGE_PDF_LINKS_KEY, {});
+      return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
     }
-
-    function saveExtraSubPagePdfLinksToLocalStorage(map) {
-      safeSetLocalStorage(STORAGE_EXTRA_SUBPAGE_PDF_LINKS_KEY, JSON.stringify(map));
+    function saveExtraSubPagePdfLinksToLocalStorage(obj) {
+      safeSetLocalStorage(STORAGE_EXTRA_SUBPAGE_PDF_LINKS_KEY, JSON.stringify(obj || {}));
     }
 
     function loadAdminPinFromLocalStorage() {
-      const saved = safeGetLocalStorage(STORAGE_ADMIN_PIN_KEY);
-      return saved && saved.trim().length >= 4 ? saved.trim() : DEFAULT_ADMIN_PIN;
+      const raw = safeGetLocalStorage(STORAGE_ADMIN_PIN_KEY);
+      return raw && raw.trim().length >= 4 ? raw.trim() : DEFAULT_ADMIN_PIN;
     }
-
     function saveAdminPinToLocalStorage(pin) {
-      safeSetLocalStorage(STORAGE_ADMIN_PIN_KEY, pin);
+      safeSetLocalStorage(STORAGE_ADMIN_PIN_KEY, String(pin || DEFAULT_ADMIN_PIN));
     }
 
-    // =========================================================================
-    // FIREBASE CLOUD SYNC ENGINE (ALL ADMIN UPDATES -> FIRESTORE)
-    // =========================================================================
     function buildFullAppConfigPayload() {
       return {
         deletedPostIds,
@@ -2349,20 +2300,32 @@
       };
     }
 
-    function syncAllAppConfigToCloud(extraFields = {}) {
+    function syncAllAppConfigToCloud(partialOverride) {
       if (!isCloudActive || !firestoreDb) return;
-      const payload = {
-        ...buildFullAppConfigPayload(),
-        ...extraFields
-      };
-      setDoc(doc(firestoreDb, "settings", "appConfig"), payload, { merge: true }).catch((err) => {
-        console.warn("AppConfig cloud sync warning:", err);
-      });
+      const payload = partialOverride
+        ? { ...partialOverride, updatedAt: Date.now() }
+        : buildFullAppConfigPayload();
+      setDoc(doc(firestoreDb, "settings", "appConfig"), payload, { merge: true }).catch(
+        handleFirestoreListenerError
+      );
     }
 
     function updateCloudBadgeUI() {
       const syncText = document.getElementById("syncStatusText");
       const adminBadge = document.getElementById("adminCloudBadge");
+      const permBox = document.getElementById("firebasePermissionWarningBox");
+      if (permBox) {
+        permBox.classList.toggle("hidden", !hasFirestorePermissionError);
+      }
+
+      if (hasFirestorePermissionError) {
+        if (syncText) syncText.textContent = "Cloud Permission Needed";
+        if (adminBadge) {
+          adminBadge.innerHTML = `<i class="fas fa-exclamation-triangle text-amber-300"></i> Firestore Rules လိုအပ်နေသည်`;
+        }
+        return;
+      }
+
       if (isCloudActive) {
         if (syncText) syncText.textContent = "Cloud Sync Active";
         if (adminBadge) {
@@ -2376,7 +2339,22 @@
       }
     }
 
+    function handleFirestoreListenerError(err) {
+      if (err && (err.code === "permission-denied" || String(err.message || "").includes("permission"))) {
+        hasFirestorePermissionError = true;
+        updateCloudBadgeUI();
+      }
+    }
+
+    window.copyFirestoreRulesSnippet = function () {
+      const snippetEl = document.getElementById("firestoreRulesSnippet");
+      if (!snippetEl) return;
+      copyTextFallback(snippetEl.textContent || "");
+      showToast("Firestore Rules ကို Copy ကူးပြီးပါပြီ!");
+    };
+
     async function initOptionalFirebase() {
+      hasFirestorePermissionError = false;
       let configObj = null;
       try {
         const raw = safeGetLocalStorage(STORAGE_FIREBASE_KEY);
@@ -2416,10 +2394,49 @@
         isCloudActive = true;
         updateCloudBadgeUI();
 
+        // Real-time listener for all sermons/posts
+        onSnapshot(
+          collection(firestoreDb, "dhamma_posts"),
+          (snapshot) => {
+            hasFirestorePermissionError = false;
+            updateCloudBadgeUI();
+            const cloudPosts = [];
+            snapshot.forEach((docSnap) => {
+              const d = docSnap.data();
+              if (d && d.id && !deletedPostIds.includes(d.id)) {
+                cloudPosts.push(d);
+              }
+            });
+
+            if (cloudPosts.length > 0) {
+              const mergedMap = new Map();
+              posts.forEach((p) => {
+                if (p && p.id && !deletedPostIds.includes(p.id)) {
+                  mergedMap.set(p.id, p);
+                }
+              });
+              cloudPosts.forEach((cp) => {
+                const existing = mergedMap.get(cp.id);
+                if (!existing || (cp.updatedAt || cp.createdAt || 0) >= (existing.updatedAt || existing.createdAt || 0)) {
+                  mergedMap.set(cp.id, cp);
+                }
+              });
+              posts = Array.from(mergedMap.values()).sort(
+                (a, b) => (b.createdAt || 0) - (a.createdAt || 0)
+              );
+              savePostsToLocalStorage(posts);
+              refreshAllViews();
+            }
+          },
+          handleFirestoreListenerError
+        );
+
         // Real-time listener for all custom categories (13th+ categories)
         onSnapshot(
           collection(firestoreDb, "dhamma_categories"),
           (snapshot) => {
+            hasFirestorePermissionError = false;
+            updateCloudBadgeUI();
             const cloudCats = [];
             snapshot.forEach((docSnap) => {
               const d = docSnap.data();
@@ -2440,7 +2457,7 @@
             initAdminSelectors();
             refreshAllViews();
           },
-          () => {}
+          handleFirestoreListenerError
         );
 
         // Real-time listener for category images
@@ -2460,7 +2477,7 @@
               refreshAllViews();
             }
           },
-          () => {}
+          handleFirestoreListenerError
         );
 
         // Real-time listener for all settings & extra pages
@@ -2549,7 +2566,7 @@
             window.populateAdminSubPageSelect();
             refreshAllViews();
           },
-          () => {}
+          handleFirestoreListenerError
         );
       } catch (err) {
         console.warn("Firebase initialization fallback to local storage:", err);
