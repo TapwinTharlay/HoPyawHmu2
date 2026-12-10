@@ -2475,8 +2475,18 @@
               saveDeletedPostIdsToLocalStorage(deletedPostIds);
               savePostsToLocalStorage(posts);
             }
-            if (Array.isArray(data.customCategories) && data.customCategories.length > 0) {
-              customCategories = data.customCategories;
+            if (Array.isArray(data.customCategories)) {
+              const localCustoms = loadCustomCategoriesFromLocalStorage();
+              const mergedMap = new Map();
+              data.customCategories.forEach((c) => {
+                if (c && c.id) mergedMap.set(c.id, c);
+              });
+              localCustoms.forEach((c) => {
+                if (c && c.id && !mergedMap.has(c.id)) {
+                  mergedMap.set(c.id, c);
+                }
+              });
+              customCategories = Array.from(mergedMap.values());
               saveCustomCategoriesToLocalStorage(customCategories);
             }
             if (data.customCategoryTitles && typeof data.customCategoryTitles === "object") {
@@ -2484,7 +2494,8 @@
               saveCategoryTitlesToLocalStorage(customCategoryTitles);
             }
             if (data.customCategoryImages && typeof data.customCategoryImages === "object") {
-              customCategoryImages = { ...customCategoryImages, ...data.customCategoryImages };
+              const localImgs = loadCategoryImagesFromLocalStorage();
+              customCategoryImages = { ...data.customCategoryImages, ...localImgs };
               saveCategoryImagesToLocalStorage(customCategoryImages);
             }
             if (Array.isArray(data.customFonts)) {
@@ -4840,7 +4851,8 @@
         title,
         image: pendingNewCategoryImageDataUrl || ""
       };
-      customCategories.push(newCat);
+      const latestCustoms = loadCustomCategoriesFromLocalStorage();
+      customCategories = [...latestCustoms, newCat];
       saveCustomCategoriesToLocalStorage(customCategories);
 
       if (pendingNewCategoryImageDataUrl) {
@@ -4860,8 +4872,13 @@
       pendingNewCategoryImageDataUrl = "";
       const prev = document.getElementById("newCategoryImgPreview");
       const lbl = document.getElementById("newCategoryImgLabel");
-      if (prev) prev.classList.add("hidden");
+      if (prev) {
+        prev.src = "";
+        prev.classList.add("hidden");
+      }
       if (lbl) lbl.textContent = "ပုံရွေးချယ်ရန် (Optional)";
+      const fileInp = document.getElementById("newCategoryImgInput");
+      if (fileInp) fileInp.value = "";
 
       initAdminSelectors();
       refreshAllViews();
