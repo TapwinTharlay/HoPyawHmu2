@@ -587,6 +587,11 @@
             </button>
 
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button id="detailNextPostBtn" type="button" onclick="openNextDetailPost()"
+                class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] sm:text-xs font-bold flex items-center gap-1 shadow-sm transition whitespace-nowrap">
+                <span>နောက်တစ်ပုဒ်</span>
+                <i class="fas fa-arrow-right"></i>
+              </button>
               <button type="button" onclick="copyCurrentDetailPost()"
                 class="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 shadow-sm transition whitespace-nowrap">
                 <i class="fas fa-copy"></i>
@@ -3392,48 +3397,80 @@
         quickEditBtn.classList.toggle("hidden", !isAdminUnlocked);
       }
 
+      const nextPostBtn = document.getElementById("detailNextPostBtn");
+      if (nextPostBtn) {
+        const siblingPosts = posts.filter((p) => p.categoryId === post.categoryId);
+        const currentIdx = siblingPosts.findIndex((p) => p.id === post.id);
+        const hasNext = currentIdx !== -1 && currentIdx < siblingPosts.length - 1;
+        nextPostBtn.classList.toggle("hidden", !hasNext);
+      }
+
+      const scrollBody = document.getElementById("postDetailScrollBody");
+      if (scrollBody) {
+        scrollBody.scrollTop = 0;
+      }
+
       syncFontSwitcherLabel();
       syncBookmarkBadges();
     }
 
-    window.quickEditCurrentDetailPost = function () {
-      const post = posts.find((p) => p.id === selectedPostId);
-      if (!post) return;
-      document.getElementById("postDetailContent")?.classList.add("hidden");
-      document.getElementById("detailInlineEditPanel")?.classList.remove("hidden");
-      const titleInp = document.getElementById("inlineEditTitleInput");
-      const contentInp = document.getElementById("inlineEditContentInput");
-      if (titleInp) titleInp.value = post.title || "";
-      if (contentInp) contentInp.value = post.content || "";
+    window.cancelInlinePostEdit = function () {
+      const panel = document.getElementById("detailInlineEditPanel");
+      const contentEl = document.getElementById("postDetailContent");
+      if (panel) panel.classList.add("hidden");
+      if (contentEl) contentEl.classList.remove("hidden");
     };
 
-    window.cancelInlinePostEdit = function () {
-      document.getElementById("detailInlineEditPanel")?.classList.add("hidden");
-      document.getElementById("postDetailContent")?.classList.remove("hidden");
+    window.quickEditCurrentDetailPost = function () {
+      if (!isAdminUnlocked) return;
+      const post = posts.find((p) => p.id === selectedPostId);
+      if (!post) return;
+
+      const panel = document.getElementById("detailInlineEditPanel");
+      const contentEl = document.getElementById("postDetailContent");
+      const titleInp = document.getElementById("inlineEditTitleInput");
+      const bodyInp = document.getElementById("inlineEditContentInput");
+
+      if (titleInp) titleInp.value = post.title || "";
+      if (bodyInp) bodyInp.value = post.content || "";
+      if (contentEl) contentEl.classList.add("hidden");
+      if (panel) panel.classList.remove("hidden");
+      setTimeout(() => titleInp?.focus(), 40);
     };
 
     window.saveInlinePostEdit = function () {
-      const postIndex = posts.findIndex((p) => p.id === selectedPostId);
-      if (postIndex === -1) return;
-      const newTitle = (document.getElementById("inlineEditTitleInput")?.value || "").trim();
-      const newContent = (document.getElementById("inlineEditContentInput")?.value || "").trim();
-      if (!newTitle || !newContent) {
-        showToast("ခေါင်းစဉ်နှင့် စာသား ဖြည့်သွင်းပါ");
+      const postIdx = posts.findIndex((p) => p.id === selectedPostId);
+      if (postIdx === -1) return;
+
+      const titleInp = document.getElementById("inlineEditTitleInput");
+      const bodyInp = document.getElementById("inlineEditContentInput");
+      const nextTitle = (titleInp?.value || "").trim();
+      const nextContent = (bodyInp?.value || "").trim();
+
+      if (!nextTitle || !nextContent) {
+        showToast("ခေါင်းစဉ်နှင့် တရားစာသား ဖြည့်သွင်းပါ");
         return;
       }
-      posts[postIndex] = {
-        ...posts[postIndex],
-        title: newTitle,
-        content: newContent,
+
+      posts[postIdx] = {
+        ...posts[postIdx],
+        title: nextTitle,
+        content: nextContent,
         updatedAt: Date.now()
       };
+
+      const updatedPost = posts[postIdx];
       savePostsToLocalStorage(posts);
-      if (isCloudActive && firestoreDb) {
-        setDoc(doc(firestoreDb, "dhamma_posts", posts[postIndex].id), posts[postIndex], { merge: true }).catch(() => {});
+      if (isCloudActive && firestoreDb && updatedPost?.id) {
+        setDoc(doc(firestoreDb, "dhamma_posts", updatedPost.id), updatedPost, { merge: true }).catch(() => {});
       }
+
+      const headerTitle = document.getElementById("headerTitle");
+      if (headerTitle) headerTitle.textContent = updatedPost.title;
+
       window.cancelInlinePostEdit();
       renderPostDetailView();
-      showToast("တရားစာ ပြင်ဆင်ပြီးပါပြီ!");
+      showToast("တရားစာ ပြင်ဆင်သိမ်းဆည်းပြီးပါပြီ!");
     };
 
     window.copyCurrentDetailPost = function () {
@@ -3443,18 +3480,40 @@
       showToast("တရားစာသားကို ကူးယူပြီးပါပြီ!");
     };
 
-    window.shareCurrentDetailPost = function () {
+    window.shareCurrentDetailPost = async function () {
       const post = posts.find((p) => p.id === selectedPostId);
       if (!post) return;
+
       currentSharePost = post;
-      const cat = getAllCategories().find((c) => c.id === post.categoryId);
-      document.getElementById("sharePreviewCategory").textContent = cat?.title || "ဓမ္မမှတ်စု";
-      document.getElementById("sharePreviewTitle").textContent = post.title || "";
-      document.getElementById("sharePreviewSnippet").textContent = post.content || "";
+      const allCats = getAllCategories();
+      const cat = allCats.find((c) => c.id === post.categoryId);
+
+      const catBadge = document.getElementById("sharePreviewCategory");
+      const titleEl = document.getElementById("sharePreviewTitle");
+      const snippetEl = document.getElementById("sharePreviewSnippet");
+      if (catBadge) catBadge.textContent = cat?.title || "ဓမ္မမှတ်စု";
+      if (titleEl) titleEl.textContent = post.title || "";
+      if (snippetEl) snippetEl.textContent = post.content || "";
+
       const modal = document.getElementById("shareChooserModal");
       if (modal) {
         modal.classList.remove("hidden");
         modal.classList.add("flex");
+      }
+    };
+
+    window.openNextDetailPost = function () {
+      const currentPost = posts.find((p) => p.id === selectedPostId);
+      if (!currentPost) return;
+      const siblingPosts = posts.filter((p) => p.categoryId === currentPost.categoryId);
+      const currentIdx = siblingPosts.findIndex((p) => p.id === currentPost.id);
+      if (currentIdx !== -1 && currentIdx < siblingPosts.length - 1) {
+        const nextPost = siblingPosts[currentIdx + 1];
+        selectedPostId = nextPost.id;
+        window.cancelInlinePostEdit();
+        const headerTitle = document.getElementById("headerTitle");
+        if (headerTitle) headerTitle.textContent = nextPost.title || "တရားတော် အပြည့်အစုံ";
+        renderPostDetailView();
       }
     };
 
