@@ -2416,29 +2416,29 @@
         isCloudActive = true;
         updateCloudBadgeUI();
 
-        // Real-time listener for all sermon posts
+        // Real-time listener for all custom categories (13th+ categories)
         onSnapshot(
-          collection(firestoreDb, "dhamma_posts"),
+          collection(firestoreDb, "dhamma_categories"),
           (snapshot) => {
-            const cloudPosts = [];
+            const cloudCats = [];
             snapshot.forEach((docSnap) => {
               const d = docSnap.data();
-              if (d && d.id && !deletedPostIds.includes(d.id)) {
-                cloudPosts.push(d);
+              if (d && d.id) {
+                cloudCats.push(d);
               }
             });
-            if (cloudPosts.length > 0) {
-              const map = new Map();
-              posts.forEach((p) => {
-                if (!deletedPostIds.includes(p.id)) map.set(p.id, p);
-              });
-              cloudPosts.forEach((cp) => {
-                if (!deletedPostIds.includes(cp.id)) map.set(cp.id, cp);
-              });
-              posts = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-              savePostsToLocalStorage(posts);
-              refreshAllViews();
-            }
+            const localCustoms = loadCustomCategoriesFromLocalStorage();
+            const mergedMap = new Map();
+            cloudCats.forEach((c) => mergedMap.set(c.id, c));
+            localCustoms.forEach((c) => {
+              if (c && c.id && !mergedMap.has(c.id)) {
+                mergedMap.set(c.id, c);
+              }
+            });
+            customCategories = Array.from(mergedMap.values());
+            saveCustomCategoriesToLocalStorage(customCategories);
+            initAdminSelectors();
+            refreshAllViews();
           },
           () => {}
         );
@@ -4855,6 +4855,13 @@
       customCategories = [...latestCustoms, newCat];
       saveCustomCategoriesToLocalStorage(customCategories);
 
+      if (isCloudActive && firestoreDb) {
+        setDoc(doc(firestoreDb, "dhamma_categories", catId), {
+          ...newCat,
+          updatedAt: Date.now()
+        }, { merge: true }).catch(() => {});
+      }
+
       if (pendingNewCategoryImageDataUrl) {
         customCategoryImages[catId] = pendingNewCategoryImageDataUrl;
         saveCategoryImagesToLocalStorage(customCategoryImages);
@@ -4975,6 +4982,9 @@
       saveCustomCategoriesToLocalStorage(customCategories);
       saveCategoryImagesToLocalStorage(customCategoryImages);
       saveCategoryTitlesToLocalStorage(customCategoryTitles);
+      if (isCloudActive && firestoreDb) {
+        deleteDoc(doc(firestoreDb, "dhamma_categories", catId)).catch(() => {});
+      }
       syncAllAppConfigToCloud({ customCategories, customCategoryImages, customCategoryTitles });
       initAdminSelectors();
       refreshAllViews();
