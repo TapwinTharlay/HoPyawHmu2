@@ -987,22 +987,192 @@
             </div>
 
             <div id="drawerSaveSuccessBanner"
-              class="hidden mt-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <i class="fas fa-check-circle text-emerald-600 text-base shrink-0"></i>
-                <span>Drawer အချက်အလက်များ သိမ်းဆည်းပြီးပါပြီ (Form ကို ရှင်းလင်းပြီးပါပြီ)။</span>
-              </div>
-              <button type="button" onclick="document.getElementById('drawerSaveSuccessBanner').classList.add('hidden')" class="text-emerald-600 hover:text-emerald-800 px-1">
-                <i class="fas fa-times"></i>
-              </button>
+            class="hidden mt-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i class="fas fa-check-circle text-emerald-600 text-base shrink-0"></i>
+              <span>Drawer အချက်အလက်များ သိမ်းဆည်းပြီးပါပြီ (Form ကို ရှင်းလင်းပြီးပါပြီ)။</span>
             </div>
-          </form>
+            <button type="button" onclick="document.getElementById('drawerSaveSuccessBanner').classList.add('hidden')" class="text-emerald-600 hover:text-emerald-800 px-1">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Extra Drawer Page & Subpages Manager -->
+      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+        <div class="border-b border-slate-100 pb-3 flex items-center justify-between gap-2">
+          <div>
+            <h3 class="mm-title text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+              <i class="fas fa-layer-group text-[#0288D1]"></i>
+              <span>သီးသန့် စာမျက်နှာ နှင့် Grid Subpages စီမံခန့်ခွဲမှု</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Extra Page ခေါင်းစဉ်၊ Grid Card များ၊ Subpage ပို့စ်များနှင့် PDF Download Link များကို စီမံနိုင်ပါသည်။
+            </p>
+          </div>
+          <button type="button" onclick="window.openExtraDrawerPage()"
+            class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0288D1] border border-sky-200 text-xs font-bold shrink-0 transition">
+            Page ကြည့်ရန်
+          </button>
         </div>
-      </section>
 
-    </main>
+        <form onsubmit="window.handleSaveExtraPageHeaderSettings(event)" class="bg-slate-50/90 rounded-2xl p-4 border border-slate-200/80 space-y-3">
+          <div>
+            <label for="adminExtraPageTitleInput" class="block text-xs font-bold text-slate-700 mb-1">
+              Extra Page ခေါင်းစဉ်
+            </label>
+            <input id="adminExtraPageTitleInput" type="text"
+              class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#0288D1] px-3 py-2 text-sm text-slate-800 outline-none mm-title" />
+          </div>
+          <div>
+            <label for="adminExtraPageIntroInput" class="block text-xs font-bold text-slate-700 mb-1">
+              Extra Page မိတ်ဆက် စာသား
+            </label>
+            <textarea id="adminExtraPageIntroInput" rows="2"
+              class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#0288D1] p-3 text-sm text-slate-800 outline-none mm-text"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit"
+              class="px-4 py-2 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs font-bold shadow transition">
+              စာမျက်နှာ စာသား သိမ်းမည်
+            </button>
+          </div>
+        </form>
 
-    <!-- MODAL: EDIT EXTRA DRAWER GRID CARD -->
+        <form onsubmit="window.handleAddExtraDrawerGridCard(event)" class="bg-sky-50/70 rounded-2xl p-4 border border-sky-200/80 space-y-3">
+          <p class="text-xs font-bold text-[#01579B]">Grid Card အသစ် ထည့်ရန်</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="newExtraGridTitleInput" class="block text-xs font-bold text-slate-700 mb-1">
+                Grid ခေါင်းစဉ် <span class="text-rose-500">*</span>
+              </label>
+              <input id="newExtraGridTitleInput" type="text" required
+                class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#0288D1] px-3 py-2 text-sm text-slate-800 outline-none mm-title" />
+            </div>
+            <div>
+              <label for="newExtraGridBadgeInput" class="block text-xs font-bold text-slate-700 mb-1">
+                Badge စာသား
+              </label>
+              <input id="newExtraGridBadgeInput" type="text" placeholder="ဥပမာ - Page 4"
+                class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#0288D1] px-3 py-2 text-sm text-slate-800 outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="newExtraGridSubtitleInput" class="block text-xs font-bold text-slate-700 mb-1">
+                အကျဉ်းချုပ် စာသား
+              </label>
+              <input id="newExtraGridSubtitleInput" type="text"
+                class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#0288D1] px-3 py-2 text-sm text-slate-800 outline-none mm-title" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Grid ပုံရိပ်</label>
+              <div class="flex items-center gap-2">
+                <label class="flex-1 cursor-pointer flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-dashed border-sky-300 bg-white hover:bg-sky-50 text-[#0288D1] font-semibold text-xs transition">
+                  <i class="fas fa-image"></i>
+                  <span id="newExtraGridImgLabel">ပုံရွေးချယ်ရန် (Optional)</span>
+                  <input type="file" accept="image/*" onchange="window.handleNewExtraGridImageSelect(event)" class="hidden" />
+                </label>
+                <img id="newExtraGridImgPreview" src="" alt="Preview"
+                  class="hidden w-10 h-10 rounded-xl object-cover border border-slate-300 bg-white shrink-0" />
+              </div>
+            </div>
+          </div>
+          <div>
+            <label for="newExtraGridBodyInput" class="block text-xs font-bold text-slate-700 mb-1">
+              Subpage အသေးစိတ် စာသား
+            </label>
+            <textarea id="newExtraGridBodyInput" rows="2"
+              class="w-full rounded-xl border border-slate-300 bg-white focus:border-[#0288D1] p-3 text-sm text-slate-800 outline-none mm-text"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit"
+              class="px-5 py-2.5 rounded-xl bg-[#0288D1] hover:bg-[#0277BD] text-white text-xs sm:text-sm font-bold shadow transition">
+              Grid Card အသစ် ထည့်မည်
+            </button>
+          </div>
+        </form>
+
+        <div id="adminExtraGridCardsList" class="space-y-2.5"></div>
+
+        <form onsubmit="window.handleAdminSubPageAddPostCard(event)" class="bg-amber-50/60 rounded-2xl p-4 border border-amber-200/80 space-y-3">
+          <p class="text-xs font-bold text-amber-900">Subpage ထဲသို့ တရားပို့စ် / စာအုပ်ကတ် အသစ်ထည့်ရန်</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="adminSubPageTargetSelect" class="block text-xs font-bold text-slate-700 mb-1">
+                သက်ဆိုင်ရာ Grid Page
+              </label>
+              <select id="adminSubPageTargetSelect"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 outline-none mm-title"></select>
+            </div>
+            <div>
+              <label for="adminSubPagePostTitleInput" class="block text-xs font-bold text-slate-700 mb-1">
+                ပို့စ် / စာအုပ် ခေါင်းစဉ် <span class="text-rose-500">*</span>
+              </label>
+              <input id="adminSubPagePostTitleInput" type="text" required
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none mm-title" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="adminSubPagePostDetailInput" class="block text-xs font-bold text-slate-700 mb-1">
+                အကျဉ်းချုပ်
+              </label>
+              <input id="adminSubPagePostDetailInput" type="text"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none mm-title" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ကတ်ပုံရိပ်</label>
+              <div class="flex items-center gap-2">
+                <label class="flex-1 cursor-pointer flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-dashed border-amber-300 bg-white hover:bg-amber-50 text-amber-800 font-semibold text-xs transition">
+                  <i class="fas fa-image"></i>
+                  <span id="adminSubPagePostImgLabel">ပုံရွေးချယ်ရန် (Optional)</span>
+                  <input type="file" accept="image/*" onchange="window.handleAdminSubPagePostImageSelect(event)" class="hidden" />
+                </label>
+                <img id="adminSubPagePostImgPreview" src="" alt="Preview"
+                  class="hidden w-10 h-10 rounded-xl object-cover border border-slate-300 bg-white shrink-0" />
+              </div>
+            </div>
+          </div>
+          <div>
+            <label for="adminSubPagePostContentInput" class="block text-xs font-bold text-slate-700 mb-1">
+              တရားစာသား အပြည့်အစုံ
+            </label>
+            <textarea id="adminSubPagePostContentInput" rows="3"
+              class="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-800 outline-none mm-text"></textarea>
+          </div>
+          <div>
+            <label for="adminSubPagePostPdfUrlInput" class="block text-xs font-bold text-slate-700 mb-1">
+              PDF Download Link (Optional)
+            </label>
+            <input id="adminSubPagePostPdfUrlInput" type="url" placeholder="https://drive.google.com/file/d/..."
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none" />
+          </div>
+          <div class="flex justify-end">
+            <button type="submit"
+              class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow transition">
+              Subpage ပို့စ် ထည့်မည်
+            </button>
+          </div>
+        </form>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-bold text-slate-700">Subpage ပို့စ်များ၏ PDF Download Link များ</span>
+            <select id="adminSubPagePdfFilterSelect" onchange="window.renderAdminSubPagePostsPdfList()"
+              class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none">
+              <option value="all">စာမျက်နှာအားလုံး ပြရန်</option>
+            </select>
+          </div>
+          <div id="adminSubPagePostsPdfList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: EDIT EXTRA DRAWER GRID CARD -->
     <div id="editExtraGridModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]">
       <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -2448,11 +2618,18 @@ service cloud.firestore {
             const mergedMap = new Map();
             cloudCats.forEach((c) => mergedMap.set(c.id, c));
             localCustoms.forEach((c) => {
-              if (c && c.id && !mergedMap.has(c.id)) {
-                mergedMap.set(c.id, c);
+              if (c && c.id) {
+                const existing = mergedMap.get(c.id);
+                if (!existing || (c.updatedAt || 0) >= (existing.updatedAt || 0)) {
+                  mergedMap.set(c.id, c);
+                }
               }
             });
-            customCategories = Array.from(mergedMap.values());
+            customCategories = Array.from(mergedMap.values()).sort((a, b) => {
+              const tA = Number(String(a.id || "").replace("custom_cat_", "")) || a.createdAt || a.updatedAt || 0;
+              const tB = Number(String(b.id || "").replace("custom_cat_", "")) || b.createdAt || b.updatedAt || 0;
+              return tA - tB;
+            });
             saveCustomCategoriesToLocalStorage(customCategories);
             initAdminSelectors();
             refreshAllViews();
@@ -2503,7 +2680,11 @@ service cloud.firestore {
                   mergedMap.set(c.id, c);
                 }
               });
-              customCategories = Array.from(mergedMap.values());
+              customCategories = Array.from(mergedMap.values()).sort((a, b) => {
+                const tA = Number(String(a.id || "").replace("custom_cat_", "")) || a.createdAt || a.updatedAt || 0;
+                const tB = Number(String(b.id || "").replace("custom_cat_", "")) || b.createdAt || b.updatedAt || 0;
+                return tA - tB;
+              });
               saveCustomCategoriesToLocalStorage(customCategories);
             }
             if (data.customCategoryTitles && typeof data.customCategoryTitles === "object") {
@@ -2659,7 +2840,12 @@ service cloud.firestore {
         ...c,
         title: customCategoryTitles[c.id] || c.title
       }));
-      const customList = (customCategories || []).map((c) => ({
+      const sortedCustoms = [...(customCategories || [])].sort((a, b) => {
+        const tA = Number(String(a.id || "").replace("custom_cat_", "")) || a.createdAt || a.updatedAt || 0;
+        const tB = Number(String(b.id || "").replace("custom_cat_", "")) || b.createdAt || b.updatedAt || 0;
+        return tA - tB;
+      });
+      const customList = sortedCustoms.map((c) => ({
         ...c,
         title: customCategoryTitles[c.id] || c.title
       }));
@@ -4418,6 +4604,15 @@ service cloud.firestore {
             await setDoc(doc(firestoreDb, "dhamma_posts", post.id), post, { merge: true });
           }
         }
+        for (const cat of customCategories) {
+          if (cat && cat.id) {
+            await setDoc(
+              doc(firestoreDb, "dhamma_categories", cat.id),
+              { ...cat, updatedAt: Date.now() },
+              { merge: true }
+            );
+          }
+        }
         for (const [catId, imgUrl] of Object.entries(customCategoryImages)) {
           if (catId && imgUrl) {
             await setDoc(
@@ -4866,7 +5061,8 @@ service cloud.firestore {
       const newCat = {
         id: catId,
         title,
-        image: pendingNewCategoryImageDataUrl || ""
+        image: pendingNewCategoryImageDataUrl || "",
+        createdAt: Date.now()
       };
       const latestCustoms = loadCustomCategoriesFromLocalStorage();
       customCategories = [...latestCustoms, newCat];
