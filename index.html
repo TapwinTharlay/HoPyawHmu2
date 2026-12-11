@@ -1157,6 +1157,83 @@
           </div>
         </form>
 
+        <!-- Edit Existing Subpage Post Card Form (Shown when editing) -->
+        <form id="adminEditSubPagePostForm" onsubmit="window.handleAdminSubPageSaveEditPostCard(event)"
+          class="hidden bg-emerald-50/80 rounded-2xl p-4 border-2 border-emerald-300 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5">
+              <i class="fas fa-edit"></i>
+              <span>တင်ပြီးသား Subpage ပို့စ် ပြင်ဆင်ရန်</span>
+            </p>
+            <button type="button" onclick="window.cancelAdminSubPageEditPostCard()"
+              class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold transition">
+              မပြင်တော့ပါ
+            </button>
+          </div>
+
+          <input type="hidden" id="editSubPageParentId" value="" />
+          <input type="hidden" id="editSubPageCardIndex" value="" />
+          <input type="hidden" id="editSubPagePostIndex" value="0" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="editSubPagePostTitleInput" class="block text-xs font-bold text-slate-700 mb-1">
+                ပို့စ် / စာအုပ် ခေါင်းစဉ် <span class="text-rose-500">*</span>
+              </label>
+              <input id="editSubPagePostTitleInput" type="text" required
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none mm-title" />
+            </div>
+            <div>
+              <label for="editSubPagePostDetailInput" class="block text-xs font-bold text-slate-700 mb-1">
+                အကျဉ်းချုပ်
+              </label>
+              <input id="editSubPagePostDetailInput" type="text"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none mm-title" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ကတ်ပုံရိပ် ပြောင်းလဲရန် (Optional)</label>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <label class="cursor-pointer flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-dashed border-emerald-400 bg-white hover:bg-emerald-50 text-emerald-800 font-semibold text-xs transition">
+                <i class="fas fa-image"></i>
+                <span id="editSubPagePostImgLabel">ပုံအသစ် ရွေးချယ်ရန်</span>
+                <input type="file" accept="image/*" onchange="window.handleEditSubPagePostImageSelect(event)" class="hidden" />
+              </label>
+              <img id="editSubPagePostImgPreview" src="" alt="Preview"
+                class="hidden w-12 h-16 rounded-xl object-cover border border-slate-300 bg-white shrink-0" />
+              <button type="button" onclick="window.clearEditSubPagePostImage()"
+                class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold transition">
+                ပုံရှင်းရန်
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="editSubPagePostContentInput" class="block text-xs font-bold text-slate-700 mb-1">
+              တရားစာသား အပြည့်အစုံ
+            </label>
+            <textarea id="editSubPagePostContentInput" rows="4"
+              class="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-800 outline-none mm-text"></textarea>
+          </div>
+
+          <div>
+            <label for="editSubPagePostPdfUrlInput" class="block text-xs font-bold text-slate-700 mb-1">
+              PDF Download Link (Optional)
+            </label>
+            <input id="editSubPagePostPdfUrlInput" type="url" placeholder="https://drive.google.com/file/d/..."
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none" />
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button type="submit"
+              class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
+              <i class="fas fa-save"></i>
+              <span>ပြင်ဆင်ချက် သိမ်းဆည်းမည်</span>
+            </button>
+          </div>
+        </form>
+
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="text-xs font-bold text-slate-700">Subpage ပို့စ်များ၏ PDF Download Link များ</span>
@@ -2293,6 +2370,8 @@ service cloud.firestore {
     let pendingUploadedFontDataUrl = "";
     let pendingNewExtraGridImageDataUrl = "";
     let pendingAdminSubPagePostImageDataUrl = "";
+    let pendingEditSubPagePostImageDataUrl = "";
+    let clearEditSubPagePostImageFlag = false;
 
     let isDrawerOpen = false;
     let isLightboxOpen = false;
@@ -3061,68 +3140,9 @@ service cloud.firestore {
         return;
       }
 
-      if (currentView === "category") {
-        document.getElementById("userCategoryView")?.classList.remove("hidden");
-        if (leftIcon) leftIcon.className = "fas fa-arrow-left text-xl";
-        renderCategoryPostsView();
-      } else if (currentView === "postDetail") {
-        document.getElementById("userPostDetailView")?.classList.remove("hidden");
-        if (leftIcon) leftIcon.className = "fas fa-arrow-left text-xl";
-        const post = posts.find((p) => p.id === selectedPostId);
-        if (headerTitle) headerTitle.textContent = post?.title || "တရားတော် အပြည့်အစုံ";
-        renderPostDetailView();
-      } else if (currentView === "search") {
-        document.getElementById("globalSearchView")?.classList.remove("hidden");
-        if (leftIcon) leftIcon.className = "fas fa-arrow-left text-xl";
-        if (headerTitle) headerTitle.textContent = "တရားစာ ရှာဖွေရန်";
-        renderGlobalSearchResults(document.getElementById("globalSearchInput")?.value || "");
-      } else if (currentView === "bookmarks") {
-        document.getElementById("bookmarksView")?.classList.remove("hidden");
-        if (leftIcon) leftIcon.className = "fas fa-arrow-left text-xl";
-        if (headerTitle) headerTitle.textContent = "Bookmark တရားစာများ";
-        renderBookmarksView();
-      } else if (currentView === "extraPage") {
-        document.getElementById("extraDrawerPageView")?.classList.remove("hidden");
-        if (leftIcon) leftIcon.className = "fas fa-arrow-left text-xl";
-        if (headerTitle) headerTitle.textContent = extraPageMeta.title || "တရားစာအုပ်များ စုစည်းရာ";
-        applyExtraPageMetaToUI();
-        window.renderExtraDrawerGridView();
-      } else if (currentView === "extraSubPage") {
-        document.getElementById("extraGridSubPageView")?.classList.remove("hidden");
-        if (leftIcon) leftIcon.className = "fas fa-arrow-left text-xl";
-        const item = getAllExtraDrawerGridItems().find((i) => i.id === selectedExtraGridItemId);
-        if (headerTitle) headerTitle.textContent = item?.title || "သီးသန့် စာမျက်နှာ";
-        window.renderExtraGridSubPageView();
-      } else if (currentView === "extraSubPagePosts") {
-        document.getElementById("extraSubPagePostsView")?.classList.remove("hidden");
-        if (leftIcon) leftIcon.className = "fas fa-arrow-left text-xl";
-        window.renderExtraSubPagePostsView();
-      } else {
-        currentView = "home";
-        document.getElementById("userHomeView")?.classList.remove("hidden");
-        if (leftIcon) leftIcon.className = "fas fa-bars text-xl";
-        if (headerTitle) headerTitle.textContent = "ဟောပြောမှုဆိုင်ရာဓမ္မမှတ်စုများ";
-        renderCategoryGrid(document.getElementById("homeSearchInput")?.value || "");
-      }
+      refreshAllViews();
     };
 
-    function refreshAllViews() {
-      syncBookmarkBadges();
-      if (appMode === "admin") {
-        renderAdminPostsList();
-        renderAdminFontsList();
-        renderAdminCategoryImagesGrid();
-        renderAdminPresetIllustrationsGrid();
-        window.renderAdminExtraGridCardsList();
-        window.populateAdminSubPageSelect();
-        return;
-      }
-      window.switchAppMode("user");
-    }
-
-    // =========================================================================
-    // USER VIEWS: HOME, CATEGORY, READER, SEARCH, BOOKMARKS
-    // =========================================================================
     window.goHome = function (recordHistory = true) {
       window.toggleDrawer(false, false);
       appMode = "user";
@@ -3135,6 +3155,63 @@ service cloud.firestore {
         pushNavigationEntry(getCurrentNavigationSnapshot());
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function refreshAllViews() {
+      const leftIcon = document.getElementById("navLeftIcon");
+      const headerTitle = document.getElementById("headerTitle");
+      syncBookmarkBadges();
+      if (appMode === "admin") {
+        renderAdminPostsList();
+        renderAdminFontsList();
+        renderAdminCategoryImagesGrid();
+        renderAdminPresetIllustrationsGrid();
+        window.renderAdminExtraGridCardsList();
+        window.populateAdminSubPageSelect();
+        return;
+      }
+
+      if (leftIcon) {
+        leftIcon.className = currentView === "home" ? "fas fa-bars text-xl" : "fas fa-arrow-left text-xl";
+      }
+
+      if (currentView === "home") {
+        document.getElementById("userHomeView")?.classList.remove("hidden");
+        if (headerTitle) headerTitle.textContent = "ဟောပြောမှုဆိုင်ရာဓမ္မမှတ်စုများ";
+        renderCategoryGrid(document.getElementById("homeSearchInput")?.value || "");
+      } else if (currentView === "search") {
+        document.getElementById("globalSearchView")?.classList.remove("hidden");
+        if (headerTitle) headerTitle.textContent = "တရားတော်များ ရှာဖွေရန်";
+        window.renderGlobalSearchResults(document.getElementById("globalSearchInput")?.value || "");
+      } else if (currentView === "bookmarks") {
+        document.getElementById("bookmarksView")?.classList.remove("hidden");
+        if (headerTitle) headerTitle.textContent = "Bookmark တရားစာများ";
+        renderBookmarksView();
+      } else if (currentView === "extraPage") {
+        document.getElementById("extraDrawerPageView")?.classList.remove("hidden");
+        if (headerTitle) headerTitle.textContent = extraPageMeta.title || "တရားစာအုပ်များ စုစည်းရာ";
+        window.renderExtraDrawerGridView();
+      } else if (currentView === "extraSubPage") {
+        document.getElementById("extraGridSubPageView")?.classList.remove("hidden");
+        const activeGridItem = getAllExtraDrawerGridItems().find((i) => i.id === selectedExtraGridItemId);
+        if (headerTitle) headerTitle.textContent = activeGridItem?.title || "ရွေးချယ်ထားသော စာမျက်နှာ";
+        window.renderExtraGridSubPageView();
+      } else if (currentView === "extraSubPagePosts") {
+        document.getElementById("extraSubPagePostsView")?.classList.remove("hidden");
+        window.renderExtraSubPagePostsView();
+      } else if (currentView === "category") {
+        document.getElementById("userCategoryView")?.classList.remove("hidden");
+        renderCategoryPostsView();
+      } else if (currentView === "postDetail") {
+        document.getElementById("userPostDetailView")?.classList.remove("hidden");
+        const activePost = posts.find((p) => p.id === selectedPostId);
+        if (headerTitle) headerTitle.textContent = activePost?.title || "တရားတော် အပြည့်အစုံ";
+        renderPostDetailView();
+      }
+    };
+
+    window.openInternalBooksPage = function (recordHistory = true) {
+      window.openExtraDrawerPage(recordHistory);
     };
 
     window.filterHomeCategories = function (val) {
@@ -3873,13 +3950,20 @@ service cloud.firestore {
         (item) => !deletedExtraGridIds.includes(item.id)
       ).map((item) => {
         const ov = extraGridOverrides[item.id] || {};
+        const ovHighlights =
+          ov && typeof ov.highlightsMap === "object" && ov.highlightsMap !== null
+            ? ov.highlightsMap
+            : {};
+        const baseHighlights = (item.highlights || []).map((h, idx) =>
+          ovHighlights[idx] ? { ...h, ...ovHighlights[idx] } : h
+        );
         const extraHighlights = Array.isArray(customExtraSubPagePosts[item.id])
           ? customExtraSubPagePosts[item.id]
           : [];
         return {
           ...item,
           ...ov,
-          highlights: [...(item.highlights || []), ...extraHighlights]
+          highlights: [...baseHighlights, ...extraHighlights]
         };
       });
 
@@ -5690,6 +5774,258 @@ service cloud.firestore {
       showToast("PDF Download Link သိမ်းဆည်းပြီးပါပြီ!");
     };
 
+    window.handleEditSubPagePostImageSelect = function (event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      compressFileToDataUrl(file, (dataUrl) => {
+        pendingEditSubPagePostImageDataUrl = dataUrl;
+        clearEditSubPagePostImageFlag = false;
+        const prev = document.getElementById("editSubPagePostImgPreview");
+        const lbl = document.getElementById("editSubPagePostImgLabel");
+        if (prev) {
+          prev.src = dataUrl;
+          prev.classList.remove("hidden");
+        }
+        if (lbl) lbl.textContent = file.name;
+      });
+    };
+
+    window.clearEditSubPagePostImage = function () {
+      pendingEditSubPagePostImageDataUrl = "";
+      clearEditSubPagePostImageFlag = true;
+      const prev = document.getElementById("editSubPagePostImgPreview");
+      const lbl = document.getElementById("editSubPagePostImgLabel");
+      if (prev) {
+        prev.src = "";
+        prev.classList.add("hidden");
+      }
+      if (lbl) lbl.textContent = "ပုံအသစ် ရွေးချယ်ရန်";
+    };
+
+    window.startEditSubPagePostCard = function (parentId, cardIdx, postIdx = 0) {
+      const allItems = getAllExtraDrawerGridItems();
+      const item = allItems.find((i) => i.id === parentId);
+      const cards = Array.isArray(item?.highlights) ? item.highlights : [];
+      const card = cards[cardIdx];
+      if (!item || !card) return;
+
+      const postsList = Array.isArray(card.posts) ? card.posts : [];
+      const targetPost = postsList[postIdx] || {};
+      const pdfKey = getSubPagePdfKey(parentId, cardIdx, postIdx);
+      const currentPdf = extraSubPagePdfLinks[pdfKey] || targetPost.pdfUrl || "";
+
+      document.getElementById("editSubPageParentId").value = parentId;
+      document.getElementById("editSubPageCardIndex").value = String(cardIdx);
+      document.getElementById("editSubPagePostIndex").value = String(postIdx);
+      document.getElementById("editSubPagePostTitleInput").value =
+        targetPost.title || card.heading || "";
+      document.getElementById("editSubPagePostDetailInput").value = card.detail || "";
+      document.getElementById("editSubPagePostContentInput").value =
+        targetPost.content || card.detail || "";
+      document.getElementById("editSubPagePostPdfUrlInput").value = currentPdf;
+
+      pendingEditSubPagePostImageDataUrl = "";
+      clearEditSubPagePostImageFlag = false;
+      const currentImg = card.image || item.image || "";
+      const prev = document.getElementById("editSubPagePostImgPreview");
+      const lbl = document.getElementById("editSubPagePostImgLabel");
+      if (prev) {
+        if (currentImg) {
+          prev.src = currentImg;
+          prev.classList.remove("hidden");
+        } else {
+          prev.src = "";
+          prev.classList.add("hidden");
+        }
+      }
+      if (lbl) lbl.textContent = "ပုံအသစ် ရွေးချယ်ရန်";
+
+      const form = document.getElementById("adminEditSubPagePostForm");
+      if (form) {
+        form.classList.remove("hidden");
+        form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    };
+
+    window.cancelAdminSubPageEditPostCard = function () {
+      pendingEditSubPagePostImageDataUrl = "";
+      clearEditSubPagePostImageFlag = false;
+      document.getElementById("adminEditSubPagePostForm")?.classList.add("hidden");
+    };
+
+    window.handleAdminSubPageSaveEditPostCard = function (event) {
+      if (event) event.preventDefault();
+      const parentId = (document.getElementById("editSubPageParentId")?.value || "").trim();
+      const cardIdx = parseInt(document.getElementById("editSubPageCardIndex")?.value || "0", 10);
+      const postIdx = parseInt(document.getElementById("editSubPagePostIndex")?.value || "0", 10);
+
+      const nextTitle = (document.getElementById("editSubPagePostTitleInput")?.value || "").trim();
+      const nextDetail = (document.getElementById("editSubPagePostDetailInput")?.value || "").trim();
+      const nextContent = (document.getElementById("editSubPagePostContentInput")?.value || "").trim();
+      const nextPdfUrl = (document.getElementById("editSubPagePostPdfUrlInput")?.value || "").trim();
+
+      if (!parentId || !nextTitle) {
+        showToast("ပို့စ် ခေါင်းစဉ် ထည့်သွင်းပါ");
+        return;
+      }
+
+      const defaultItem = DEFAULT_EXTRA_DRAWER_GRID_ITEMS.find((i) => i.id === parentId);
+      const defaultCardsCount = Array.isArray(defaultItem?.highlights)
+        ? defaultItem.highlights.length
+        : 0;
+
+      const pdfKey = getSubPagePdfKey(parentId, cardIdx, postIdx);
+      if (nextPdfUrl) {
+        extraSubPagePdfLinks[pdfKey] = nextPdfUrl;
+      } else {
+        delete extraSubPagePdfLinks[pdfKey];
+      }
+      saveExtraSubPagePdfLinksToLocalStorage(extraSubPagePdfLinks);
+
+      if (cardIdx < defaultCardsCount && defaultItem) {
+        const baseCard = defaultItem.highlights[cardIdx] || {};
+        const prevOv = extraGridOverrides[parentId] || {};
+        const prevMap =
+          prevOv.highlightsMap && typeof prevOv.highlightsMap === "object"
+            ? { ...prevOv.highlightsMap }
+            : {};
+        const existingCardOv = prevMap[cardIdx] || baseCard;
+        const basePosts = Array.isArray(existingCardOv.posts)
+          ? [...existingCardOv.posts]
+          : Array.isArray(baseCard.posts)
+            ? [...baseCard.posts]
+            : [];
+
+        const existingPost = basePosts[postIdx] || {
+          title: baseCard.heading || "",
+          fileName: `dhamma_${cardIdx + 1}_${postIdx + 1}.txt`,
+          content: baseCard.detail || ""
+        };
+        basePosts[postIdx] = {
+          ...existingPost,
+          title: nextTitle,
+          content: nextContent || nextDetail,
+          pdfUrl: nextPdfUrl
+        };
+
+        let nextImg = existingCardOv.image || baseCard.image || "";
+        if (pendingEditSubPagePostImageDataUrl) {
+          nextImg = pendingEditSubPagePostImageDataUrl;
+        } else if (clearEditSubPagePostImageFlag) {
+          nextImg = "";
+        }
+
+        prevMap[cardIdx] = {
+          ...existingCardOv,
+          heading: postIdx === 0 ? nextTitle : existingCardOv.heading || baseCard.heading,
+          detail: nextDetail || existingCardOv.detail || baseCard.detail,
+          image: nextImg,
+          posts: basePosts
+        };
+
+        extraGridOverrides[parentId] = {
+          ...prevOv,
+          highlightsMap: prevMap
+        };
+        saveExtraGridOverridesToLocalStorage(extraGridOverrides);
+        syncAllAppConfigToCloud({ extraGridOverrides, extraSubPagePdfLinks });
+      } else {
+        const customIdx = cardIdx - defaultCardsCount;
+        const customList = Array.isArray(customExtraSubPagePosts[parentId])
+          ? [...customExtraSubPagePosts[parentId]]
+          : [];
+        const targetCard = customList[customIdx];
+        if (targetCard) {
+          const postsArr = Array.isArray(targetCard.posts) ? [...targetCard.posts] : [];
+          postsArr[postIdx] = {
+            ...(postsArr[postIdx] || { fileName: `dhamma_${Date.now()}.txt` }),
+            title: nextTitle,
+            content: nextContent || nextDetail,
+            pdfUrl: nextPdfUrl
+          };
+          let nextImg = targetCard.image || "";
+          if (pendingEditSubPagePostImageDataUrl) {
+            nextImg = pendingEditSubPagePostImageDataUrl;
+          } else if (clearEditSubPagePostImageFlag) {
+            nextImg = "";
+          }
+          customList[customIdx] = {
+            ...targetCard,
+            heading: postIdx === 0 ? nextTitle : targetCard.heading,
+            detail: nextDetail || targetCard.detail,
+            image: nextImg,
+            posts: postsArr
+          };
+          customExtraSubPagePosts = {
+            ...customExtraSubPagePosts,
+            [parentId]: customList
+          };
+          saveCustomExtraSubPagePostsToLocalStorage(customExtraSubPagePosts);
+          syncAllAppConfigToCloud({ customExtraSubPagePosts, extraSubPagePdfLinks });
+        }
+      }
+
+      window.cancelAdminSubPageEditPostCard();
+      window.renderAdminSubPagePostsPdfList();
+      if (currentView === "extraSubPage") {
+        window.renderExtraGridSubPageView();
+      } else if (currentView === "extraSubPagePosts") {
+        window.renderExtraSubPagePostsView();
+      }
+      showToast(`"${nextTitle}" ပို့စ်ကို ပြင်ဆင်သိမ်းဆည်းပြီးပါပြီ!`);
+    };
+
+    window.deleteSubPagePostCard = function (parentId, cardIdx) {
+      const defaultItem = DEFAULT_EXTRA_DRAWER_GRID_ITEMS.find((i) => i.id === parentId);
+      const defaultCardsCount = Array.isArray(defaultItem?.highlights)
+        ? defaultItem.highlights.length
+        : 0;
+
+      if (cardIdx < defaultCardsCount && defaultItem) {
+        const baseCard = defaultItem.highlights[cardIdx] || {};
+        const prevOv = extraGridOverrides[parentId] || {};
+        const prevMap =
+          prevOv.highlightsMap && typeof prevOv.highlightsMap === "object"
+            ? { ...prevOv.highlightsMap }
+            : {};
+        prevMap[cardIdx] = {
+          ...(prevMap[cardIdx] || baseCard),
+          heading: "",
+          detail: "",
+          image: "",
+          posts: []
+        };
+        extraGridOverrides[parentId] = {
+          ...prevOv,
+          highlightsMap: prevMap
+        };
+        saveExtraGridOverridesToLocalStorage(extraGridOverrides);
+        syncAllAppConfigToCloud({ extraGridOverrides });
+      } else {
+        const customIdx = cardIdx - defaultCardsCount;
+        const customList = Array.isArray(customExtraSubPagePosts[parentId])
+          ? [...customExtraSubPagePosts[parentId]]
+          : [];
+        if (customIdx >= 0 && customIdx < customList.length) {
+          customList.splice(customIdx, 1);
+          customExtraSubPagePosts = {
+            ...customExtraSubPagePosts,
+            [parentId]: customList
+          };
+          saveCustomExtraSubPagePostsToLocalStorage(customExtraSubPagePosts);
+          syncAllAppConfigToCloud({ customExtraSubPagePosts });
+        }
+      }
+
+      window.renderAdminSubPagePostsPdfList();
+      if (currentView === "extraSubPage") {
+        window.renderExtraGridSubPageView();
+      } else if (currentView === "extraSubPagePosts") {
+        window.renderExtraSubPagePostsView();
+      }
+      showToast("Subpage ပို့စ်ကို ဖျက်ပစ်ပြီးပါပြီ");
+    };
+
     window.renderAdminSubPagePostsPdfList = function () {
       const container = document.getElementById("adminSubPagePostsPdfList");
       if (!container) return;
@@ -5703,17 +6039,33 @@ service cloud.firestore {
         const cards = Array.isArray(item.highlights) ? item.highlights : [];
         cards.forEach((card, cardIdx) => {
           const postsList = Array.isArray(card.posts) ? card.posts : [];
+          if (!card.heading && postsList.length === 0) return;
           postsList.forEach((p, postIdx) => {
             const pdfKey = getSubPagePdfKey(item.id, cardIdx, postIdx);
             const currentUrl = extraSubPagePdfLinks[pdfKey] || p.pdfUrl || "";
             rows.push(`
               <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-[#0288D1]">
                     ${escapeHtml(item.title)} • ${escapeHtml(card.heading)}
                   </span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="window.startEditSubPagePostCard('${item.id}', ${cardIdx}, ${postIdx})"
+                      class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px] font-bold transition">
+                      ပြင်ရန်
+                    </button>
+                    <button type="button" onclick="window.deleteSubPagePostCard('${item.id}', ${cardIdx})"
+                      class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-bold transition">
+                      ဖျက်ရန်
+                    </button>
+                  </div>
                 </div>
                 <p class="mm-title text-xs font-bold text-slate-800">${escapeHtml(p.title)}</p>
+                ${
+                  p.content
+                    ? `<p class="text-[11px] text-slate-500 line-clamp-2 mm-text">${escapeHtml(p.content)}</p>`
+                    : ""
+                }
                 <div class="flex items-center gap-2">
                   <input id="pdf_input_${pdfKey}" type="url" value="${escapeHtml(currentUrl)}"
                     placeholder="https://drive.google.com/file/d/... (PDF Link)"
