@@ -3864,17 +3864,7 @@ service cloud.firestore {
       }
 
       if (actionType === "books") {
-        const booksUrl = (drawerSettings.booksUrl || "").trim();
-        if (booksUrl) {
-          const normalized = /^https?:\/\//i.test(booksUrl) ? booksUrl : `https://${booksUrl}`;
-          window.open(normalized, "_blank", "noopener,noreferrer");
-        } else {
-          openDrawerInfoModal(
-            "တရားစာအုပ်များ (PDF)",
-            "far fa-file-pdf",
-            "တရားစာအုပ် PDF / Google Drive လင့်ခ် ထည့်သွင်းထားခြင်း မရှိသေးပါ။ Admin Panel ထဲမှ ထည့်သွင်းနိုင်ပါသည်။"
-          );
-        }
+        window.openExtraDrawerPage(true);
       }
     };
 
